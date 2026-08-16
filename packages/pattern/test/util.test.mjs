@@ -4,13 +4,16 @@ Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { pure } from '../pattern.mjs';
+import { fastcat, pure, silence, slowcat } from '../pattern.mjs';
+import { cps } from '../controls.mjs';
 import {
   _mod,
+  calculateContextLength,
   compose,
   flatten,
   fractionalArgs,
   freqToMidi,
+  getCheckpoints,
   getFrequency,
   getPlayableNoteValue,
   isNote,
@@ -278,5 +281,78 @@ describe('zipWith', () => {
     expect(zipWith((a, b) => a + b, [0, 1, 2], [0, 1, 2, 3])).toStrictEqual([0, 2, 4]);
     expect(zipWith((a) => a, [0, 1, 2], [1, 2, 3, 0])).toStrictEqual([0, 1, 2]);
     expect(zipWith((a, b) => b, [0, 1, 2], [1, 2, 3, 0])).toStrictEqual([1, 2, 3]);
+  });
+});
+
+describe('getCheckpoints()', () => {
+  it('Should return the start and end checkpoints for an empty pattern', () => {
+    expect(getCheckpoints(silence, 0.5, 1, 10)).toStrictEqual([
+      { cycle: 1, cps: 0.5 },
+      { cycle: 10, cps: 0.5 },
+    ]);
+  });
+  it('Should break up checkpoints for an empty pattern into chunks when a max duration is specified', () => {
+    expect(getCheckpoints(silence, 0.5, 1, 10, 2)).toStrictEqual([
+      { cycle: 1, cps: 0.5 },
+      { cycle: 3, cps: 0.5 },
+      { cycle: 5, cps: 0.5 },
+      { cycle: 7, cps: 0.5 },
+      { cycle: 9, cps: 0.5 },
+      { cycle: 10, cps: 0.5 },
+    ]);
+  });
+  it('Should create checkpoints for cps changes', () => {
+    expect(getCheckpoints(cps(fastcat(1, 2, 3, 4)), 0.5, 0, 2)).toStrictEqual([
+      { cycle: 0, cps: 1 },
+      { cycle: 0.25, cps: 2 },
+      { cycle: 0.5, cps: 3 },
+      { cycle: 0.75, cps: 4 },
+      { cycle: 1, cps: 1 },
+      { cycle: 1.25, cps: 2 },
+      { cycle: 1.5, cps: 3 },
+      { cycle: 1.75, cps: 4 },
+      { cycle: 2, cps: 0.5 },
+    ]);
+  });
+  it('Should create checkpoints for cps changes and split into chunks when a max duration is specified', () => {
+    expect(getCheckpoints(cps(slowcat(1, 2, 3, 4)), 0.5, 1, 5, 0.75)).toStrictEqual([
+      { cycle: 1, cps: 2 },
+      { cycle: 1.75, cps: 2 },
+      { cycle: 2, cps: 3 },
+      { cycle: 2.75, cps: 3 },
+      { cycle: 3, cps: 4 },
+      { cycle: 3.75, cps: 4 },
+      { cycle: 4, cps: 1 },
+      { cycle: 4.75, cps: 1 },
+      { cycle: 5, cps: 0.5 },
+    ]);
+  });
+});
+
+describe('calculateContextLength()', () => {
+  it('Should work when there are only the start and end checkpoints', () => {
+    expect(
+      calculateContextLength(
+        [
+          { cycle: 1, cps: 0.5 },
+          { cycle: 10, cps: 0.5 },
+        ],
+        1000,
+      ),
+    ).toBe(18000);
+  });
+  it('Should calculate the context length correctly', () => {
+    expect(
+      calculateContextLength(
+        [
+          { cycle: 1, cps: 1 },
+          { cycle: 2, cps: 0.5 },
+          { cycle: 3, cps: 2 },
+          { cycle: 5, cps: 1 },
+          { cycle: 6, cps: 0.5 },
+        ],
+        1000,
+      ),
+    ).toBe(5000);
   });
 });
