@@ -6,7 +6,7 @@ import dependencyTree from 'dependency-tree';
 import { platform } from 'node:process';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const packageRoot = resolve(__dirname, '..')
+const packageRoot = resolve(__dirname, '..');
 
 function getExports(code) {
   // parse it with acorn
@@ -69,7 +69,7 @@ async function getUndocumented(path, docs) {
 
 function getPackageRelativePosixPath(path) {
   path = path.replace(packageRoot, '');
-  if (platform === "win32") {
+  if (platform === 'win32') {
     path = path.replaceAll(win32.sep, posix.sep);
   }
   return path;
@@ -86,12 +86,7 @@ const paths = dependencyTree.toList({
 });
 
 const undocumented = Object.fromEntries(
-  await Promise.all(
-    paths.map(async (path) => [
-      getPackageRelativePosixPath(path), 
-      await getUndocumented(path, docs)
-    ]),
-  ),
+  await Promise.all(paths.map(async (path) => [getPackageRelativePosixPath(path), await getUndocumented(path, docs)])),
 );
 
 console.log(JSON.stringify(undocumented, null, 2));
