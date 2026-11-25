@@ -1,6 +1,5 @@
 import jsdocJson from '@src/../../doc.json'; // doc.json is built with `npm run jsdoc-json`
-import { dict } from '@strudel/core';
-import { codeToHtml } from "shiki";
+import { highlightCodeSnippet } from 'highlightCodeSnippet.mts';
 
 const isValid = ({ name, description, tags = [] }) => {
   const isSuperdirtOnly = tags.includes('superdirt') && !tags.includes('superdough');
@@ -13,53 +12,64 @@ const isValid = ({ name, description, tags = [] }) => {
 export const availableFunctions = await (async () => {
   const seen = new Set(); // avoid repetition
   let functions = {};
-  for (const doc of jsdocJson.docs) {
-    if (!isValid(doc)) continue;
-    if (seen.has(doc.name)) continue;
+  for (const entity of jsdocJson.docs) {
+    if (!isValid(entity)) continue;
+    if (seen.has(entity.name)) continue;
 
     // jsdoc also uses "tags" for when you use @something in the comments and it doesn't know what
     // @something is. We only want data from comments like `@tags superdough` here.
     // If nothing is specified, we default to "untagged" for debugging
-    doc.tags = doc.tags?.filter((t) => t && typeof t === 'string') || ['untagged'];
+    entity.tags = entity.tags?.filter((t) => t && typeof t === 'string') || ['untagged'];
 
-    const synonyms = doc.synonyms || [];
-    let names = [doc.name];
-    seen.add(doc.name);
+    const synonyms = entity.synonyms || [];
+    let names = [entity.name];
+    seen.add(entity.name);
     for (const s of synonyms) {
       if (!s || seen.has(s)) continue;
       names.push(s);
       seen.add(s);
     }
-    doc.allNames = names.join(' ');
-    doc.synonyms = names.slice(1);
-    doc.syntaxHtml = await syntaxHtmlFromJsDocEntity(doc)
-    doc.paramsHtml = await paramsHtmlFromJsDocEntity(doc)
-    functions[doc.longname] = doc;
+    entity.allNames = names.join(' ');
+    entity.synonyms = names.slice(1);
+    entity.syntaxHtml = await syntaxHtmlFromJsDocEntity(entity)
+    entity.paramsHtml = await paramsHtmlFromJsDocEntity(entity)
+    entity.returnsHtml = await returnsHtmlFromJsDocEntity(entity)
+    entity.examplesHtml = await examplesHtmlFromJsDocEntity(entity)
+    functions[entity.longname] = entity;
   }
   console.log(functions)
   //functions.sort((a, b) => /* a.meta.filename.localeCompare(b.meta.filename) +  */ a.name.localeCompare(b.name));
   return functions
 })();
 
-export async function syntaxHtmlFromJsDocEntity(entity) {
+async function syntaxHtmlFromJsDocEntity(entity) {
   const kind = kindAsString(entity)
   const params = entity.params
     ?.filter(({ name }) => !name.includes('.'))
     ?.map(({ name }) => name)
     ?.join(", ")
     ?? ""
-  const returns = returnsToString(entity)
-  return await syntaxHighlighting(`${kind}${entity.name}(${params})${returns}`)
+  return await highlightCodeSnippet(`${kind}${entity.name}(${params})`)
 }
 
-export async function paramsHtmlFromJsDocEntity(entity) {
+async function paramsHtmlFromJsDocEntity(entity) {
   return await Promise.all(entity.params
     ?.map(({ name, type }) => {
       const objParamSeperator = entity.name.indexOf('.');
       const isObjectParam = objParamSeperator !== -1;
       const nameString = isObjectParam ? name.substring(objParamSeperator + 1) : name
-      return syntaxHighlighting(`${nameString} : ${type?.names?.join(' | ')}`)
+      return highlightCodeSnippet(`${nameString} : ${type?.names?.join(' | ')}`)
     }) ?? [])
+}
+
+async function returnsHtmlFromJsDocEntity(entity) {
+  const types = entity.returns?.flatMap(({ type }) => type.names) ?? []
+  console.log(types)
+  return highlightCodeSnippet(types.join(" | "))
+}
+
+async function examplesHtmlFromJsDocEntity(entity) {
+  return await Promise.all(entity?.examples?.map(highlightCodeSnippet) ?? [])
 }
 
 
@@ -87,6 +97,4 @@ function returnsToString(entry) {
   }
 }
 
-async function syntaxHighlighting(string) {
-  return await codeToHtml(string, { lang: "javascript", theme: 'ayu-dark', class: 'display-inline' })
-}
+

@@ -50,26 +50,34 @@ export function JsDoc({ entity, h = undefined, hideDescription, punchcard, canva
       {item.returns && (
         <>
           <h4>Returns</h4>
-          {item.returns
-            .map((returnValue) => {
-              const description = returnValue.description ? `- ${removeHtmlTags(returnValue.description)}` : '';
-              return `${returnValue.type?.names?.join(' | ')} ${description}`;
-            })
-            .join(' or ')}
+          <dl>
+            <dt>{<span dangerouslySetInnerHTML={{ __html: item.returnsHtml }} className={"inline"} />}</dt>
+            <dd>
+              {item.returns
+                .map((returnValue) => {
+                  const description = returnValue.description ? removeHtmlTags(returnValue.description) : '';
+                  return `${description}`;
+                })
+                .join(' ')}
+            </dd>
+          </dl>
         </>
       )}
 
       {item.examples?.length ? (
-        <div className="space-y-2">
-          {item.examples?.map((example, k) => {
-            const key = `${item.longname}_example_${k}`;
-            return hideMiniRepl ? (
-              <pre key={key}>{example}</pre>
-            ) : (
-              <MiniRepl tune={example} key={key} {...{ punchcard, canvasHeight }} />
-            );
-          })}
-        </div>
+        <>
+          <h4>Examples</h4>
+          <div className="space-y-2">
+            {item.examples?.map((example, k) => {
+              const key = `${item.longname}_example_${k}`;
+              return hideMiniRepl ? (
+                <div dangerouslySetInnerHTML={{ __html: item.examplesHtml[k] }}></div>
+              ) : (
+                <MiniRepl tune={example} key={key} {...{ punchcard, canvasHeight }} />
+              );
+            })}
+          </div>
+        </>
       ) : (
         <div />
       )}
