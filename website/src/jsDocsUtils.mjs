@@ -88,5 +88,5 @@ function returnsToString(entry) {
 }
 
 async function syntaxHighlighting(string) {
-  return await codeToHtml(string, { lang: "javascript", theme: 'vitesse-dark', class: 'display-inline' })
+  return await codeToHtml(string, { lang: "javascript", theme: 'ayu-dark', class: 'display-inline' })
 }
