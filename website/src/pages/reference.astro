@@ -23,7 +23,7 @@ const headings = Object.entries(availableFunctions).map(([longname, entry]) => (
     .map(([longname, entry]) => (
       <Fragment>
         <h2 id={longname}>{entry.name}</h2>
-        <JsDoc entity={entry} h={0} />
+        <JsDoc entity={entry} h={0} hideMiniRepl />
       </Fragment>
     ))}
 </MainLayout>

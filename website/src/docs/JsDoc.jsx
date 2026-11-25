@@ -33,20 +33,20 @@ export function JsDoc({ entity, h = undefined, hideDescription, punchcard, canva
       <h4>Syntax</h4>
       <div dangerouslySetInnerHTML={{ __html: item.syntaxHtml }} />
       {item.params && item.params.length > 0 && <h4>Arguments</h4>}
-      <ul>
-        {item.params?.map(({ name, type, description }, i) => {
-          // Check if the param is actually the parameter of an object
-          const objParamSeperator = name.indexOf('.');
-          const isObjectParam = objParamSeperator !== -1;
+      <dl>
+        {item.params
+          ?.filter(param => !param.name.includes("."))
+          ?.map((param, i) => {
+            const subParameters = item.params.flatMap((p, i) =>
+              (p.name.startsWith(`${param.name}.`)) ? [paramtoHtml(p, item.paramsHtml[i])] : []
+            )
 
-          return (
-            <li key={i} className={isObjectParam ? 'list-none' : ''}>
-              {<span dangerouslySetInnerHTML={{ __html: item.paramsHtml[i] }} className={"inline"} />}{' '}
-              {description ? <> - {removeHtmlTags(description)}</> : ''}
-            </li>
-          );
-        })}
-      </ul>
+            return (
+              <>
+                {paramtoHtml(param, item.paramsHtml[i], subParameters)}
+              </>);
+          })}
+      </dl>
       {item.returns && (
         <>
           <h4>Returns</h4>
@@ -100,54 +100,15 @@ export const parseAndReplaceLink = (string, replaceWith) => {
   });
 };
 
-const removeHtmlTags = (string) => string.replace(/(<([^>]+)>)/gi, '');
-
-const typeToString = (type) =>
-  type
-    ?.names
-    ?.map(name => name === "*" ? "any" : name)
-    ?.join(" | ")
-const paramToString = (name, optional, type) => `${name}${optional ? "?" : ""}:${type}`
-const paramsToStrings = (params) => {
-  const paramToType = new Map()
-
-  params.forEach((param, index) => {
-    const objectParamSeperator = param.name.indexOf(".")
-    const isObjectParam = objectParamSeperator !== -1
-    const type = typeToString(param.type)
-    const optional = param.optional ?? false
-    if (isObjectParam) {
-      const objectName = param.name.substring(0, objectParamSeperator)
-      const paramName = param.name.substring(objectParamSeperator + 1)
-      const paramObject = paramToType.get(objectName)
-      paramObject.parameters.push({
-        name: paramName,
-        type: type,
-        optional: optional
-      })
-    } else {
-      paramToType.set(
-        param.name,
-        {
-          type: type,
-          index: index,
-          optional: optional,
-          parameters: []
-        }
-      )
-    }
-  })
-
-  return [...paramToType]
-    .sort(([_, { index }]) => index)
-    .map(([name, param]) => {
-
-      const type = param.type === "Object"
-        ? `{${param.parameters.map((p) => paramToString(p.name, p.optional, p.type)).join(", ")}}`
-        : param.type
-
-      return paramToString(name, param.optional, type)
-    }
-    )
-    ?? []
+const paramtoHtml = (param, html, content = undefined) => {
+  const optional = param.optional ? <span className='text-xs font-normal italic'>(optional)</span> : <></>
+  return (<>
+    <dt key={`${param.name}_t`}>{<span dangerouslySetInnerHTML={{ __html: html }} className={"inline"} />}{optional}</dt>
+    <dd key={`${param.name}_d`}>
+      {param.description ? removeHtmlTags(param.description) : ''}
+      {content ? (<dl>{content}</dl>) : ""}
+    </dd>
+  </>)
 }
+
+const removeHtmlTags = (string) => string.replace(/(<([^>]+)>)/gi, '');

@@ -54,11 +54,12 @@ async function syntaxHtmlFromJsDocEntity(entity) {
 
 async function paramsHtmlFromJsDocEntity(entity) {
   return await Promise.all(entity.params
-    ?.map(({ name, type }) => {
-      const objParamSeperator = entity.name.indexOf('.');
+    ?.map((param) => {
+      const objParamSeperator = param.name.indexOf('.');
       const isObjectParam = objParamSeperator !== -1;
-      const nameString = isObjectParam ? name.substring(objParamSeperator + 1) : name
-      return highlightCodeSnippet(`${nameString} : ${type?.names?.join(' | ')}`)
+      const nameString = isObjectParam ? param.name.substring(objParamSeperator + 1) : param.name
+      const defaultValueString = param.defaultvalue ? ` = ${param.defaultvalue}` : ""
+      return highlightCodeSnippet(`${nameString} : ${param.type?.names?.join(' | ')}${defaultValueString}`)
     }) ?? [])
 }
 
