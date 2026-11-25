@@ -1,5 +1,3 @@
-import jsdoc from '../../../doc.json'; // doc.json is built with `npm run jsdoc-json`
-const docs = jsdoc.docs.reduce((acc, obj) => Object.assign(acc, { [obj.longname]: obj }), {});
 import { MiniRepl } from './MiniRepl';
 
 /**
@@ -8,14 +6,17 @@ import { MiniRepl } from './MiniRepl';
  * @param {number} [arguments.h] Adds a heading (like 3 for h3). Deprecated, add the heading in MDX instead.
  * @returns
  */
-export function JsDoc({ name, h = undefined, hideDescription, punchcard, canvasHeight, hideMiniRepl }) {
-  const item = docs[name];
+export function JsDoc({ entity, h = undefined, hideDescription, punchcard, canvasHeight, hideMiniRepl }) {
+
+  const item = entity;
   if (!item) {
-    console.warn(`JsDoc for ${name} not found`);
-    return <div>Could not load docs for ${name}</div>;
+    console.warn(`JsDoc not found`);
+    return <div className='bg-red-500'>Could not load docs</div>;
   }
+  const name = entity.name;
   const CustomHeading = h ? `h${h}` : undefined;
   const description = parseAndReplaceLink(item.description ?? '');
+
   return (
     <>
       {!!h && <CustomHeading id={name}>{item.longname}</CustomHeading>}
@@ -29,7 +30,9 @@ export function JsDoc({ name, h = undefined, hideDescription, punchcard, canvasH
           <div dangerouslySetInnerHTML={{ __html: description }} />
         </>
       )}
-      {item.params && item.params.length > 0 && <p className="font-bold">Arguments</p>}
+      <h4>Syntax</h4>
+      <div dangerouslySetInnerHTML={{ __html: item.syntaxHtml }} />
+      {item.params && item.params.length > 0 && <h4>Arguments</h4>}
       <ul>
         {item.params?.map(({ name, type, description }, i) => {
           // Check if the param is actually the parameter of an object
@@ -38,22 +41,22 @@ export function JsDoc({ name, h = undefined, hideDescription, punchcard, canvasH
 
           return (
             <li key={i} className={isObjectParam ? 'list-none' : ''}>
-              {isObjectParam ? name.substring(objParamSeperator + 1) : name} : {type?.names?.join(' | ')}{' '}
+              {<span dangerouslySetInnerHTML={{ __html: item.paramsHtml[i] }} className={"inline"} />}{' '}
               {description ? <> - {removeHtmlTags(description)}</> : ''}
             </li>
           );
         })}
       </ul>
       {item.returns && (
-        <p>
-          <span className="font-bold">Returns</span>{' '}
+        <>
+          <h4>Returns</h4>
           {item.returns
             .map((returnValue) => {
               const description = returnValue.description ? `- ${removeHtmlTags(returnValue.description)}` : '';
               return `${returnValue.type?.names?.join(' | ')} ${description}`;
             })
             .join(' or ')}
-        </p>
+        </>
       )}
 
       {item.examples?.length ? (
@@ -90,3 +93,53 @@ export const parseAndReplaceLink = (string, replaceWith) => {
 };
 
 const removeHtmlTags = (string) => string.replace(/(<([^>]+)>)/gi, '');
+
+const typeToString = (type) =>
+  type
+    ?.names
+    ?.map(name => name === "*" ? "any" : name)
+    ?.join(" | ")
+const paramToString = (name, optional, type) => `${name}${optional ? "?" : ""}:${type}`
+const paramsToStrings = (params) => {
+  const paramToType = new Map()
+
+  params.forEach((param, index) => {
+    const objectParamSeperator = param.name.indexOf(".")
+    const isObjectParam = objectParamSeperator !== -1
+    const type = typeToString(param.type)
+    const optional = param.optional ?? false
+    if (isObjectParam) {
+      const objectName = param.name.substring(0, objectParamSeperator)
+      const paramName = param.name.substring(objectParamSeperator + 1)
+      const paramObject = paramToType.get(objectName)
+      paramObject.parameters.push({
+        name: paramName,
+        type: type,
+        optional: optional
+      })
+    } else {
+      paramToType.set(
+        param.name,
+        {
+          type: type,
+          index: index,
+          optional: optional,
+          parameters: []
+        }
+      )
+    }
+  })
+
+  return [...paramToType]
+    .sort(([_, { index }]) => index)
+    .map(([name, param]) => {
+
+      const type = param.type === "Object"
+        ? `{${param.parameters.map((p) => paramToString(p.name, p.optional, p.type)).join(", ")}}`
+        : param.type
+
+      return paramToString(name, param.optional, type)
+    }
+    )
+    ?? []
+}
