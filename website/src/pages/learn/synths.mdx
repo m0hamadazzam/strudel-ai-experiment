@@ -5,7 +5,7 @@ layout: ../../layouts/MainLayout.astro
 
 import { MiniRepl } from '../../docs/MiniRepl';
 import { JsDoc } from '../../docs/JsDoc';
-import { availableFunctions } from '../../jsDocsUtils.mjs';
+import { docs } from '../../jsDocsUtils.mjs';
 
 # Synths
 
@@ -142,11 +142,11 @@ These phases too can be declared in Strudel and can give your sounds interesting
 
 ### vib
 
-<JsDoc client:idle entity={availableFunctions["vib"]} h={0} />
+<JsDoc client:idle entity={docs["vib"]} h={0} />
 
 ### vibmod
 
-<JsDoc client:idle entity={availableFunctions["vibmod"]} h={0} />
+<JsDoc client:idle entity={docs["vibmod"]} h={0} />
 
 ## FM Synthesis
 
@@ -156,27 +156,27 @@ You can use fm with any of the above waveforms, although the below examples all 
 
 ### fm
 
-<JsDoc client:idle entity={availableFunctions["fm"]} h={0} />
+<JsDoc client:idle entity={docs["fm"]} h={0} />
 
 ### fmh
 
-<JsDoc client:idle entity={availableFunctions["fmh"]} h={0} />
+<JsDoc client:idle entity={docs["fmh"]} h={0} />
 
 ### fmattack
 
-<JsDoc client:idle entity={availableFunctions["fmattack"]} h={0} />
+<JsDoc client:idle entity={docs["fmattack"]} h={0} />
 
 ### fmdecay
 
-<JsDoc client:idle entity={availableFunctions["fmdecay"]} h={0} />
+<JsDoc client:idle entity={docs["fmdecay"]} h={0} />
 
 ### fmsustain
 
-<JsDoc client:idle entity={availableFunctions["fmsustain"]} h={0} />
+<JsDoc client:idle entity={docs["fmsustain"]} h={0} />
 
 ### fmenv
 
-<JsDoc client:idle entity={availableFunctions["fmenv"]} h={0} />
+<JsDoc client:idle entity={docs["fmenv"]} h={0} />
 
 ## Wavetable Synthesis
 

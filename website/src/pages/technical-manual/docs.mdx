@@ -2,7 +2,7 @@
 title: Docs
 layout: ../../layouts/MainLayout.astro
 ---
-import { availableFunctions } from '../../jsDocsUtils.mjs';
+import { docs } from '../../jsDocsUtils.mjs';
 
 # Docs
 
@@ -47,7 +47,7 @@ import { JsDoc } from '../../docs/JsDoc';
 Usage:
 
 ```jsx
-<JsDoc client:idle entity={availableFunctions["bandf"]} h={0} />
+<JsDoc client:idle entity={docs["bandf"]} h={0} />
 ```
 
 - `name`: function name, as named with `@name` in jsdoc

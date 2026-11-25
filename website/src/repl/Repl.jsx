@@ -11,10 +11,10 @@ import EmbeddedReplEditor from './components/EmbeddedReplEditor';
 import { useReplContext } from './useReplContext';
 import { useSettings } from '@src/settings.mjs';
 
-export function Repl({ embedded = false, availableFunctions }) {
+export function Repl({ embedded = false, docs }) {
   const isEmbedded = embedded || isIframe();
   const Editor = isUdels() ? UdelsEditor : isEmbedded ? EmbeddedReplEditor : ReplEditor;
   const context = useReplContext();
   const { fontFamily } = useSettings();
-  return <Editor context={context} availableFunctions={availableFunctions} style={{ fontFamily }} />;
+  return <Editor context={context} docs={docs} style={{ fontFamily }} />;
 }

@@ -1,7 +1,7 @@
 ---
 import HeadCommon from '../components/HeadCommon.astro';
 import { Repl } from '../repl/Repl';
-import { availableFunctions } from '@src/jsDocsUtils.mjs';
+import { docs } from '@src/jsDocsUtils.mjs';
 ---
 
 <html lang="en" class="m-0 dark">
@@ -10,7 +10,7 @@ import { availableFunctions } from '@src/jsDocsUtils.mjs';
     <title>Strudel REPL</title>
   </head>
   <body class="h-app-height bg-background m-0">
-    <Repl availableFunctions={availableFunctions} client:only="react" />
+    <Repl docs={docs} client:only="react" />
     <a rel="me" href="https://social.toplap.org/@strudel" target="_blank" class="hidden">
       mastodon
     </a>

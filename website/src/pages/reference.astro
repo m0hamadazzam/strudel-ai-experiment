@@ -1,9 +1,9 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { availableFunctions } from '../jsDocsUtils.mjs';
+import { docs } from '../jsDocsUtils.mjs';
 import { JsDoc } from '@src/docs/JsDoc.jsx';
 const frontmatter = { title: 'Reference', description: '', layout: '' };
-const headings = Object.entries(availableFunctions).map(([longname, entry]) => ({
+const headings = Object.entries(docs).map(([longname, entry]) => ({
   depth: 1,
   slug: longname,
   text: entry.name,
@@ -16,7 +16,7 @@ const headings = Object.entries(availableFunctions).map(([longname, entry]) => (
     This is the long list of functions you can use. Remember that you don't need to remember all of those and that you
     can already make music with a small set of functions!
   </p>
-  {Object.entries(availableFunctions)
+  {Object.entries(docs)
     .sort(([_key_a, a], [_key_b, b]) =>
       /* a.meta.filename.localeCompare(b.meta.filename) +  */ a.name.localeCompare(b.name),
     )

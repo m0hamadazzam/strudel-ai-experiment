@@ -4,12 +4,12 @@ import { Textbox } from '@src/repl/components/panel/SettingsTab';
 import { settingsMap, useSettings } from '@src/settings.mjs';
 import { JsDoc } from '@src/docs/JsDoc';
 
-export const Reference = memo(function Reference({ availableFunctions }) {
+export const Reference = memo(function Reference({ docs }) {
   const tagCounts = {};
   const ignoredTags = ['superdirt'];
-  // const tagOptions = { all: `all (${availableFunctions.length})` };
+  // const tagOptions = { all: `all (${docs.length})` };
   const tagOptions = { all: `all` };
-  Object.entries(availableFunctions).forEach(([_, doc]) => {
+  Object.entries(docs).forEach(([_, doc]) => {
     (doc.tags || ['untagged']).forEach((t) => {
       if (typeof t === 'string' && t && !ignoredTags.includes(t)) {
         tagCounts[t] = (tagCounts[t] || 0) + 1;
@@ -32,7 +32,7 @@ export const Reference = memo(function Reference({ availableFunctions }) {
   };
 
   const searchVisibleFunctions = useMemo(() => {
-    return Object.entries(availableFunctions).filter(([_, entry]) => {
+    return Object.entries(docs).filter(([_, entry]) => {
       if (referenceTag && referenceTag !== 'all') {
         if (!(entry.tags || ['untagged']).includes(referenceTag)) {
           return false;
@@ -171,7 +171,7 @@ export const Reference = memo(function Reference({ availableFunctions }) {
                   </span>
                 )}
               </div>
-              <JsDoc entity={availableFunctions[entry.longname]} hideMiniRepl></JsDoc>
+              <JsDoc entity={docs[entry.longname]} hideMiniRepl></JsDoc>
             </section>
           )) || <p className="font-sans">Search or select a tag to get started.</p>}
           {detailVisibleFunctions.length > 0 && <div className="h-screen" />}

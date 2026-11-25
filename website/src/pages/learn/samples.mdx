@@ -5,7 +5,7 @@ layout: ../../layouts/MainLayout.astro
 
 import { MiniRepl } from '../../docs/MiniRepl';
 import { JsDoc } from '../../docs/JsDoc';
-import { availableFunctions } from '../../jsDocsUtils.mjs';
+import { docs } from '../../jsDocsUtils.mjs';
 
 # Samples
 
@@ -330,62 +330,62 @@ Sampler effects are functions that can be used to change the behaviour of sample
 
 ### begin
 
-<JsDoc client:idle entity={availableFunctions["begin"]} h={0} />
+<JsDoc client:idle entity={docs["begin"]} h={0} />
 
 ### end
 
-<JsDoc client:idle entity={availableFunctions["Pattern#end"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#end"]} h={0} />
 
 ### loop
 
-<JsDoc client:idle entity={availableFunctions["loop"]} h={0} />
+<JsDoc client:idle entity={docs["loop"]} h={0} />
 
 ### loopBegin
 
-<JsDoc client:idle entity={availableFunctions["loopBegin"]} h={0} />
+<JsDoc client:idle entity={docs["loopBegin"]} h={0} />
 
 ### loopEnd
 
-<JsDoc client:idle entity={availableFunctions["loopEnd"]} h={0} />
+<JsDoc client:idle entity={docs["loopEnd"]} h={0} />
 
 ### cut
 
-<JsDoc client:idle entity={availableFunctions["cut"]} h={0} />
+<JsDoc client:idle entity={docs["cut"]} h={0} />
 
 ### clip
 
-<JsDoc client:idle entity={availableFunctions["clip"]} h={0} />
+<JsDoc client:idle entity={docs["clip"]} h={0} />
 
 ### loopAt
 
-<JsDoc client:idle entity={availableFunctions["Pattern#loopAt"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#loopAt"]} h={0} />
 
 ### fit
 
-<JsDoc client:idle entity={availableFunctions["fit"]} h={0} />
+<JsDoc client:idle entity={docs["fit"]} h={0} />
 
 ### chop
 
-<JsDoc client:idle entity={availableFunctions["Pattern#chop"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#chop"]} h={0} />
 
 ### striate
 
-<JsDoc client:idle entity={availableFunctions["Pattern#striate"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#striate"]} h={0} />
 
 ### slice
 
-<JsDoc client:idle entity={availableFunctions["Pattern#slice"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#slice"]} h={0} />
 
 ### splice
 
-<JsDoc client:idle entity={availableFunctions["splice"]} h={0} />
+<JsDoc client:idle entity={docs["splice"]} h={0} />
 
 ### scrub
 
-<JsDoc client:idle entity={availableFunctions["Pattern#scrub"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#scrub"]} h={0} />
 
 ### speed
 
-<JsDoc client:idle entity={availableFunctions["speed"]} h={0} />
+<JsDoc client:idle entity={docs["speed"]} h={0} />
 
 After samples, let's see what [Synths](/learn/synths) afford us.

@@ -180,7 +180,7 @@ function PanelCloseButton() {
   );
 }
 
-export function BottomPanel({ context, availableFunctions }) {
+export function BottomPanel({ context, docs }) {
   const { isPanelOpen, activeFooter: tab } = useSettings();
   return (
     <PanelNav
@@ -195,7 +195,7 @@ export function BottomPanel({ context, availableFunctions }) {
       </div>
       {isPanelOpen && (
         <div className="w-full h-full overflow-auto border-t border-muted">
-          <PanelContent context={context} tab={tab} availableFunctions={availableFunctions} />
+          <PanelContent context={context} tab={tab} docs={docs} />
         </div>
       )}
     </PanelNav>
@@ -203,7 +203,7 @@ export function BottomPanel({ context, availableFunctions }) {
 }
 
 //TODO
-export function RightPanel({ context, availableFunctions }) {
+export function RightPanel({ context, docs }) {
   const settings = useSettings();
   const { activeFooter: tab, isPanelOpen } = settings;
   if (!isPanelOpen) {
@@ -223,7 +223,7 @@ export function RightPanel({ context, availableFunctions }) {
           <Tabs setTab={setTab} tab={tab} className="border-l border-muted" />
         </div>
         <div className="overflow-auto h-full">
-          <PanelContent context={context} tab={tab} availableFunctions={availableFunctions} />
+          <PanelContent context={context} tab={tab} docs={docs} />
         </div>
       </div>
     </PanelNav>
@@ -261,7 +261,7 @@ function PanelNav({ children, className, ...props }) {
   );
 }
 
-function PanelContent({ context, tab, availableFunctions }) {
+function PanelContent({ context, tab, docs }) {
   useLogger();
   switch (tab) {
     case tabNames.patterns:
@@ -271,7 +271,7 @@ function PanelContent({ context, tab, availableFunctions }) {
     case tabNames.sounds:
       return <SoundsTab />;
     case tabNames.reference:
-      return <Reference availableFunctions={availableFunctions} />;
+      return <Reference docs={docs} />;
     case tabNames.export:
       return <ExportTab handleExport={context.handleExport} />;
     case tabNames.settings:

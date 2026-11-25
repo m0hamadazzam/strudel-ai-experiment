@@ -5,7 +5,7 @@ layout: ../../layouts/MainLayout.astro
 
 import { MiniRepl } from '../../docs/MiniRepl';
 import { JsDoc } from '../../docs/JsDoc';
-import { availableFunctions } from '../../jsDocsUtils.mjs';
+import { docs } from '../../jsDocsUtils.mjs';
 
 # Audio Effects
 
@@ -151,35 +151,35 @@ Each filter has 2 parameters:
 
 ## lpf
 
-<JsDoc client:idle entity={availableFunctions["lpf"]} h={0} />
+<JsDoc client:idle entity={docs["lpf"]} h={0} />
 
 ## lpq
 
-<JsDoc client:idle entity={availableFunctions["lpq"]} h={0} />
+<JsDoc client:idle entity={docs["lpq"]} h={0} />
 
 ## hpf
 
-<JsDoc client:idle entity={availableFunctions["hpf"]} h={0} />
+<JsDoc client:idle entity={docs["hpf"]} h={0} />
 
 ## hpq
 
-<JsDoc client:idle entity={availableFunctions["hpq"]} h={0} />
+<JsDoc client:idle entity={docs["hpq"]} h={0} />
 
 ## bpf
 
-<JsDoc client:idle entity={availableFunctions["bpf"]} h={0} />
+<JsDoc client:idle entity={docs["bpf"]} h={0} />
 
 ## bpq
 
-<JsDoc client:idle entity={availableFunctions["bpq"]} h={0} />
+<JsDoc client:idle entity={docs["bpq"]} h={0} />
 
 ## ftype
 
-<JsDoc client:idle entity={availableFunctions["ftype"]} h={0} />
+<JsDoc client:idle entity={docs["ftype"]} h={0} />
 
 ## vowel
 
-<JsDoc client:idle entity={availableFunctions["vowel"]} h={0} />
+<JsDoc client:idle entity={docs["vowel"]} h={0} />
 
 # Amplitude Modulation
 
@@ -187,27 +187,27 @@ Amplitude modulation changes the amplitude (gain) periodically over time.
 
 ## tremolo
 
-<JsDoc client:idle entity={availableFunctions["tremolo"]} h={0} />
+<JsDoc client:idle entity={docs["tremolo"]} h={0} />
 
 ## tremolosync
 
-<JsDoc client:idle entity={availableFunctions["tremolosync"]} h={0} />
+<JsDoc client:idle entity={docs["tremolosync"]} h={0} />
 
 ## tremolodepth
 
-<JsDoc client:idle entity={availableFunctions["tremolodepth"]} h={0} />
+<JsDoc client:idle entity={docs["tremolodepth"]} h={0} />
 
 ## tremoloskew
 
-<JsDoc client:idle entity={availableFunctions["tremoloskew"]} h={0} />
+<JsDoc client:idle entity={docs["tremoloskew"]} h={0} />
 
 ## tremolophase
 
-<JsDoc client:idle entity={availableFunctions["tremolophase"]} h={0} />
+<JsDoc client:idle entity={docs["tremolophase"]} h={0} />
 
 ## tremoloshape
 
-<JsDoc client:idle entity={availableFunctions["tremoloshape"]} h={0} />
+<JsDoc client:idle entity={docs["tremoloshape"]} h={0} />
 
 # Amplitude Envelope
 
@@ -220,23 +220,23 @@ Strudel uses ADSR envelopes, which are probably the most common way to describe 
 
 ## attack
 
-<JsDoc client:idle entity={availableFunctions["attack"]} h={0} />
+<JsDoc client:idle entity={docs["attack"]} h={0} />
 
 ## decay
 
-<JsDoc client:idle entity={availableFunctions["decay"]} h={0} />
+<JsDoc client:idle entity={docs["decay"]} h={0} />
 
 ## sustain
 
-<JsDoc client:idle entity={availableFunctions["sustain"]} h={0} />
+<JsDoc client:idle entity={docs["sustain"]} h={0} />
 
 ## release
 
-<JsDoc client:idle entity={availableFunctions["release"]} h={0} />
+<JsDoc client:idle entity={docs["release"]} h={0} />
 
 ## adsr
 
-<JsDoc client:idle entity={availableFunctions["adsr"]} h={0} />
+<JsDoc client:idle entity={docs["adsr"]} h={0} />
 
 # Filter Envelope
 
@@ -272,23 +272,23 @@ There is one filter envelope for each filter type and thus one set of envelope f
 
 ## lpattack
 
-<JsDoc client:idle entity={availableFunctions["lpattack"]} h={0} />
+<JsDoc client:idle entity={docs["lpattack"]} h={0} />
 
 ## lpdecay
 
-<JsDoc client:idle entity={availableFunctions["lpdecay"]} h={0} />
+<JsDoc client:idle entity={docs["lpdecay"]} h={0} />
 
 ## lpsustain
 
-<JsDoc client:idle entity={availableFunctions["lpsustain"]} h={0} />
+<JsDoc client:idle entity={docs["lpsustain"]} h={0} />
 
 ## lprelease
 
-<JsDoc client:idle entity={availableFunctions["lprelease"]} h={0} />
+<JsDoc client:idle entity={docs["lprelease"]} h={0} />
 
 ## lpenv
 
-<JsDoc client:idle entity={availableFunctions["lpenv"]} h={0} />
+<JsDoc client:idle entity={docs["lpenv"]} h={0} />
 
 # Pitch Envelope
 
@@ -322,77 +322,77 @@ Let's break down all pitch envelope controls:
 
 ## pattack
 
-<JsDoc client:idle entity={availableFunctions["pattack"]} h={0} />
+<JsDoc client:idle entity={docs["pattack"]} h={0} />
 
 ## pdecay
 
-<JsDoc client:idle entity={availableFunctions["pdecay"]} h={0} />
+<JsDoc client:idle entity={docs["pdecay"]} h={0} />
 
 ## prelease
 
-<JsDoc client:idle entity={availableFunctions["prelease"]} h={0} />
+<JsDoc client:idle entity={docs["prelease"]} h={0} />
 
 ## penv
 
-<JsDoc client:idle entity={availableFunctions["penv"]} h={0} />
+<JsDoc client:idle entity={docs["penv"]} h={0} />
 
 ## pcurve
 
-<JsDoc client:idle entity={availableFunctions["pcurve"]} h={0} />
+<JsDoc client:idle entity={docs["pcurve"]} h={0} />
 
 ## panchor
 
-<JsDoc client:idle entity={availableFunctions["panchor"]} h={0} />
+<JsDoc client:idle entity={docs["panchor"]} h={0} />
 
 # Dynamics
 
 ## gain
 
-<JsDoc client:idle entity={availableFunctions["gain"]} h={0} />
+<JsDoc client:idle entity={docs["gain"]} h={0} />
 
 ## velocity
 
-<JsDoc client:idle entity={availableFunctions["velocity"]} h={0} />
+<JsDoc client:idle entity={docs["velocity"]} h={0} />
 
 ## compressor
 
-<JsDoc client:idle entity={availableFunctions["compressor"]} h={0} />
+<JsDoc client:idle entity={docs["compressor"]} h={0} />
 
 ## postgain
 
-<JsDoc client:idle entity={availableFunctions["postgain"]} h={0} />
+<JsDoc client:idle entity={docs["postgain"]} h={0} />
 
 ## xfade
 
-<JsDoc client:idle entity={availableFunctions["xfade"]} h={0} />
+<JsDoc client:idle entity={docs["xfade"]} h={0} />
 
 # Panning
 
 ## jux
 
-<JsDoc client:idle entity={availableFunctions["jux"]} h={0} />
+<JsDoc client:idle entity={docs["jux"]} h={0} />
 
 ## juxBy
 
-<JsDoc client:idle entity={availableFunctions["juxBy"]} h={0} />
+<JsDoc client:idle entity={docs["juxBy"]} h={0} />
 
 ## pan
 
-<JsDoc client:idle entity={availableFunctions["pan"]} h={0} />
+<JsDoc client:idle entity={docs["pan"]} h={0} />
 
 # Waveshaping
 
 ## coarse
 
-<JsDoc client:idle entity={availableFunctions["coarse"]} h={0} />
+<JsDoc client:idle entity={docs["coarse"]} h={0} />
 
 ## crush
 
-<JsDoc client:idle entity={availableFunctions["crush"]} h={0} />
+<JsDoc client:idle entity={docs["crush"]} h={0} />
 
 ## distort
 
-<JsDoc client:idle entity={availableFunctions["distort"]} h={0} />
+<JsDoc client:idle entity={docs["distort"]} h={0} />
 
 # Global Effects
 
@@ -403,78 +403,78 @@ global effects use the same chain for all events of the same orbit:
 
 ## orbit
 
-<JsDoc client:idle entity={availableFunctions["orbit"]} h={0} />
+<JsDoc client:idle entity={docs["orbit"]} h={0} />
 
 ## Delay
 
 ### delay
 
-<JsDoc client:idle entity={availableFunctions["delay"]} h={0} />
+<JsDoc client:idle entity={docs["delay"]} h={0} />
 
 ### delaytime
 
-<JsDoc client:idle entity={availableFunctions["delaytime"]} h={0} />
+<JsDoc client:idle entity={docs["delaytime"]} h={0} />
 
 ### delayfeedback
 
-<JsDoc client:idle entity={availableFunctions["delayfeedback"]} h={0} />
+<JsDoc client:idle entity={docs["delayfeedback"]} h={0} />
 
 ## Reverb
 
 ### room
 
-<JsDoc client:idle entity={availableFunctions["room"]} h={0} />
+<JsDoc client:idle entity={docs["room"]} h={0} />
 
 ### roomsize
 
-<JsDoc client:idle entity={availableFunctions["roomsize"]} h={0} />
+<JsDoc client:idle entity={docs["roomsize"]} h={0} />
 
 ### roomfade
 
-<JsDoc client:idle entity={availableFunctions["roomfade"]} h={0} />
+<JsDoc client:idle entity={docs["roomfade"]} h={0} />
 
 ### roomlp
 
-<JsDoc client:idle entity={availableFunctions["roomlp"]} h={0} />
+<JsDoc client:idle entity={docs["roomlp"]} h={0} />
 
 ### roomdim
 
-<JsDoc client:idle entity={availableFunctions["roomdim"]} h={0} />
+<JsDoc client:idle entity={docs["roomdim"]} h={0} />
 
 ### iresponse
 
-<JsDoc client:idle entity={availableFunctions["iresponse"]} h={0} />
+<JsDoc client:idle entity={docs["iresponse"]} h={0} />
 
 ## Phaser
 
 ### phaser
 
-<JsDoc client:idle entity={availableFunctions["phaser"]} h={0} />
+<JsDoc client:idle entity={docs["phaser"]} h={0} />
 
 ### phaserdepth
 
-<JsDoc client:idle entity={availableFunctions["phaserdepth"]} h={0} />
+<JsDoc client:idle entity={docs["phaserdepth"]} h={0} />
 
 ### phasercenter
 
-<JsDoc client:idle entity={availableFunctions["phasercenter"]} h={0} />
+<JsDoc client:idle entity={docs["phasercenter"]} h={0} />
 
 ### phasersweep
 
-<JsDoc client:idle entity={availableFunctions["phasersweep"]} h={0} />
+<JsDoc client:idle entity={docs["phasersweep"]} h={0} />
 
 ## Duck
 
 ### duckorbit
 
-<JsDoc client:idle entity={availableFunctions["duckorbit"]} h={0} />
+<JsDoc client:idle entity={docs["duckorbit"]} h={0} />
 
 ### duckattack
 
-<JsDoc client:idle entity={availableFunctions["duckattack"]} h={0} />
+<JsDoc client:idle entity={docs["duckattack"]} h={0} />
 
 ### duckdepth
 
-<JsDoc client:idle entity={availableFunctions["duckdepth"]} h={0} />
+<JsDoc client:idle entity={docs["duckdepth"]} h={0} />
 
 Next, we'll look at input / output via [MIDI, OSC and other methods](/learn/input-output).

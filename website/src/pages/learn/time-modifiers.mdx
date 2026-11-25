@@ -5,7 +5,7 @@ layout: ../../layouts/MainLayout.astro
 
 import { MiniRepl } from '../../docs/MiniRepl';
 import { JsDoc } from '../../docs/JsDoc';
-import { availableFunctions } from '../../jsDocsUtils.mjs';
+import { docs } from '../../jsDocsUtils.mjs';
 
 # Time Modifiers
 
@@ -21,98 +21,98 @@ Some of these have equivalent operators in the Mini Notation:
 
 ## slow
 
-<JsDoc client:idle entity={availableFunctions["Pattern#slow"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#slow"]} h={0} />
 
 ## fast
 
-<JsDoc client:idle entity={availableFunctions["Pattern#fast"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#fast"]} h={0} />
 
 ## early
 
-<JsDoc client:idle entity={availableFunctions["Pattern#early"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#early"]} h={0} />
 
 ## late
 
-<JsDoc client:idle entity={availableFunctions["Pattern#late"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#late"]} h={0} />
 
 ## clip / legato
 
-<JsDoc client:idle entity={availableFunctions["clip"]} h={0} />
+<JsDoc client:idle entity={docs["clip"]} h={0} />
 
 ## euclid
 
-<JsDoc client:idle entity={availableFunctions["Pattern#euclid"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#euclid"]} h={0} />
 
 ### euclidRot
 
-<JsDoc client:idle entity={availableFunctions["Pattern#euclidRot"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#euclidRot"]} h={0} />
 
 ### euclidLegato
 
-<JsDoc client:idle entity={availableFunctions["Pattern#euclidLegato"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#euclidLegato"]} h={0} />
 
 ## rev
 
-<JsDoc client:idle entity={availableFunctions["Pattern#rev"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#rev"]} h={0} />
 
 ## palindrome
 
-<JsDoc client:idle entity={availableFunctions["palindrome"]} h={0} />
+<JsDoc client:idle entity={docs["palindrome"]} h={0} />
 
 ## iter
 
-<JsDoc client:idle entity={availableFunctions["Pattern#iter"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#iter"]} h={0} />
 
 ### iterBack
 
-<JsDoc client:idle entity={availableFunctions["Pattern#iterBack"]} h={0} />
+<JsDoc client:idle entity={docs["Pattern#iterBack"]} h={0} />
 
 ## ply
 
-<JsDoc client:idle entity={availableFunctions["ply"]} h={0} />
+<JsDoc client:idle entity={docs["ply"]} h={0} />
 
 ## segment
 
-<JsDoc client:idle entity={availableFunctions["segment"]} h={0} />
+<JsDoc client:idle entity={docs["segment"]} h={0} />
 
 ## compress
 
-<JsDoc client:idle entity={availableFunctions["compress"]} h={0} />
+<JsDoc client:idle entity={docs["compress"]} h={0} />
 
 ## zoom
 
-<JsDoc client:idle entity={availableFunctions["zoom"]} h={0} />
+<JsDoc client:idle entity={docs["zoom"]} h={0} />
 
 ## linger
 
-<JsDoc client:idle entity={availableFunctions["linger"]} h={0} />
+<JsDoc client:idle entity={docs["linger"]} h={0} />
 
 ## fastGap
 
-<JsDoc client:idle entity={availableFunctions["fastGap"]} h={0} />
+<JsDoc client:idle entity={docs["fastGap"]} h={0} />
 
 ## inside
 
-<JsDoc client:idle entity={availableFunctions["inside"]} h={0} />
+<JsDoc client:idle entity={docs["inside"]} h={0} />
 
 ## outside
 
-<JsDoc client:idle entity={availableFunctions["outside"]} h={0} />
+<JsDoc client:idle entity={docs["outside"]} h={0} />
 
 ## cpm
 
-<JsDoc client:idle entity={availableFunctions["cpm"]} h={0} />
+<JsDoc client:idle entity={docs["cpm"]} h={0} />
 
 ## ribbon
 
-<JsDoc client:idle entity={availableFunctions["ribbon"]} h={0} />
+<JsDoc client:idle entity={docs["ribbon"]} h={0} />
 
 ## swingBy
 
-<JsDoc client:idle entity={availableFunctions["swingBy"]} h={0} />
+<JsDoc client:idle entity={docs["swingBy"]} h={0} />
 
 ## swing
 
-<JsDoc client:idle entity={availableFunctions["swing"]} h={0} />
+<JsDoc client:idle entity={docs["swing"]} h={0} />
 
 Apart from modifying time, there are ways to [Control Parameters](/functions/value-modifiers/).

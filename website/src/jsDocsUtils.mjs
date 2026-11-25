@@ -9,7 +9,7 @@ const isValid = ({ name, description, tags = [] }) => {
 /**
  * computed onced during build time
  */
-export const availableFunctions = await (async () => {
+export const docs = await (async () => {
   const seen = new Set(); // avoid repetition
   let functions = {};
   for (const entity of jsdocJson.docs) {
