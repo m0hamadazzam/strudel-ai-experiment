@@ -1730,6 +1730,7 @@ function _stackWith(func, pats) {
  * @name stackLeft
  * @tags temporal, stepwise, combiners
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * stackLeft("0 1 2 3", "3 4", "[4 5 6] 7 8 9 10").scale("c:minor").note()
  * @example
@@ -1750,6 +1751,7 @@ export function stackLeft(...pats) {
  * @name stackRight
  * @tags temporal, stepwise, combiners
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * stackRight("0 1 2 3", "3 4", "[4 5 6] 7 8 9 10").scale("c:minor").note()
  * @example
@@ -1770,6 +1772,7 @@ export function stackRight(...pats) {
  * @tags temporal, stepwise, combiners
  * @synonyms stackCentre
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * stackCenter("0 1 2 3", "3 4", "[4 5 6] 7 8 9 10").scale("c:minor").note()
  * @example
@@ -1800,6 +1803,7 @@ export function stackCentre(...pats) {
  * @name stackRepeat
  * @tags temporal, stepwise, combiners
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * stackRepeat("0 1 2 3", "3 4", "[4 5 6] 7 8 9 10").scale("c:minor").note()
  * @example
@@ -3645,6 +3649,7 @@ export function stepalt(...groups) {
  * Takes the given number of steps from a pattern (dropping the rest).
  * A positive number will take steps from the start of a pattern, and a negative number from the end.
  * @tags stepwise
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
  * "bd cp ht mt".take("2").sound()
@@ -3691,6 +3696,7 @@ export const take = stepRegister('take', function (i, pat) {
  * A positive number will drop steps from the start of a pattern, and a negative number from the end.
  * @tags stepwise
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * "tha dhi thom nam".drop("1").sound().bank("mridangam")
  * @example
@@ -3719,6 +3725,7 @@ export const drop = stepRegister('drop', function (i, pat) {
  * accordingly. So `stepcat("a b".extend(2), "c d")` would be the same as `"a b a b c d"`, whereas
  * `stepcat("a b".fast(2), "c d")` would be the same as `"[a b] [a b] c d"`.
  * @tags stepwise
+ * @memberof Pattern.prototype
  * @example
  * stepcat(
  *   sound("bd bd - <cp hh>").extend(2),
@@ -3735,6 +3742,7 @@ export const extend = stepRegister('extend', function (factor, pat) {
  * `replicate` is similar to `extend`, except that `replicate` will "replicate" the thing being extended. This will only differ from `extend` when the input pattern differs from cycle to cycle.
  *
  * @tags stepwise
+ * @memberof Pattern.prototype
  * @example
  * stepcat(
  *   sound("bd bd - <cp hh>").replicate(2),
@@ -3750,6 +3758,7 @@ export const replicate = stepRegister('replicate', function (factor, pat) {
  *
  * Expands the step size of the pattern by the given factor.
  * @tags stepwise
+ * @memberof Pattern.prototype
  * @example
  * sound("tha dhi thom nam").bank("mridangam").expand("3 2 1 1 2 3").pace(8)
  */
@@ -3762,6 +3771,7 @@ export const expand = stepRegister('expand', function (factor, pat) {
  *
  * Contracts the step size of the pattern by the given factor. See also `expand`.
  * @tags stepwise
+ * @memberof Pattern.prototype
  * @example
  * sound("tha dhi thom nam").bank("mridangam").contract("3 2 1 1 2 3").pace(8)
  */
@@ -3908,6 +3918,7 @@ export const grow = register(
  * @param {...any} many
  * @tags stepwise
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * "[c g]".tour("e f", "e f g", "g f e c").note()
  * .sound("folkharp")
@@ -3948,7 +3959,7 @@ export const zip = function (...pats) {
   return zipped._fast(steps).setSteps(steps);
 };
 
-/** Aliases for `stepcat` */
+// Aliases for `stepcat`
 export const timecat = stepcat;
 export const timeCat = stepcat;
 
@@ -4212,6 +4223,7 @@ let fadeGain = (p) => (p < 0.5 ? 1 : 1 - (p - 0.5) / 0.5);
  * @name xfade
  * @tags amplitude
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * xfade(s("bd*2"), "<0 .25 .5 .75 1>", s("hh*8"))
  */
@@ -4348,7 +4360,8 @@ const _distortWithAlg = function (name) {
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
  * @param {number | Pattern} volume linear postgain of the distortion
- *
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const soft = _distortWithAlg('soft');
 
@@ -4359,7 +4372,8 @@ export const soft = _distortWithAlg('soft');
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
  * @param {number | Pattern} volume linear postgain of the distortion
- *
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const hard = _distortWithAlg('hard');
 
@@ -4370,7 +4384,8 @@ export const hard = _distortWithAlg('hard');
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
  * @param {number | Pattern} volume linear postgain of the distortion
- *
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const cubic = _distortWithAlg('cubic');
 
@@ -4381,7 +4396,8 @@ export const cubic = _distortWithAlg('cubic');
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
  * @param {number | Pattern} volume linear postgain of the distortion
- *
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const diode = _distortWithAlg('diode');
 
@@ -4392,7 +4408,8 @@ export const diode = _distortWithAlg('diode');
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
  * @param {number | Pattern} volume linear postgain of the distortion
- *
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const asym = _distortWithAlg('asym');
 
@@ -4403,7 +4420,8 @@ export const asym = _distortWithAlg('asym');
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
  * @param {number | Pattern} volume linear postgain of the distortion
- *
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const fold = _distortWithAlg('fold');
 
@@ -4414,7 +4432,8 @@ export const fold = _distortWithAlg('fold');
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
  * @param {number | Pattern} volume linear postgain of the distortion
- *
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const sinefold = _distortWithAlg('sinefold');
 
@@ -4425,7 +4444,8 @@ export const sinefold = _distortWithAlg('sinefold');
  * @tags distortion, superdough
  * @param {number | Pattern} distortion amount of distortion to apply
  * @param {number | Pattern} volume linear postgain of the distortion
- *
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const chebyshev = _distortWithAlg('chebyshev');
 

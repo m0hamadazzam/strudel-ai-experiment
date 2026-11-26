@@ -67,6 +67,7 @@ const __pick = register('pick', function (lookup, pat) {
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  */
 export const pickmod = register('pickmod', function (lookup, pat) {
@@ -78,6 +79,7 @@ export const pickmod = register('pickmod', function (lookup, pat) {
  * @param {Pattern} pat
  * @param {Pattern} lookup a pattern of indices or names
  * @param {Function[] | object} lookup the array or lookup object of functions from which to pull
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
  * s("bd [rim hh]").pickF("<0 1 2>", [rev,jux(rev),fast(2)])
@@ -98,6 +100,7 @@ export const pickF = register('pickF', function (pickPattern, lookup, pat) {
  * @param {Pattern} pat
  * @param {Pattern} lookup a pattern of indices or names
  * @param {Function[] | object} lookup the array or lookup object of functions from which to pull
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  */
 export const pickmodF = register('pickmodF', function (pickPattern, lookup, pat) {
@@ -108,6 +111,7 @@ export const pickmodF = register('pickmodF', function (pickPattern, lookup, pat)
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
  * note("<0*4 1 2*2 3*3>".pickOut(["g a", "e f", "f g f g" , "g c d"]))
@@ -121,6 +125,7 @@ export const pickOut = register('pickOut', function (lookup, pat) {
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  */
 export const pickmodOut = register('pickmodOut', function (lookup, pat) {
@@ -131,26 +136,28 @@ export const pickmodOut = register('pickmodOut', function (lookup, pat) {
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  */
 export const pickRestart = register('pickRestart', function (lookup, pat) {
   return _pick(lookup, pat, false).restartJoin();
 });
 
-/** * The same as `pickRestart`, but if you pick a number greater than the size of the list,
-   * it wraps around, rather than sticking at the maximum value.
-   * @tags combiners
-   * @param {Pattern} pat
-   * @param {*} xs
-   * @returns {Pattern}
-   * @example
-   * "<a@2 b@2 c@2 d@2>".pickRestart({
-        a: n("0 1 2 0"),
-        b: n("2 3 4 ~"),
-        c: n("[4 5] [4 3] 2 0"),
-        d: n("0 -3 0 ~")
-      }).scale("C:major").s("piano")
-   */
+/** The same as `pickRestart`, but if you pick a number greater than the size of the list,
+ * it wraps around, rather than sticking at the maximum value.
+ * @tags combiners
+ * @param {Pattern} pat
+ * @param {*} xs
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
+ * @example
+ * "<a@2 b@2 c@2 d@2>".pickRestart({
+      a: n("0 1 2 0"),
+      b: n("2 3 4 ~"),
+      c: n("[4 5] [4 3] 2 0"),
+      d: n("0 -3 0 ~")
+    }).scale("C:major").s("piano")
+  */
 export const pickmodRestart = register('pickmodRestart', function (lookup, pat) {
   return _pick(lookup, pat, true).restartJoin();
 });
@@ -159,6 +166,7 @@ export const pickmodRestart = register('pickmodRestart', function (lookup, pat) 
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  */
 export const pickReset = register('pickReset', function (lookup, pat) {
@@ -170,6 +178,7 @@ export const pickReset = register('pickReset', function (lookup, pat) {
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  */
 export const pickmodReset = register('pickmodReset', function (lookup, pat) {
@@ -183,6 +192,7 @@ export const pickmodReset = register('pickmodReset', function (lookup, pat) {
  * @synonyms pickSqueeze
  * @param {Pattern} pat
  * @param {*} xs
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
  * let a = s("bd(3,8)")
@@ -206,6 +216,7 @@ export const { inhabit, pickSqueeze } = register(['inhabit', 'pickSqueeze'], fun
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  */
 

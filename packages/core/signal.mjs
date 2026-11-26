@@ -505,6 +505,7 @@ export const withSeed = (func, pat) => {
  * @name seed
  * @tags math
  * @param {number} n A new seed. Can be any number.
+ * @memberof Pattern.prototype
  * @example
  * $: s("hh*4").degrade();
  * $: s("bd*4").degrade().seed(1); // Will degrade different events from the hi-hat
