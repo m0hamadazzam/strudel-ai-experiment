@@ -1068,6 +1068,7 @@ Pattern.prototype.collect = function () {
 /**
  * Selects indices in in stacked notes.
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * note("<[c,eb,g]!2 [c,f,ab] [d,f,ab]>")
  * .arpWith(haps => haps[2])
@@ -1083,6 +1084,7 @@ export const arpWith = register('arpWith', (func, pat) => {
 /**
  * Selects indices in in stacked notes.
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * note("<[c,eb,g]!2 [c,f,ab] [d,f,ab]>")
  * .arp("0 [0,2] 1 [0,2]")
@@ -1494,7 +1496,6 @@ const ALIGNMENT_KEYS = ALIGNMENTS.map((how) => how.toLowerCase());
    *
    * @param {...any} args
    * @tags temporal
-   * @memberof Pattern.prototype
    * @returns {Pattern}
    * @example
    * note("c [eb,g] d [eb,g]").mask("<1 [0 1]>")
@@ -1510,7 +1511,6 @@ const ALIGNMENT_KEYS = ALIGNMENTS.map((how) => how.toLowerCase());
    *
    * @param {...any} args
    * @tags temporal
-   * @memberof Pattern.prototype
    * @returns {Pattern}
    * @example
    * s("[<bd lt> sd]*2, hh*8").reset("<x@3 x(5,8)>")
@@ -1527,7 +1527,6 @@ const ALIGNMENT_KEYS = ALIGNMENTS.map((how) => how.toLowerCase());
    *
    * @param {...any} args
    * @tags temporal
-   * @memberof Pattern.prototype
    * @returns {Pattern}
    * @example
    * s("[<bd lt> sd]*2, hh*8").restart("<x@3 x(5,8)>")
@@ -2207,6 +2206,7 @@ export const ceil = register('ceil', function (pat) {
  * @tags math
  * @returns {Pattern}
  * @noAutocomplete
+ * @memberof Pattern.prototype
  */
 export const toBipolar = register('toBipolar', function (pat) {
   return pat.fmap((x) => x * 2 - 1);
@@ -2218,6 +2218,7 @@ export const toBipolar = register('toBipolar', function (pat) {
  * @tags math
  * @returns {Pattern}
  * @noAutocomplete
+ * @memberof Pattern.prototype
  */
 export const fromBipolar = register('fromBipolar', function (pat) {
   return pat.fmap((x) => (x + 1) / 2);
@@ -2295,6 +2296,7 @@ export const ratio = register('ratio', (pat) =>
 
 /** Compress each cycle into the given timespan, leaving a gap
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * cat(
  *   s("bd sd").compress(.25,.75),
@@ -2319,6 +2321,7 @@ export const { compressSpan, compressspan } = register(['compressSpan', 'compres
  * @tags temporal
  * @name fastGap
  * @synonyms fastgap
+ * @memberof Pattern.prototype
  * @example
  * s("bd sd").fastGap(2)
  */
@@ -2344,9 +2347,9 @@ export const { fastGap, fastgap } = register(['fastGap', 'fastgap'], function (f
     const newWhole = !hap.whole
       ? undefined
       : new TimeSpan(
-          newPart.begin.sub(begin.sub(hap.whole.begin).div(factor)),
-          newPart.end.add(hap.whole.end.sub(end).div(factor)),
-        );
+        newPart.begin.sub(begin.sub(hap.whole.begin).div(factor)),
+        newPart.end.add(hap.whole.end.sub(end).div(factor)),
+      );
     return new Hap(newWhole, newPart, hap.value, hap.context);
   };
   return pat.withQuerySpanMaybe(qf).withHap(ef).splitQueries();
@@ -2355,6 +2358,7 @@ export const { fastGap, fastgap } = register(['fastGap', 'fastgap'], function (f
 /**
  * Similar to `compress`, but doesn't leave gaps, and the 'focus' can be bigger than a cycle
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * s("bd hh sd hh").focus(1/4, 3/4)
  */
@@ -2373,6 +2377,7 @@ export const { focusSpan, focusspan } = register(['focusSpan', 'focusspan'], fun
 
 /** The ply function repeats each event the given number of times.
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * s("bd ~ sd cp").ply("<1 2 3>")
  */
@@ -2413,6 +2418,7 @@ export const fast = register(
 /**
  * Both speeds up the pattern (like 'fast') and the sample playback (like 'speed').
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * s("bd sd:2").hurry("<1 2 4 3>").slow(1.5)
  */
@@ -2442,6 +2448,7 @@ export const { slow, sparsity } = register(['slow', 'sparsity'], function (facto
 /**
  * Carries out an operation 'inside' a cycle.
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * "0 1 2 3 4 3 2 1".inside(4, rev).scale('C major').note()
  * // "0 1 2 3 4 3 2 1".slow(4).rev().fast(4).scale('C major').note()
@@ -2453,6 +2460,7 @@ export const inside = register('inside', function (factor, f, pat) {
 /**
  * Carries out an operation 'outside' a cycle.
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * "<[0 1] 2 [3 4] 5>".outside(4, rev).scale('C major').note()
  * // "<[0 1] 2 [3 4] 5>".fast(4).rev().slow(4).scale('C major').note()
@@ -2511,6 +2519,7 @@ export const { firstOf, every } = register(['firstOf', 'every'], function (n, fu
  * Applies the given function to the pattern. Like layer, but with a single function:
  * @tags combiners
  * @name apply
+ * @memberof Pattern.prototype
  * @example
  * "<c3 eb3 g3>".scale('C minor').apply(scaleTranspose("0,2,4")).note()
  */
@@ -2522,6 +2531,7 @@ export const apply = register('apply', function (func, pat) {
  * Plays the pattern at the given cycles per minute.
  * @tags temporal
  * @deprecated
+ * @memberof Pattern.prototype
  * @example
  * s("<bd sd>,hh*2").cpm(90) // = 90 bpm
  */
@@ -2576,6 +2586,7 @@ export const late = register(
  * Plays a portion of a pattern, specified by the beginning and end of a time span. The new resulting pattern is played over the time period of the original pattern:
  *
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * s("bd*2 hh*3 [sd bd]*2 perc").zoom(0.25, 0.75)
  * // s("hh*3 [sd bd]*2") // equivalent
@@ -2605,6 +2616,7 @@ export const { zoomArc, zoomarc } = register(['zoomArc', 'zoomarc'], function (a
  * @tags temporal
  * @param {number} number of slices
  * @param {number} slices to play
+ * @memberof Pattern.prototype
  * @example
  * note("0 1 2 3 4 5 6 7".scale('c:mixolydian'))
  * .bite(4, "3 2 1 0")
@@ -2700,6 +2712,7 @@ export const { isobite, cyclestruct, cycleStruct } = register(
  * Selects the given fraction of the pattern and repeats that part to fill the remainder of the cycle.
  * @tags temporal
  * @param {number} fraction fraction to select
+ * @memberof Pattern.prototype
  * @example
  * s("lt ht mt cp, [hh oh]*2").linger("<1 .5 .25 .125>")
  */
@@ -2723,6 +2736,7 @@ export const linger = register(
  * @name segment
  * @synonyms seg
  * @param {number} segments number of segments per cycle
+ * @memberof Pattern.prototype
  * @example
  * note(saw.range(40,52).segment(24))
  */
@@ -2735,6 +2749,7 @@ export const { segment, seg } = register(['segment', 'seg'], function (rate, pat
  * @tags temporal
  * @param {number} subdivision
  * @param {number} offset
+ * @memberof Pattern.prototype
  * @example
  * s("hh*8").swingBy(1/3, 4)
  */
@@ -2744,6 +2759,7 @@ export const swingBy = register('swingBy', (swing, n, pat) => pat.inside(n, late
  * Shorthand for swingBy with 1/3:
  * @tags temporal
  * @param {number} subdivision
+ * @memberof Pattern.prototype
  * @example
  * s("hh*8").swing(4)
  * // s("hh*8").swingBy(1/3, 4)
@@ -2755,6 +2771,7 @@ export const swing = register('swing', (n, pat) => pat.swingBy(1 / 3, n));
  * @tags temporal
  * @name invert
  * @synonyms inv
+ * @memberof Pattern.prototype
  * @example
  * s("bd").struct("1 0 0 1 0 0 1 0".lastOf(4, invert))
  */
@@ -2869,6 +2886,7 @@ export const revv = register('revv', function (pat) {
  * event is shifted. pressBy(0.5) is the same as press, while
  * pressBy(1/3) shifts each event by a third of its timespan.
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * stack(s("hh*4"),
  *       s("bd mt sd ht").pressBy("<0 0.5 0.25>")
@@ -2881,6 +2899,7 @@ export const pressBy = register('pressBy', function (r, pat) {
 /**
  * Syncopates a rhythm, by shifting each event halfway into its timespan.
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * stack(s("hh*4"),
  *       s("bd mt sd ht").every(4, press)
@@ -2893,7 +2912,6 @@ export const press = register('press', function (pat) {
 /**
  * Silences a pattern.
  * @tags temporal
- * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
  * stack(
@@ -2908,6 +2926,7 @@ Pattern.prototype.hush = function () {
 /**
  * Applies `rev` to a pattern every other cycle, so that the pattern alternates between forwards and backwards.
  * @tags temporal
+ * @memberof Pattern.prototype
  * @example
  * note("c d e g").palindrome()
  */
@@ -2925,6 +2944,7 @@ export const palindrome = register(
  * @tags temporal
  * @name juxBy
  * @synonyms juxby
+ * @memberof Pattern.prototype
  * @example
  * s("bd lt [~ ht] mt cp ~ bd hh").juxBy("<0 .5 1>/2", rev)
  */
@@ -2946,6 +2966,7 @@ export const { juxBy, juxby } = register(['juxBy', 'juxby'], function (by, func,
  * Like juxBy, except it flips the ears each cycle.
  * @name juxFlipBy
  * @synonyms juxflipby, fluxBy, fluxby
+ * @memberof Pattern.prototype
  * @example
  * s("bd lt [~ ht] mt cp ~ bd hh").juxFlipBy(".8", rev)
  */
@@ -2959,6 +2980,7 @@ export const { juxFlipBy, juxflipby, fluxBy, fluxby } = register(
 /**
  * The jux function creates strange stereo effects, by applying a function to a pattern, but only in the right-hand channel.
  * @tags temporal, superdough
+ * @memberof Pattern.prototype
  * @example
  * s("bd lt [~ ht] mt cp ~ bd hh").jux(rev)
  * @example
@@ -2974,6 +2996,7 @@ export const jux = register('jux', function (func, pat) {
  * Like jux, but flips the ears each cycle.
  * @name juxFlip
  * @synonyms juxflip, flux
+ * @memberof Pattern.prototype
  * @example
  * s("bd lt [~ ht] mt cp ~ bd hh").juxFlip(rev)
  * @example
@@ -2993,6 +3016,7 @@ export const { juxFlip, flux } = register(['juxFlip', 'juxflip', 'flux'], functi
  * @param {number} times how many times to repeat
  * @param {number} time cycle offset between iterations
  * @param {Function} func function to apply, given the pattern and the iteration index
+ * @memberof Pattern.prototype
  * @example
  * "<0 [2 4]>"
  * .echoWith(4, 1/8, (p,n) => p.add(n*2))
@@ -3028,6 +3052,7 @@ export const echo = register('echo', function (times, time, feedback, pat) {
  * @param {number} times how many times to repeat
  * @param {number} feedback velocity multiplicator for each iteration
  * @param {number} time cycle offset between iterations
+ * @memberof Pattern.prototype
  * @example
  * s("bd sd").stut(3, .8, 1/6)
  */
@@ -3050,6 +3075,7 @@ export const applyN = register('applyN', function (n, func, p) {
  * @synonyms plywith
  * @param {number} factor how many times to repeat
  * @param {Function} func function to apply, given the pattern
+ * @memberof Pattern.prototype
  * @example
  * "<0 [2 4]>"
  * .plyWith(4, (p) => p.add(2))
@@ -3073,6 +3099,7 @@ export const plyWith = register(['plyWith', 'plywith'], function (factor, func, 
  * @synonyms plyforeach
  * @param {number} factor how many times to repeat
  * @param {Function} func function to apply, given the pattern and the iteration index
+ * @memberof Pattern.prototype
  * @example
  * "<0 [2 4]>"
  * .plyForEach(4, (p,n) => p.add(n*2))
@@ -3290,6 +3317,7 @@ export const bypass = register(
  * @synonyms rib
  * @param {number} offset start point of loop in cycles
  * @param {number} cycles loop length in cycles
+ * @memberof Pattern.prototype
  * @example
  * note("<c d e f>").ribbon(1, 2)
  * @example
@@ -3312,6 +3340,7 @@ export const { ribbon, rib } = register(['ribbon', 'rib'], (offset, cycles, pat)
  * @param {number} lightness percentage (0 - 100)
  * @param {number} alpha (transparency) (0.0 - 1.0)
  * @tags visualization
+ * @memberof Pattern.prototype
  */
 export const hsla = register('hsla', (h, s, l, a, pat) => {
   return pat.color(`hsla(${h}turn,${s * 100}%,${l * 100}%,${a})`);
@@ -3325,6 +3354,7 @@ export const hsla = register('hsla', (h, s, l, a, pat) => {
  * @param {number} saturation percentage (0 - 100)
  * @param {number} lightness percentage (0 - 100)
  * @tags visualization
+ * @memberof Pattern.prototype
  */
 export const hsl = register('hsl', (h, s, l, pat) => {
   return pat.color(`hsl(${h}turn,${s * 100}%,${l * 100}%)`);
@@ -3353,6 +3383,7 @@ Pattern.prototype.tag = function (tag) {
  * @name filter
  * @tags temporal, functional
  * @param {Function} test function to test Hap
+ * @memberof Pattern.prototype
  * @example
  * s("hh!7 oh").filter(hap => hap.value.s === 'hh')
  */
@@ -3363,6 +3394,7 @@ export const filter = register('filter', (test, pat) => pat.withHaps((haps) => h
  * @name filterWhen
  * @tags temporal, functional
  * @param {Function} test function to test Hap.whole.begin
+ * @memberof Pattern.prototype
  * @example
  * oneCycle: s("bd*4").filterWhen((t) => t < 1)
  */
@@ -3375,6 +3407,7 @@ export const filterWhen = register('filterWhen', (test, pat) => pat.filter((h) =
  * @param {number} start start within cycle (0 - 1)
  * @param {number} end end within cycle (0 - 1). Must be > start
  * @param {Function} func function to be applied to the sub-pattern
+ * @memberof Pattern.prototype
  */
 export const within = register('within', (a, b, fn, pat) =>
   stack(
@@ -3447,6 +3480,7 @@ export function _match(span, hap_p) {
  *
  * Speeds a pattern up or down, to fit to the given number of steps per cycle.
  * @tags stepwise
+ * @memberof Pattern.prototype
  * @example
  * sound("bd sd cp").pace(4)
  * // The same as sound("{bd sd cp}%4") or sound("<bd sd cp>*4")
@@ -3789,6 +3823,7 @@ export const growlist = (amount, pat) => pat.growlist(amount);
  * A positive number will progressively drop steps from the start of a pattern, and a negative number from the end.
  * @tags stepwise
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * "tha dhi thom nam".shrink("1").sound()
  * .bank("mridangam")
@@ -3829,6 +3864,7 @@ export const shrink = register(
  * A positive number will progressively grow steps from the start of a pattern, and a negative number from the end.
  * @tags stepwise
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @example
  * "tha dhi thom nam".grow("1").sound()
  * .bank("mridangam")
@@ -4082,6 +4118,7 @@ Pattern.prototype.onTriggerTime = function (func) {
  * Works the same as slice, but changes the playback speed of each slice to match the duration of its step.
  * @name splice
  * @tags samples, pitch
+ * @memberof Pattern.prototype
  * @example
  * samples('github:tidalcycles/dirt-samples')
  * s("breaks165")
@@ -4115,6 +4152,7 @@ export const splice = register(
  * Similar to `loopAt`.
  * @name fit
  * @tags samples, pitch
+ * @memberof Pattern.prototype
  * @example
  * samples({ rhodes: 'https://cdn.freesound.org/previews/132/132051_316502-lq.mp3' })
  * s("rhodes/2").fit()
@@ -4191,18 +4229,7 @@ Pattern.prototype.xfade = function (pos, b) {
   return xfade(this, pos, b);
 };
 
-/**
- * creates a structure pattern from divisions of a cycle
- * especially useful for creating rhythms
- * @param {Function} join
- * @name beat
- * @tags temporal
- * @returns {Pattern}
- * @example
- * s("bd").beat("0,7,10", 16)
- * @example
- * s("sd").beat("4,12", 16)
- */
+
 const __beat = (join) => (t, div, pat) => {
   t = Fraction(t).mod(div);
   div = Fraction(div);
@@ -4211,6 +4238,19 @@ const __beat = (join) => (t, div, pat) => {
   return join(pat.fmap((x) => pure(x)._compress(b, e)));
 };
 
+/**
+ * creates a structure pattern from divisions of a cycle
+ * especially useful for creating rhythms
+ * @param {Function} join
+ * @name beat
+ * @tags temporal
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
+ * @example
+ * s("bd").beat("0,7,10", 16)
+ * @example
+ * s("sd").beat("4,12", 16)
+ */
 export const { beat } = register(
   ['beat'],
   __beat((x) => x.innerJoin()),
@@ -4265,7 +4305,7 @@ export const _morph = (from, to, by) => {
  * @param {Pattern | number[]} frompat
  * @param {Pattern | number[]} topat
  * @param {Pattern | number} bypat
- * @returns {Pattern}
+ * @type {Pattern}
  * @example
  * sound("hh").struct(morph([1,0,1,0,1,0,1,0], // straight rhythm
  *                          [1,1,0,1,0,1,0], // wonky rhythm

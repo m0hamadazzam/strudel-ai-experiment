@@ -204,27 +204,6 @@ export const itri2 = fastcat(isaw2, saw2);
  */
 export const time = signal(id);
 
-/**
- *  The mouse's x position value ranges from 0 to 1.
- * @name mousex
- * @synonyms mouseX
- * @returns {Pattern}
- * @tags external_io
- * @example
- * n(mousex.segment(4).range(0,7)).scale("C:minor")
- *
- */
-
-/**
- *  The mouse's y position value ranges from 0 to 1.
- * @name mousey
- * @synonyms mouseY
- * @returns {Pattern}
- * @tags external_io
- * @example
- * n(mousey.segment(4).range(0,7)).scale("C:minor")
- *
- */
 let _mouseY = 0,
   _mouseX = 0;
 if (typeof window !== 'undefined') {
@@ -235,8 +214,29 @@ if (typeof window !== 'undefined') {
   });
 }
 
+/**
+ *  The mouse's y position value ranges from 0 to 1.
+ * @name mousey
+ * @synonyms mouseY
+ * @type {Pattern}
+ * @tags external_io
+ * @example
+ * n(mousey.segment(4).range(0,7)).scale("C:minor")
+ *
+ */
 export const mousey = signal(() => _mouseY);
 export const mouseY = signal(() => _mouseY);
+
+/**
+ *  The mouse's x position value ranges from 0 to 1.
+ * @name mousex
+ * @synonyms mouseX
+ * @type {Pattern}
+ * @tags external_io
+ * @example
+ * n(mousex.segment(4).range(0,7)).scale("C:minor")
+ *
+ */
 export const mousex = signal(() => _mouseX);
 export const mouseX = signal(() => _mouseX);
 
@@ -633,6 +633,7 @@ export const chooseIn = (...xs) => chooseInWith(rand, xs);
  * Chooses from the given list of values (or patterns of values), according
  * to the pattern that the method is called on. The pattern should be in
  * the range 0 .. 1.
+ * @name choose
  * @tags temporal
  * @param  {...any} xs
  * @memberof Pattern.prototype
@@ -645,6 +646,7 @@ Pattern.prototype.choose = function (...xs) {
 /**
  * As with choose, but the pattern that this method is called on should be
  * in the range -1 .. 1
+ * @name choose2
  * @tags temporal
  * @param  {...any} xs
  * @memberof Pattern.prototype
@@ -1103,7 +1105,6 @@ export const whenKey = register('whenKey', function (input, func, pat) {
  * @example
  * keyDown("Control:j").pick([s("bd(5,8)"), s("cp(3,8)")])
  */
-
 export const keyDown = register('keyDown', function (pat) {
   return pat.fmap(_keyDown);
 });
@@ -1116,6 +1117,7 @@ export const keyDown = register('keyDown', function (pat) {
  * See also its reciprocal, `per`, also known as `perCycle`.
  *
  * @tags temporal
+ * @type Pattern
  * @example
  * // Shorter events are lower in pitch
  * sound("saw saw [saw saw] saw")
@@ -1136,6 +1138,7 @@ export const cyclesPer = new Pattern(function (state) {
  * See also its reciprocal, `cyclesPer`.
  * @tags temporal
  * @synonyms perCycle
+ * @type Pattern
  * @example
  * // Shorter events are more distorted
  * n("0 0*2 0 0*2 0 [0 0 0]@2").sound("bd")
@@ -1153,6 +1156,7 @@ export const perCycle = per;
  * returned value increases by one. `perx.struct("1 1 [1 [1 1]] 1")` would therefore be
  * the same as `"3 3 [4 [5 5]] 3"`.
  * @tags temporal
+ * @type Pattern
  */
 export const perx = new Pattern(function (state) {
   const n = Fraction(1).div(state.span.duration);
@@ -1164,6 +1168,7 @@ export const perx = new Pattern(function (state) {
  * Mainly useful in combination with other functions that reset the cycle. See also
  * `close`.
  * @tags temporal
+ * @type Pattern
  * @example
  * sound("bd sd [- bd] sd".fast(2))
  *   .lpf(open.slow(4).range(300,3000)) // close envelope over 4 cycles
@@ -1175,6 +1180,7 @@ export const open = signal((t) => t.min(1));
  * The same as `open`, but goes from `1` to `0` over one cycle, and then
  * stays on `0` forever.
  * @tags temporal
+ * @type Pattern
  * @example
  * sound("bd sd [- bd] sd".fast(2))
  *   .lpf(close.slow(4).range(300,3000)) // close envelope over 4 cycles

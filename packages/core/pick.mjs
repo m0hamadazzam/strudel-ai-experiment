@@ -26,12 +26,22 @@ const _pick = function (lookup, pat, modulo = true) {
   });
 };
 
+
+export const pick = function (lookup, pat) {
+  // backward compatibility - the args used to be flipped
+  if (Array.isArray(pat)) {
+    [pat, lookup] = [lookup, pat];
+  }
+  return __pick(lookup, pat);
+};
+
 /** * Picks patterns (or plain values) either from a list (by index) or a lookup table (by name).
  * Similar to `inhabit`, but maintains the structure of the original patterns.
  * The lookup can also be a pattern of objects, such as a pattern of controls, in which case each of its events is used as the lookup table.
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
  * note("<0 1 2!2 3>".pick(["g a", "e f", "f g f g" , "g c d"]))
@@ -46,15 +56,6 @@ const _pick = function (lookup, pat, modulo = true) {
  * const pat = sound("bd cp").speed("<2 3>")
  * pat.fast("speed".pick(pat))
  */
-
-export const pick = function (lookup, pat) {
-  // backward compatibility - the args used to be flipped
-  if (Array.isArray(pat)) {
-    [pat, lookup] = [lookup, pat];
-  }
-  return __pick(lookup, pat);
-};
-
 const __pick = register('pick', function (lookup, pat) {
   return _pick(lookup, pat, false).innerJoin();
 });
@@ -68,7 +69,6 @@ const __pick = register('pick', function (lookup, pat) {
  * @param {*} xs
  * @returns {Pattern}
  */
-
 export const pickmod = register('pickmod', function (lookup, pat) {
   return _pick(lookup, pat, true).innerJoin();
 });

@@ -95,6 +95,7 @@ export default [
     },
   },
   jsdoc({
+    files: ["packages/**/*.{js,mjs}"],
     config: 'flat/recommended-error',
     rules: {
       'jsdoc/no-undefined-types': [
@@ -117,8 +118,8 @@ export default [
         },
       ],
       'jsdoc/require-description': 'error',
-      'jsdoc/no-defaults': 0, //removes defaults with not alternative
-      'jsdoc/require-jsdoc': 0,
+      'jsdoc/no-defaults': 0, //removes defaults with no alternative
+      'jsdoc/require-jsdoc': ["error", { publicOnly: {}, enableFixer: false }],
       'jsdoc/tag-lines': 0,
       'jsdoc/require-returns-description': 0,
       'jsdoc/require-param-description': 0,
