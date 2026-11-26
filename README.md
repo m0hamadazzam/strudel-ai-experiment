@@ -1,111 +1,17 @@
-⚠️ DISCLAIMER
+# Strudel AI Copilot
 
-This is a **personal educational project** built as part of a **Masterschool Software & AI Engineering graduation project**.
-
-This project is **based on Strudel** (https://strudel.cc), an open-source live-coding music environment originally developed by uzu and contributors.
-
-This repository is **not affiliated with, endorsed by, or intended as an official extension of Strudel**.  
-It exists solely for **learning, experimentation, and research purposes**.
-
----
-
-# Strudel AI Experiment
-> A personal learning project exploring AI-assisted live coding — not an official Strudel extension.
-
-**Quick start:** Run the app with `./start.sh` (backend + frontend). Full setup is in [Getting started](#getting-started) below.
-
-An **experimental AI copilot sidebar** for browser-based live coding, exploring how Large Language Models (LLMs) can assist creative coding workflows.
-
-This project investigates how a chat-based AI interface can help with:
-- generating Strudel patterns
-- modifying existing code
-- iterating on musical ideas
-- understanding and refactoring live-coding patterns
-
-The AI functionality is intentionally kept **separate from the original Strudel project** and is **not proposed for upstream inclusion**.
-
----
-
-## See it in action
-
-Screenshot: the REPL with the AI Copilot sidebar. You describe what you want (e.g. “create a techno beat with four-on-the-floor kick…”), the copilot suggests Strudel code, and you accept or reject changes per hunk in the editor or in the sidebar.
+A fork of [Strudel](https://strudel.cc), the browser-based live-coding music environment, with an integrated AI copilot. Describe what you want in plain language, and the copilot generates or edits Strudel code, checks it against the Strudel function library, and presents the changes for review in the editor.
 
 ![Strudel REPL with AI Copilot sidebar](./website/public/img/strudel-AI.png)
----
 
-## Project Goals
+## How it works
 
-The goal of this project is to explore:
+- **Generate → validate → repair → patch:** generated code is checked for unknown functions, unknown sound presets and wrong argument counts. Validation failures trigger a targeted repair pass.
+- **Retrieval over the Strudel knowledge base:** SQLite stores functions, sound presets and example recipes; ChromaDB provides semantic search to ground generation in documented Strudel APIs.
+- **Diff-based edits:** proposed changes arrive as patches you accept or reject per hunk, with a guard against applying stale diffs.
+- **Streaming FastAPI backend:** handles retrieval, generation and validation, with optional tracing via Langfuse.
 
-- AI-assisted creative coding
-- Human–AI collaboration in music tools
-- Safe, controlled integration of LLMs into real-time systems
-- Practical software engineering trade-offs between frontend integration and backend AI services
-
-This work is **educational**, not commercial.
-
----
-
-## Architecture Overview
-
-The project follows a clean separation of concerns:
-
-### Frontend (Strudel Fork – JavaScript/JSX + some TypeScript)
-- Fork of Strudel for **local experimentation only**
-- Adds a **right-hand sidebar** with a chat interface
-- Reads and updates the Strudel code editor
-- Does **not** modify Strudel’s core musical engine
-
-### Backend (Python – FastAPI)
-- Hosts the AI “copilot” logic
-- Handles:
-  - prompt orchestration
-  - LLM calls
-  - strict output validation (Strudel code only)
-  - undo-safe responses
-- Can be reused independently of Strudel
-
-This architecture ensures the AI layer is **decoupled**, reversible, and non-intrusive.
-
----
-
-## What This Project Is NOT
-
-To avoid any confusion, this project is **not**:
-
-- an official Strudel feature
-- a proposal for adding AI to Strudel upstream
-- a replacement for Strudel
-- a commercial product
-- a maintained fork intended for general users
-
-It is a **personal learning experiment**.
-
----
-
-## About the Original Strudel Project
-
-**Strudel** is a browser-based live coding environment inspired by TidalCycles, allowing musicians to create and manipulate musical patterns using code.
-
-- Website: https://strudel.cc
-- Try it online: https://strudel.cc
-- Documentation: https://strudel.cc/learn
-- Technical manual: https://strudel.cc/technical-manual/project-start
-- Blog:
-  - https://loophole-letters.vercel.app/strudel
-  - https://loophole-letters.vercel.app/strudel1year
-  - https://strudel.cc/blog/#year-2
-
-Strudel is licensed under the **GNU Affero General Public License v3 (AGPL-3.0)**.
-
----
-
-## License
-
-This repository inherits the **AGPL-3.0** license from Strudel.
-All modifications and experiments remain open-source under the same license.
-
----
+**Stack:** Python · FastAPI · React · OpenAI API · ChromaDB · SQLite
 
 ## Getting started
 
@@ -194,3 +100,9 @@ python -m pytest backend/tests -v
 - **Copilot returns errors** – Ensure the backend is running and the frontend uses `http://localhost:8000`.
 - **RAG / "not in the knowledge base"** – Run the optional RAG setup (init_db, import_data, indexing). See [backend/README.md](backend/README.md).
 - **Import or indexing fails** – Ensure `doc.json` exists at project root (`pnpm run jsdoc-json`).
+
+---
+
+Built as my graduation project at Masterschool (Software & AI Engineering).
+
+Based on Strudel by uzu and contributors. Not affiliated with the Strudel project. Licensed under AGPL-3.0.
