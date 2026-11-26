@@ -1,9 +1,10 @@
 import jsdocJson from '@src/../../doc.json'; // doc.json is built with `npm run jsdoc-json`
 import { highlightCodeSnippet } from 'highlightCodeSnippet.mts';
 
-const isValid = ({ name, description, tags = [] }) => {
+const isValid = ({ name, description, tags = [], access }) => {
+  const isPublic = access !== 'private'
   const isSuperdirtOnly = tags.includes('superdirt') && !tags.includes('superdough');
-  return name && !name.startsWith('_') && !!description && !isSuperdirtOnly;
+  return isPublic && name && !name.startsWith('_') && !!description && !isSuperdirtOnly;
 };
 
 /**
@@ -43,13 +44,23 @@ export const docs = await (async () => {
 })();
 
 async function syntaxHtmlFromJsDocEntity(entity) {
-  const kind = kindAsString(entity)
   const params = entity.params
     ?.filter(({ name }) => !name.includes('.'))
     ?.map(({ name }) => name)
     ?.join(", ")
     ?? ""
-  return await highlightCodeSnippet(`${kind}${entity.name}(${params})`)
+  if (entry.kind === "function" || entry.kind === "member") {
+    if (entry.memberof) {
+      return `${entry.memberof[0].toLowerCase()}${entry.memberof.slice(1)}.${entity.name}(${params})`
+    } else {
+      return `${entity.name}(${params})`
+    }
+  } else if (entry.kind === "constant") {
+    return `${entity.name}`
+  } else {
+    console.log(`kind not supported:${entry.kind}`);
+    return `${entity.name}`
+  }
 }
 
 async function paramsHtmlFromJsDocEntity(entity) {
@@ -71,22 +82,6 @@ async function returnsHtmlFromJsDocEntity(entity) {
 
 async function examplesHtmlFromJsDocEntity(entity) {
   return await Promise.all(entity?.examples?.map(highlightCodeSnippet) ?? [])
-}
-
-
-function kindAsString(entry) {
-  if (entry.kind === "function" || entry.kind === "member") {
-    if (entry.memberof) {
-      return `${entry.memberof[0].toLowerCase()}${entry.memberof.slice(1)}.`
-    } else {
-      return ""
-    }
-  } else if (entry.kind === "constant") {
-    return ""
-  } else {
-    console.log(`kind not supported:${entry.kind}`);
-    return ""
-  }
 }
 
 function returnsToString(entry) {
