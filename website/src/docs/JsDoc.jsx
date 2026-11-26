@@ -1,4 +1,3 @@
-import type { JsDocEntity } from '@src/jsDocsUtils.mjs';
 import { MiniRepl } from './MiniRepl';
 
 /**
@@ -9,7 +8,7 @@ import { MiniRepl } from './MiniRepl';
  */
 export function JsDoc({ entity, h = undefined, hideDescription, punchcard, canvasHeight, hideMiniRepl }) {
 
-  const item : JsDocEntity | undefined = entity;
+  const item = entity;
   if (!item) {
     console.warn(`JsDoc not found`);
     return <div className='bg-red-500'>Could not load docs</div>;
