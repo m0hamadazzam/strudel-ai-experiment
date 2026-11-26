@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { docs } from '../jsDocsUtils.mjs';
+import { docs } from '../jsDocsUtils.mts';
 import { JsDoc } from '@src/docs/JsDoc.jsx';
 const frontmatter = { title: 'Reference', description: '', layout: '' };
 const headings = Object.entries(docs).map(([longname, entry]) => ({

@@ -1,14 +1,15 @@
+import type { JsDocEntity } from '@src/jsDocsUtils.mjs';
 import { MiniRepl } from './MiniRepl';
 
 /**
  *
- * @param {Object} arguments
+ * @param {object} arguments
  * @param {number} [arguments.h] Adds a heading (like 3 for h3). Deprecated, add the heading in MDX instead.
  * @returns
  */
 export function JsDoc({ entity, h = undefined, hideDescription, punchcard, canvasHeight, hideMiniRepl }) {
 
-  const item = entity;
+  const item : JsDocEntity | undefined = entity;
   if (!item) {
     console.warn(`JsDoc not found`);
     return <div className='bg-red-500'>Could not load docs</div>;
@@ -90,7 +91,7 @@ export function JsDoc({ entity, h = undefined, hideDescription, punchcard, canva
  * @param {string} string
  * @param {(name:string,longname: string) => string} [replaceWith]
  */
-export const parseAndReplaceLink = (string, replaceWith) => {
+export const parseAndReplaceLink = (string, replaceWith = undefined) => {
   const jsDocsLinkRegex = /\{@link ([a-zA-Z\.#]+)\}/g;
   const fun = replaceWith ?? ((name, longname) => `<a target="_blank" href="/reference#${longname}">${name}</a>`);
 
