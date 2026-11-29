@@ -34,6 +34,18 @@ export const webaudioOutput = (hap, t, cps) => {
   return superdough(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
 };
 
+/**
+ * 
+ * @param {*} pattern 
+ * @param {*} cps 
+ * @param {*} begin 
+ * @param {*} end 
+ * @param {*} sampleRate 
+ * @param {*} maxPolyphony 
+ * @param {*} multiChannelOrbits 
+ * @param {*} downloadName 
+ * @returns {*}
+ */
 export async function renderPatternAudio(
   pattern,
   cps,
@@ -159,6 +171,27 @@ async function scheduleHapsChunk(pattern, cps, begin, chunkStart, chunkEnd) {
   }
 }
 
+/**
+ * 
+ * @param {object} options 
+ * @param {*} options.onSchedule
+ * @param {*} options.defaultOutput
+ * @param {*} options.onEvalError
+ * @param {*} options.beforeEval
+ * @param {*} options.beforeStart
+ * @param {*} options.afterEval
+ * @param {*} options.getTime
+ * @param {*} options.transpiler
+ * @param {*} options.onToggle
+ * @param {*} options.editPattern
+ * @param {*} options.onUpdateState
+ * @param {*} options.sync = false
+ * @param {*} options.setInterval
+ * @param {*} options.clearInterval
+ * @param {*} options.id
+ * @param {*} options.mondo = false
+ * @returns {object}
+ */
 export function webaudioRepl(options = {}) {
   const audioContext = options.audioContext ?? getAudioContext();
   setAudioContext(audioContext);

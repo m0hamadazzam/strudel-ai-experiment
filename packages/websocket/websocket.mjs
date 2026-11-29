@@ -37,6 +37,11 @@ function connect(addr) {
   return ws;
 }
 
+/**
+ * 
+ * @param {string} addr 
+ * @returns {Pattern}
+ */
 export function websocket(addr) {
   connect(addr);
   return signal(() => values[addr] ?? {});

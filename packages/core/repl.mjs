@@ -14,6 +14,27 @@ import { evalScope } from './evaluate.mjs';
 import { register, Pattern, isPattern, silence, stack } from './pattern.mjs';
 import { reset_state } from './impure.mjs';
 
+/**
+ * 
+ * @param {object} options 
+ * @param {*} options.onSchedule
+ * @param {*} options.defaultOutput
+ * @param {*} options.onEvalError
+ * @param {*} options.beforeEval
+ * @param {*} options.beforeStart
+ * @param {*} options.afterEval
+ * @param {*} options.getTime
+ * @param {*} options.transpiler
+ * @param {*} options.onToggle
+ * @param {*} options.editPattern
+ * @param {*} options.onUpdateState
+ * @param {*} options.sync = false
+ * @param {*} options.setInterval
+ * @param {*} options.clearInterval
+ * @param {*} options.id
+ * @param {*} options.mondo = false
+ * @returns 
+ */
 export function repl({
   onSchedule,
   defaultOutput,
@@ -316,15 +337,15 @@ export function repl({
 
 export const getSchedule =
   ({ onSchedule }) =>
-  async (hap, t, cps) => {
-    try {
-      if (!hap.context.onSchedule || !hap.context.dominantSchedule) {
-        await onSchedule(hap, t, cps);
+    async (hap, t, cps) => {
+      try {
+        if (!hap.context.onSchedule || !hap.context.dominantSchedule) {
+          await onSchedule(hap, t, cps);
+        }
+        if (hap.context.onSchedule) {
+          await hap.context.onSchedule(hap, t, cps);
+        }
+      } catch (err) {
+        errorLogger(err, 'getSchedule');
       }
-      if (hap.context.onSchedule) {
-        await hap.context.onSchedule(hap, t, cps);
-      }
-    } catch (err) {
-      errorLogger(err, 'getSchedule');
-    }
-  };
+    };

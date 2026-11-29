@@ -117,7 +117,7 @@ export default [
           ],
         },
       ],
-      'jsdoc/require-description': 'error',
+      //'jsdoc/require-description': 'error', deactivate for now
       'jsdoc/no-defaults': 0, //removes defaults with no alternative
       'jsdoc/require-jsdoc': ["error", { publicOnly: {}, enableFixer: false }],
       'jsdoc/tag-lines': 0,

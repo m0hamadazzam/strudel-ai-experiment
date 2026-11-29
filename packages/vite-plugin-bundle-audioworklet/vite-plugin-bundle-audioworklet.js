@@ -2,6 +2,10 @@ import { createLogger, build } from 'vite';
 
 const end = '?audioworklet';
 
+/**
+ * 
+ * @returns {object}
+ */
 function bundleAudioWorkletPlugin() /* : PluginOption */ {
   let viteConfig /* : UserConfig */;
 
