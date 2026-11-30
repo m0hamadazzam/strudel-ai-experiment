@@ -6,22 +6,43 @@ This program is free software: you can redistribute it and/or modify it under th
 import Fraction from './fraction.mjs';
 import { stringifyValues } from './util.mjs';
 
+/**
+ * @tags internal
+ * @class Event class, representing a discrete or samples event (or "happening").
+ * This might be a fragment of an event, in which case the
+ * timespan will be smaller than the 'whole' timespan, otherwise the
+ * two timespans will be the same.
+ *
+ * The word "Event" is more or less a reserved word in javascript, hence this
+ * class is named called `Hap`.
+ */
 export class Hap {
-  /*
-      Event class, representing a value active during the timespan
-      'part'. This might be a fragment of an event, in which case the
-      timespan will be smaller than the 'whole' timespan, otherwise the
-      two timespans will be the same. The 'part' must never extend outside of the
-      'whole'. If the event represents a continuously changing value
-      then the whole will be returned as None, in which case the given
-      value will have been sampled from the point halfway between the
-      start and end of the 'part' timespan.
-      The context is to store metadata, including a list of source code locations causing the event.
-
-      The word 'Event' is more or less a reserved word in javascript, hence this
-      class is named called 'Hap'.
-      */
-
+  /**
+   * Create a hap. You can modify the Haps of a pattern through other functions like {@link Pattern#withHaps} and {@link Pattern#filterHaps}.
+   *
+   * @param {TimeSpan | undefined} whole timespan. If the event represents a continuously changing value
+   * then the whole will be returned as None, in which case the given value will have been sampled from
+   * the point halfway between the start and end of the `part` timespan.
+   * @param {TimeSpan} part of the timespan. May never extend outside of the `whole`.
+   * @param {*} value active during the timespan `part`
+   * @param {object} [context={}] The context is to store metadata.When two patterns are combined, there context objects are merged.
+   * @param {string} [context.type]
+   * @param {*} [context.processPart]
+   * @param {Array<{ start: number, end: number }>} [context.locations] list of source code locations causing the event
+   * @param {string[]} [context.tags]
+   * @param {boolean} [stateful=false]
+   *
+   * @example
+   * // Keep only haps whose full `whole` timespan is at least half a cycle long
+   * s("bd*8")
+   * .slow(2)
+   * .filterHaps((hap) => hap.whole !== undefined && hap.whole.span.duration() >= 0.5);
+   *
+   * @example
+   * // Keep only haps that begin within the first half of a cycle
+   * note("c3 d3 e3 f3")
+   * .filterHaps((hap) => hap.part.begin.valueOf() < 0.5);
+   */
   constructor(whole, part, value, context = {}, stateful = false) {
     this.whole = whole;
     this.part = part;
