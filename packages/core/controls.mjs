@@ -1309,6 +1309,16 @@ export const { channel } = registerControl('channel');
  */
 export const { cut } = registerControl('cut');
 /**
+ * Similar to 'cut', but notes that begin at the same time don't cut eachother off.
+ *
+ * @name scut
+ * @tags superdough
+ * @param {number | Pattern} group scut group number
+ * @example
+ * chord("C G").voicing().s("piano").scut(1)
+ */
+export const { scut, stackcut } = registerControl('scut', 'stackCut');
+/**
  * Applies the cutoff frequency of the **l**ow-**p**ass **f**ilter.
  *
  * When using mininotation, you can also optionally add the 'lpq' parameter, separated by ':'.
