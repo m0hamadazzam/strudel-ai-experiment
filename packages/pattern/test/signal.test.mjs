@@ -137,4 +137,7 @@ describe('smooth', () => {
   it('supports rests', () => {
     sameFirst(smooth(fastcat(0, 1, silence)).seg(64), fastcat(saw, 1, silence).seg(64));
   });
+  it('supports notes', () => {
+    sameFirst(smooth(fastcat('c2', 'c3')).seg(64), fastcat(tri.range(36, 48)).seg(64));
+  });
 });

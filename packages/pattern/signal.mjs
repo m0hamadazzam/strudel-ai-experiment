@@ -6,7 +6,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import { Hap } from './hap.mjs';
 import { Pattern, fastcat, pure, register, reify, silence, stack, sequenceP, isPattern } from './pattern.mjs';
-import { _mod } from './util.mjs';
+import { _mod, noteToMidi } from './util.mjs';
 import Fraction from './fraction.mjs';
 
 import { id, keyAlias, getCurrentKeyboardState } from './util.mjs';
@@ -1262,6 +1262,12 @@ function __smoothHap(time, hapA, hapB) {
       b = Array.isArray(hapB.value) ? hapB.value[0] : hapB.value;
       context = hapA.combineContext(hapB);
     }
+  }
+  if (typeof a === 'string') {
+    a = noteToMidi(a);
+  }
+  if (typeof b === 'string') {
+    b = noteToMidi(b);
   }
   const progress = time.sub(hapA.whole.begin).div(hapA.whole.end.sub(hapA.whole.begin));
   return new Hap(hapA.whole, hapA.part, a + (b - a) * (progress.lt(0) ? 0 : progress), context);
