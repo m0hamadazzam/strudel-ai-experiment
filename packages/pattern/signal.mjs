@@ -1183,11 +1183,6 @@ export const open = signal((t) => t.min(1));
  */
 export const close = signal((t) => Fraction(1).sub(t).max(0));
 
-// Used to find the next hap when smoothing.
-// Haps that should smoothly transition are assumed to have
-// corresponding end and start times, so we only need to search
-// an infinitessimal step into the future.
-const __smoothMargin = Fraction(1, 1024);
 /**
  * Turns a pattern of numbers into a continuous signal.
  * Each number in the pattern specifies the value at its onset, and over the
@@ -1228,7 +1223,7 @@ export const smooth = register('smooth', (pat) => {
       // Because the last hap in our query also needs to transition to the next value,
       // we query to find the next hap after the current last hap.
       // If that hap is outside of the smooth margin, we simply assume that there is no next hap (e.g. a rest).
-      ...pat.query(state.withSpan((span) => new TimeSpan(span.end, lastHap.whole.end.add(__smoothMargin)))),
+      ...pat.query(state.withSpan((span) => new TimeSpan(lastHap.whole.end, lastHap.whole.end))),
     ]
       // sort by onsets
       .sort((a, b) => a.whole.begin.compare(b.whole.begin))
