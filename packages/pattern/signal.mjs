@@ -6,10 +6,11 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import { Hap } from './hap.mjs';
 import { Pattern, fastcat, pure, register, reify, silence, stack, sequenceP, isPattern } from './pattern.mjs';
-import { _mod } from './util.mjs';
+import { _mod, noteToMidi } from './util.mjs';
 import Fraction from './fraction.mjs';
 
 import { id, keyAlias, getCurrentKeyboardState } from './util.mjs';
+import TimeSpan from './timespan.mjs';
 
 export function steady(value) {
   // A continuous value
@@ -1181,3 +1182,93 @@ export const open = signal((t) => t.min(1));
  *   .restart("x/4") // restart every 4 cycles
  */
 export const close = signal((t) => Fraction(1).sub(t).max(0));
+
+/**
+ * Turns a pattern of numbers into a continuous signal.
+ * Each number in the pattern specifies the value at its onset, and over the
+ * duration of the hap, it will linearly transition to the value of the next hap.
+ *
+ * Alternatively, the end value of a hap can be specified explicitly using
+ * array notation, in which case there will be a hard jump from the end value
+ * of the hap, and the begin value of the next hap.
+ *
+ * Similar to other signals like `saw` or `perlin`, this signal should be sampled
+ * at regular intervals to actually get the desired result.
+ *
+ * @name smooth
+ * @tags generators
+ * @example
+ * n(smooth("0 8").seg(16))
+ *   .scale('C major')
+ * @example
+ * n(smooth("0:8").seg(8))
+ *   .scale('C major')
+ * @example
+ * n("<0 0 0 3 0 4 0 7>*16").scale("e2:phrygian")
+ *   .s("saw").lpf(100).lpq(7)
+ *   .lpenv(smooth("<0 1@3 2 3 5 [8 [3 5] 2]*4@4 2:8 2:8 2:8 8>"))
+ *
+ */
+export const smooth = register('smooth', (pat) => {
+  return new Pattern((state) => {
+    const haps = pat.query(state);
+    if (!haps.length) {
+      return haps;
+    }
+    // Find the last hap in the query
+    const lastHap = haps.reduce((max, hap) => (hap.whole.end.gt(max.whole.end) ? hap : max));
+
+    let onsetHaps = [
+      ...haps,
+      // Because the last hap in our query also needs to transition to the next value,
+      // we query to find the next hap after the current last hap.
+      // If that hap is outside of the smooth margin, we simply assume that there is no next hap (e.g. a rest).
+      ...pat.query(state.withSpan((span) => new TimeSpan(lastHap.whole.end, lastHap.whole.end))),
+    ]
+      // sort by onsets
+      .sort((a, b) => a.whole.begin.compare(b.whole.begin))
+      // Make onsets unique
+      .filter((x, i, arr) => i === arr.length - 1 || x.whole.begin.ne(arr[i + 1].whole.begin));
+
+    const newHaps = [];
+
+    for (const hap of haps) {
+      // Find the next onset
+      const next = onsetHaps.find((onsetHap) => onsetHap.whole.begin.eq(hap.whole.end));
+
+      newHaps.push(__smoothHap(state.span.begin, hap, next));
+    }
+    return newHaps;
+  });
+});
+
+function __smoothHap(time, hapA, hapB) {
+  let a, b, context;
+  if (Array.isArray(hapA.value)) {
+    // Hap with array notation determines both start and end values.
+    a = hapA.value[0];
+    b = hapA.value[1];
+    context = hapA.context;
+  } else {
+    a = hapA.value;
+    if (hapB === undefined) {
+      // With no hapB given, we simply copy the value of hapA so the value
+      // remains the same throughout the hap.
+      // E.g. smooth("0 1 -") will transition from 0 to 1 and then stay at 1 until the rest.
+      b = hapA.value;
+      context = hapA.context;
+    } else {
+      // Otherwise, transition to the value at the start of hapB.
+      b = Array.isArray(hapB.value) ? hapB.value[0] : hapB.value;
+      context = hapA.combineContext(hapB);
+    }
+  }
+  if (typeof a === 'string') {
+    a = noteToMidi(a);
+  }
+  if (typeof b === 'string') {
+    b = noteToMidi(b);
+  }
+  const progress = time.sub(hapA.whole.begin).div(hapA.whole.end.sub(hapA.whole.begin));
+  return new Hap(hapA.whole, hapA.part, a + (b - a) * (progress.lt(0) ? 0 : progress), context);
+}
