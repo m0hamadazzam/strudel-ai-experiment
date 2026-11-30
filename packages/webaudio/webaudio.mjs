@@ -17,7 +17,7 @@ import {
   errorLogger,
 } from 'superdough';
 import { SuperdoughAudioController } from 'superdough/superdoughoutput.mjs';
-import { getCheckpoints, calculateContextLength } from '@strudel/core';
+import { getExportCheckpoints, calculateContextLength } from './util.mjs';
 
 const { Pattern, logger, repl } = strudel;
 
@@ -53,7 +53,7 @@ export async function renderPatternAudio(
 
   const chunkSize = 1;
 
-  const checkpoints = getCheckpoints(pattern, cps, begin, end, chunkSize);
+  const checkpoints = getExportCheckpoints(pattern, cps, begin, end, chunkSize);
   const contextLength = calculateContextLength(checkpoints, sampleRate);
 
   audioContext = new OfflineAudioContext(2, contextLength, sampleRate);
@@ -92,9 +92,11 @@ export async function renderPatternAudio(
 }
 
 /**
- * @param {OfflineAudioContext} audioContext
- * @param {Pattern} pattern
- * @param {ExportCheckpoint[]} checkpoints
+ * Renders a whole pattern to an OfflineAudioContext in one go.
+ *
+ * @param {OfflineAudioContext} audioContext The OfflineAudioContext to render to
+ * @param {Pattern} pattern The pattern to render
+ * @param {ExportCheckpoint[]} checkpoints A list of checkpoints indicating the cps changes throughout the song
  * @returns {Promise<AudioBuffer>}
  */
 async function renderPatternAudioWhole(audioContext, pattern, checkpoints) {
@@ -115,7 +117,13 @@ async function renderPatternAudioWhole(audioContext, pattern, checkpoints) {
 }
 
 /**
- * @param {OfflineAudioContex} audioContext
+ * Renders a whole pattern to an OfflineAudioContext in small chunks.
+ * Rendering in chunks provides better rendering performance by keeping the
+ * overall audio graph smaller.
+ *
+ * Not suppoerted on Firefox
+ *
+ * @param {OfflineAudioContext} audioContext
  * @param {Pattern} pattern
  * @param {ExportCheckpoint[]} checkpoints
  * @returns {Promise<AudioBuffer>}
@@ -175,10 +183,12 @@ async function renderPatternAudioInChunks(audioContext, pattern, checkpoints) {
 }
 
 /**
- * @param {Pattern} pattern
- * @param {number} chunkStartTime
- * @param {ExportCheckpoint} checkpointA
- * @param {ExportCheckpoint} checkpointB
+ * Schedule all haps between 2 checkpoints
+ *
+ * @param {Pattern} pattern The pattern to render
+ * @param {number} chunkStartTime The time in seconds where the chunk starts
+ * @param {ExportCheckpoint} checkpointA The starting checkpoint of the chunk
+ * @param {ExportCheckpoint} checkpointB The ending checkpoint of the chunk
  * @returns {number} The length of the scheduled chunk in seconds.
  */
 async function scheduleHapsChunk(pattern, chunkStartTime, checkpointA, checkpointB) {
