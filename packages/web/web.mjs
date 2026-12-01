@@ -14,6 +14,7 @@ import { miniAllStrings } from '@strudel/mini';
 
 /**
  * init logic
+ * @global
  */
 export async function defaultPrebake() {
   const loadModules = evalScope(
@@ -33,7 +34,7 @@ let initDone;
 
 let repl;
 /**
- * 
+ * @global
  * @param {object} options 
  * @param {*} options.onSchedule
  * @param {*} options.defaultOutput
@@ -84,6 +85,7 @@ Pattern.prototype.play = function () {
 
 /**
  * stop playback
+ * @global
  */
 export function hush() {
   repl.stop();
@@ -91,6 +93,7 @@ export function hush() {
 
 /**
  * evaluate and play the given code using the transpiler
+ * @global
  * @param {*} code 
  * @param {*} autoplay 
  * @returns {*}

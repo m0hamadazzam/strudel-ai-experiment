@@ -1118,7 +1118,7 @@ export const keyDown = register('keyDown', function (pat) {
  * See also its reciprocal, `per`, also known as `perCycle`.
  *
  * @tags temporal
- * @type Pattern
+ * @type {Pattern}
  * @example
  * // Shorter events are lower in pitch
  * sound("saw saw [saw saw] saw")
@@ -1137,9 +1137,10 @@ export const cyclesPer = new Pattern(function (state) {
  * event durations, from the pattern that it is combined with.
  * For example `per.struct("1 1 [1 1] 1")` would give the same as `"4 4 [8 8] 4"`.
  * See also its reciprocal, `cyclesPer`.
+ * @global
  * @tags temporal
  * @synonyms perCycle
- * @type Pattern
+ * @type {Pattern}
  * @example
  * // Shorter events are more distorted
  * n("0 0*2 0 0*2 0 [0 0 0]@2").sound("bd")
@@ -1157,7 +1158,7 @@ export const perCycle = per;
  * returned value increases by one. `perx.struct("1 1 [1 [1 1]] 1")` would therefore be
  * the same as `"3 3 [4 [5 5]] 3"`.
  * @tags temporal
- * @type Pattern
+ * @type {Pattern}
  */
 export const perx = new Pattern(function (state) {
   const n = Fraction(1).div(state.span.duration);
@@ -1169,7 +1170,7 @@ export const perx = new Pattern(function (state) {
  * Mainly useful in combination with other functions that reset the cycle. See also
  * `close`.
  * @tags temporal
- * @type Pattern
+ * @type {Pattern}
  * @example
  * sound("bd sd [- bd] sd".fast(2))
  *   .lpf(open.slow(4).range(300,3000)) // close envelope over 4 cycles
@@ -1181,7 +1182,7 @@ export const open = signal((t) => t.min(1));
  * The same as `open`, but goes from `1` to `0` over one cycle, and then
  * stays on `0` forever.
  * @tags temporal
- * @type Pattern
+ * @type {Pattern}
  * @example
  * sound("bd sd [- bd] sd".fast(2))
  *   .lpf(close.slow(4).range(300,3000)) // close envelope over 4 cycles

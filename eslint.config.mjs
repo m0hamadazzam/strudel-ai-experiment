@@ -112,14 +112,21 @@ export default [
               comment:
                 'JsdocBlock:has(JsdocTag[tag="memberof"]:not([name=/\\.prototype(?:\\s|$)/]):not([description=/\\.prototype(?:\\s|$)/]))',
               context: 'any',
-              message: "Use '@memberof <Name>.prototype'. Without, it's considered a static function.",
+              message: "Use '@memberof <Name>.prototype' instead.",
+            },
+            {
+              context: 'FunctionDeclaration',
+              comment:
+                'JsdocBlock:not(:has(JsdocTag[tag=/^(global|memberof)$/]))',
+              message:
+                "JSDoc block be explicitly labeled as @global or @memberof.",
             },
           ],
         },
       ],
       //'jsdoc/require-description': 'error', deactivate for now
       'jsdoc/no-defaults': 0, //removes defaults with no alternative
-      'jsdoc/require-jsdoc': ["error", { publicOnly: {}, enableFixer: false }],
+      'jsdoc/require-jsdoc': ["warn", { publicOnly: {}, enableFixer: false }],
       'jsdoc/tag-lines': 0,
       'jsdoc/require-returns-description': 0,
       'jsdoc/require-param-description': 0,

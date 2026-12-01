@@ -853,6 +853,8 @@ registerProcessor('pulse-oscillator', PulseOscillatorProcessor);
 
 /**  BYTE BEATS
  * @tags internals
+ * @global
+ * @typedef Chyx
  */
 const chyx = {
   /*bit*/ bitC: function (x, y, z) {

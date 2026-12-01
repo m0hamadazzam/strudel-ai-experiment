@@ -35,7 +35,7 @@ export const webaudioOutput = (hap, t, cps) => {
 };
 
 /**
- * 
+ * @global
  * @param {*} pattern 
  * @param {*} cps 
  * @param {*} begin 
@@ -172,7 +172,7 @@ async function scheduleHapsChunk(pattern, cps, begin, chunkStart, chunkEnd) {
 }
 
 /**
- * 
+ * @global
  * @param {object} options 
  * @param {*} options.onSchedule
  * @param {*} options.defaultOutput

@@ -3,7 +3,7 @@ import { createLogger, build } from 'vite';
 const end = '?audioworklet';
 
 /**
- * 
+ * @global
  * @returns {object}
  */
 function bundleAudioWorkletPlugin() /* : PluginOption */ {

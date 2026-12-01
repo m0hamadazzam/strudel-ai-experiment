@@ -113,6 +113,7 @@ function githubPath(base, subpath = '') {
 
 /**
  * configures the default midimap, which is used when no "midimap" port is set
+ * @global
  * @param {*} mapping
  * @tags external_io, midi
  * @example
@@ -128,6 +129,7 @@ let loadCache = {};
 
 /**
  * Adds midimaps to the registry. Inside each midimap, control names (e.g. lpf) are mapped to cc numbers.
+ * @global
  * @param {string | object} map
  * @tags external_io, midi
  * @example
@@ -482,6 +484,7 @@ Pattern.prototype.midi = function (midiport, options = {}) {
 
 /**
  * Initialize a midi input device
+ * @global
  * @param {string} input
  * @returns {MidiInput}
  */
@@ -522,6 +525,7 @@ const midiInputs = {};
  * The output is a function that accepts a midi cc value to query as well as (optionally) a midi channel
  *
  * @name midin
+ * @global
  * @tags external_io, midi
  * @param {string | number} input MIDI device name or index defaulting to 0
  * @returns {Promise<function(number, number=): Pattern>} A function from (cc, channel?) to a pattern.

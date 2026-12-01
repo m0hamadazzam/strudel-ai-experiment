@@ -15,7 +15,8 @@ import { register, Pattern, isPattern, silence, stack } from './pattern.mjs';
 import { reset_state } from './impure.mjs';
 
 /**
- * 
+ * Registers a new Repls
+ * @global
  * @param {object} options 
  * @param {*} options.onSchedule
  * @param {*} options.defaultOutput
@@ -33,7 +34,7 @@ import { reset_state } from './impure.mjs';
  * @param {*} options.clearInterval
  * @param {*} options.id
  * @param {*} options.mondo = false
- * @returns 
+ * @returns {object}
  */
 export function repl({
   onSchedule,

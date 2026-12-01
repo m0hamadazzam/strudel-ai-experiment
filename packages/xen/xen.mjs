@@ -11,6 +11,7 @@ import Tune from './tunejs.js';
  * returns a list of frequency ratios for given edo scale
  * @param {string} name
  * @returns {number[]}
+ * @global
  */
 export function edo(name) {
   if (!/^[1-9]+[0-9]*edo$/.test(name)) {

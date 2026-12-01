@@ -12,6 +12,7 @@ let isStarted;
 
 /**
  * Get the current cycle time as a number
+ * @global
  * @name getTime
  * @tags internals
  * @returns {number}
@@ -30,6 +31,7 @@ export function setTime(func) {
 let clockTime;
 /**
  * Get the current clock time in seconds (onSchedule time)
+ * @global
  * @name getClockTime
  * @tags internals
  * @returns {number}
@@ -51,6 +53,7 @@ export function setCpsFunc(func) {
 
 /**
  * Get the current cycles per second
+ * @global
  * @name getCps
  * @tags internals
  * @returns {number}

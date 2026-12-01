@@ -1613,6 +1613,7 @@ export const nothing = gap(0);
 /**
  * A discrete value that repeats once per cycle.
  *
+ * @global
  * @param {number} value
  * @tags generators
  * @returns {Pattern}
@@ -1658,6 +1659,7 @@ export function reify(thing) {
 
 /**
  * Takes a list of patterns, and returns a pattern of lists.
+ * @global
  * @param {Pattern[]} pats
  * @returns {Pattern}
  * @tags temporal
@@ -1676,6 +1678,7 @@ export function sequenceP(pats) {
  * @param {...any} pats
  * @tags temporal
  * @returns {Pattern}
+ * @memberof Pattern.prototype
  * @synonyms polyrhythm, pr
  * @example
  * stack("g3", "b3", ["e4", "d4"]).note()
@@ -1867,6 +1870,7 @@ export function slowcat(...pats) {
 }
 
 /** Concatenation: combines a list of patterns, switching between them successively, one per cycle. Unlike slowcat, this version will skip cycles.
+ * @global
  * @tags combiners
  * @param {...any} pats The items to concatenate
  * @returns {Pattern}
@@ -1908,6 +1912,7 @@ export function cat(...pats) {
  * Allows to arrange multiple patterns together over multiple cycles.
  * Takes a variable number of arrays with two elements specifying the number of cycles and the pattern to use.
  *
+ * @global
  * @param {...any} sections
  * @tags combiners
  * @returns {Pattern}
@@ -3560,6 +3565,7 @@ export function polymeter(...args) {
 /** 'Concatenates' patterns like `fastcat`, but proportional to a number of steps per cycle.
  * The steps can either be inferred from the pattern, or provided as a [length, pattern] pair.
  * Has the alias `timecat`.
+ * @global
  * @param {...any} timepats
  * @name stepcat
  * @tags stepwise
@@ -3619,7 +3625,8 @@ export function stepcat(...timepats) {
  *
  * Concatenates patterns stepwise, according to an inferred 'steps per cycle'.
  * Similar to `stepcat`, but if an argument is a list, the whole pattern will alternate between the elements in the list.
- *
+ * 
+ * @global
  * @param {...any} groups
  * @tags stepwise
  * @returns {Pattern}

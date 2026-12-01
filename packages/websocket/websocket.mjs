@@ -38,7 +38,7 @@ function connect(addr) {
 }
 
 /**
- * 
+ * @global
  * @param {string} addr 
  * @returns {Pattern}
  */

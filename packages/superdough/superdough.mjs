@@ -40,6 +40,7 @@ export let maxPolyphony = DEFAULT_MAX_POLYPHONY;
  * start to die out in first-in-first-out order once the max polyphony has been hit
  *
  * @name setMaxPolyphony
+ * @global
  * @tags superdough
  * @param {number} polyphony Max polyphony. Defaults to 128
  * @example
@@ -72,7 +73,7 @@ export function applyGainCurve(val) {
 /**
  * Apply a function to all gains provided in patterns. Can be used to rescale gain to be
  * quadratic, exponential, etc. rather than linear
- *
+ * @global
  * @name setGainCurve
  * @tags amplitude, superdough
  * @param {Function} newGainCurveFunc function to apply to all gain values
@@ -126,9 +127,10 @@ async function aliasBankPath(path) {
 
 /**
  * Register an alias for a bank of sounds.
- * Optionally accepts a single argument map of bank aliases.
- * Optionally accepts a single argument string of a path to a JSON file containing bank aliases.
+ * @global
  * @param {...any} args either one or two arguments. first argument is bank to alias. Second argument is alias to use for the bank.
+ * Optionally accepts a single argument map of bank aliases.
+ * Optionally accepts a single argument string of a path to a JSON file containing bank aliases. 
  * @returns {void}
  * @tags samples
  */
@@ -149,6 +151,7 @@ export async function aliasBank(...args) {
 
 /**
  * Register an alias for a sound.
+ * @global
  * @tags samples
  * @param {string} original - The original sound name
  * @param {string} alias - The alias to use for the sound
