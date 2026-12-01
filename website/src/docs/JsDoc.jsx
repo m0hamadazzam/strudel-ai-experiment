@@ -80,8 +80,6 @@ export function JsDoc({ name, h = undefined, hideDescription, punchcard, canvasH
  * @param {(name:string,longname: string) => string} [replaceWith]
  */
 export const parseAndReplaceLink = (string, replaceWith) => {
-
-
   const jsDocsLinkRegex = /\{@link ([a-zA-Z\.#]+)\}/g;
   const fun = replaceWith ?? ((name, longname) => `<a target="_blank" href="/reference#${longname}">${name}</a>`);
 
