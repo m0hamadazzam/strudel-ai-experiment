@@ -56,6 +56,12 @@ export function createParam(names) {
 // maps control alias names to the "main" control name
 const controlAlias = new Map();
 
+/**
+ * checks if a given control is registered
+ * @global
+ * @param {string} name of the control
+ * @returns {boolean}
+ */
 export function isControlName(name) {
   return controlAlias.has(name);
 }

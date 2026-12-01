@@ -1630,6 +1630,11 @@ export function pure(value) {
   return result;
 }
 
+/**
+ * checks if the given thing is an pattern
+ * @param {*} thing 
+ * @returns {boolean}
+ */
 export function isPattern(thing) {
   // thing?.constructor?.name !== 'Pattern' // <- this will fail when code is mangled
   const is = thing instanceof Pattern || thing?._Pattern;
@@ -1646,6 +1651,11 @@ export function isPattern(thing) {
   return is;
 }
 
+/**
+ * Turns a thing into a Pattern
+ * @param {*} thing 
+ * @returns {Pattern}
+ */
 export function reify(thing) {
   // Turns something into a pattern, unless it's already a pattern
   if (isPattern(thing)) {

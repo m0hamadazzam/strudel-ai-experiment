@@ -11,8 +11,13 @@ import Fraction from './fraction.mjs';
 
 import { id, keyAlias, getCurrentKeyboardState } from './util.mjs';
 
+/**
+ * Creates a continous signal with a constant value
+ * 
+ * @param {*} value 
+ * @returns {Pattern}
+ */
 export function steady(value) {
-  // A continuous value
   return new Pattern((state) => [new Hap(undefined, state.span, value)]);
 }
 
@@ -1050,7 +1055,6 @@ export const never = register('never', function (_, pat) {
 });
 
 /**
- *
  * Shorthand for `.sometimesBy(1, fn)` (always calls fn)
  *
  * @tags temporal
@@ -1064,8 +1068,11 @@ export const always = register('always', function (func, pat) {
   return func(pat);
 });
 
-//keyname: string | Array<string>
-//keyname reference: https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values
+/**
+ * checks if a key is down
+ * @param {string | Array<string>} keyname reference: https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values
+ * @returns {boolean}
+ */
 export function _keyDown(keyname) {
   if (Array.isArray(keyname) === false) {
     keyname = [keyname];

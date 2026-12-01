@@ -119,14 +119,14 @@ export default [
               comment:
                 'JsdocBlock:not(:has(JsdocTag[tag=/^(global|memberof)$/]))',
               message:
-                "JSDoc block be explicitly labeled as @global or @memberof.",
+                "JSDoc block should be explicitly labeled as @global or @memberof.",
             },
           ],
         },
       ],
       //'jsdoc/require-description': 'error', deactivate for now
       'jsdoc/no-defaults': 0, //removes defaults with no alternative
-      'jsdoc/require-jsdoc': ["warn", { publicOnly: {}, enableFixer: false }],
+      'jsdoc/require-jsdoc': 0,
       'jsdoc/tag-lines': 0,
       'jsdoc/require-returns-description': 0,
       'jsdoc/require-param-description': 0,
@@ -137,4 +137,10 @@ export default [
       'jsdoc/reject-function-type': 0,
     },
   }),
+  jsdoc({
+    files: ["packages/core/**/*.{js,mjs}"],
+    rules: {
+      'jsdoc/require-jsdoc': ["error", { publicOnly: {}, enableFixer: false }],
+    }
+  })
 ];
