@@ -99,7 +99,7 @@ export default [
     rules: {
       'jsdoc/no-undefined-types': [
         'error',
-        { definedTypes: ['Pattern', 'Pattern.prototype', 'Hap', 'KabelsalatExpression', 'TimeSpan'] },
+        { definedTypes: ['Pattern', 'Pattern.prototype', 'Hap', 'KabelsalatExpression', 'TimeSpan', 'State'] },
       ],
       'jsdoc/check-tag-names': ['error', { definedTags: ['tags', 'synonyms', 'noAutocomplete', 'superdirtOnly'] }],
       'jsdoc/no-restricted-syntax': [
