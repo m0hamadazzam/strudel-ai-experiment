@@ -661,7 +661,7 @@ export class Pattern {
 
   /**
    * Returns a new pattern, with all {@link Hap}s without onsets filtered out.
-   * 
+   *
    * A hap with an onset is one with a `whole` timespan that begins at the same time
    * as its `part` timespan.
    * @tags internals
@@ -2333,9 +2333,9 @@ export const { fastGap, fastgap } = register(['fastGap', 'fastgap'], function (f
     const newWhole = !hap.whole
       ? undefined
       : new TimeSpan(
-        newPart.begin.sub(begin.sub(hap.whole.begin).div(factor)),
-        newPart.end.add(hap.whole.end.sub(end).div(factor)),
-      );
+          newPart.begin.sub(begin.sub(hap.whole.begin).div(factor)),
+          newPart.end.add(hap.whole.end.sub(end).div(factor)),
+        );
     return new Hap(newWhole, newPart, hap.value, hap.context);
   };
   return pat.withQuerySpanMaybe(qf).withHap(ef).splitQueries();
