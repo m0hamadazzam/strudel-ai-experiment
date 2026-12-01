@@ -24,13 +24,11 @@ export class Hap {
    * then the whole will be returned as None, in which case the given value will have been sampled from
    * the point halfway between the start and end of the `part` timespan.
    * @param {TimeSpan} part of the timespan. May never extend outside of the `whole`.
-   * @param {*} value active during the timespan `part`
+   * @param {function(State):* | *} value active during the timespan `part`. Must be a function if `stateful` is set to `true`.
    * @param {object} [context={}] The context is to store metadata.When two patterns are combined, there context objects are merged.
-   * @param {string} [context.type]
-   * @param {*} [context.processPart]
    * @param {Array<{ start: number, end: number }>} [context.locations] list of source code locations causing the event
-   * @param {string[]} [context.tags]
-   * @param {boolean} [stateful=false]
+   * @param {string[]} [context.tags] Metadata about the Hap
+   * @param {boolean} [stateful=false] if true the value depends on the state.
    *
    * @example
    * // Keep only haps whose full `whole` timespan is at least half a cycle long
