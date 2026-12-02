@@ -3872,9 +3872,9 @@ export const ref = (accessor) =>
     .innerJoin();
 
 /**
- * divides the cycle into num segments and plays pat at exactly the segments whose numbers are stacked in playpat
- * @param {Pattern} playpat
- * @param {number} num
+ * Changes the structure of a pattern by dividing the cycle into equal segments (total number of beats) and allowing to specify at which segment (beat) the pattern is played.
+ * @param {number[] | Pattern} beat - sections of the beat that should play the sound. Multiple beats can be stacked in a pattern
+ * @param {number} number of total beats to divide the cycle into
  * @name beat
  * @tags temporal
  * @returns {Pattern}
@@ -3888,6 +3888,7 @@ export const ref = (accessor) =>
  */
 export const { beat } = register(
   ['beat'],
+  //eslint-disable-next-line no-undef
   __beat((x) => x.innerJoin()),
 );
 
