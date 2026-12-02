@@ -35,7 +35,7 @@ let initDone;
 let repl;
 /**
  * @global
- * @param {object} options 
+ * @param {object} options
  * @param {*} options.onSchedule
  * @param {*} options.defaultOutput
  * @param {*} options.onEvalError
@@ -52,7 +52,7 @@ let repl;
  * @param {*} options.clearInterval
  * @param {*} options.id
  * @param {*} options.mondo = false
- * @param {*} options.prebake 
+ * @param {*} options.prebake
  * @returns {object}
  */
 export function initStrudel(options = {}) {
@@ -94,8 +94,8 @@ export function hush() {
 /**
  * evaluate and play the given code using the transpiler
  * @global
- * @param {*} code 
- * @param {*} autoplay 
+ * @param {*} code
+ * @param {*} autoplay
  * @returns {*}
  */
 export async function evaluate(code, autoplay = true) {

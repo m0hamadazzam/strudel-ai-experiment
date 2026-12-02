@@ -36,14 +36,14 @@ export const webaudioOutput = (hap, t, cps) => {
 
 /**
  * @global
- * @param {*} pattern 
- * @param {*} cps 
- * @param {*} begin 
- * @param {*} end 
- * @param {*} sampleRate 
- * @param {*} maxPolyphony 
- * @param {*} multiChannelOrbits 
- * @param {*} downloadName 
+ * @param {*} pattern
+ * @param {*} cps
+ * @param {*} begin
+ * @param {*} end
+ * @param {*} sampleRate
+ * @param {*} maxPolyphony
+ * @param {*} multiChannelOrbits
+ * @param {*} downloadName
  * @returns {*}
  */
 export async function renderPatternAudio(
@@ -173,7 +173,7 @@ async function scheduleHapsChunk(pattern, cps, begin, chunkStart, chunkEnd) {
 
 /**
  * @global
- * @param {object} options 
+ * @param {object} options
  * @param {*} options.onSchedule
  * @param {*} options.defaultOutput
  * @param {*} options.onEvalError

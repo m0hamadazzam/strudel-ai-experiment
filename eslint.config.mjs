@@ -95,7 +95,7 @@ export default [
     },
   },
   jsdoc({
-    files: ["packages/**/*.{js,mjs}"],
+    files: ['packages/**/*.{js,mjs}'],
     config: 'flat/recommended-error',
     rules: {
       'jsdoc/no-undefined-types': [
@@ -116,10 +116,8 @@ export default [
             },
             {
               context: 'FunctionDeclaration',
-              comment:
-                'JsdocBlock:not(:has(JsdocTag[tag=/^(global|memberof)$/]))',
-              message:
-                "JSDoc block should be explicitly labeled as @global or @memberof.",
+              comment: 'JsdocBlock:not(:has(JsdocTag[tag=/^(global|memberof)$/]))',
+              message: 'JSDoc block should be explicitly labeled as @global or @memberof.',
             },
           ],
         },
@@ -138,9 +136,9 @@ export default [
     },
   }),
   jsdoc({
-    files: ["packages/core/**/*.{js,mjs}"],
+    files: ['packages/core/**/*.{js,mjs}'],
     rules: {
-      'jsdoc/require-jsdoc': ["warn", { publicOnly: {}, enableFixer: false }],
-    }
-  })
+      'jsdoc/require-jsdoc': ['warn', { publicOnly: {}, enableFixer: false }],
+    },
+  }),
 ];

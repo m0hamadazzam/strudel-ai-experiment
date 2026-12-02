@@ -62,7 +62,7 @@ export function setClockTime(func) {
  * define how Cycles per seconds are computed
  * @global
  * @tags internals
- * @param {function():number} func 
+ * @param {function():number} func
  */
 export function setCpsFunc(func) {
   cpsFunc = func;
@@ -97,7 +97,7 @@ export function getScheduleFunc() {
 
 /**
  * start/stop the scheduler
- * @param {boolean | undefined} val 
+ * @param {boolean | undefined} val
  */
 export function setIsStarted(val) {
   isStarted = !!val;

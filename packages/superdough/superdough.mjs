@@ -134,7 +134,7 @@ async function aliasBankPath(path) {
  * @global
  * @param {...any} args either one or two arguments. first argument is bank to alias. Second argument is alias to use for the bank.
  * Optionally accepts a single argument map of bank aliases.
- * Optionally accepts a single argument string of a path to a JSON file containing bank aliases. 
+ * Optionally accepts a single argument string of a path to a JSON file containing bank aliases.
  * @returns {void}
  * @tags samples
  */

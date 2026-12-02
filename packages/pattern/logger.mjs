@@ -7,8 +7,8 @@ let debounce = 1000,
 /**
  * Logs an error
  * @global
- * @param {*} e 
- * @param {string} origin 
+ * @param {*} e
+ * @param {string} origin
  */
 export function errorLogger(e, origin = 'cyclist') {
   if (typeof process !== 'undefined' && process.env.NODE_ENV === 'development') {

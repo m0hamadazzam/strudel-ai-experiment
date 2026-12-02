@@ -9,9 +9,9 @@ import { logger } from './logger.mjs';
 
 /**
  * @template A, B, C
- * @param {{[key:string]:A}} a 
- * @param {{[key:string]:B}} b 
- * @param {function(A,B):C} func 
+ * @param {{[key:string]:A}} a
+ * @param {{[key:string]:B}} b
+ * @param {function(A,B):C} func
  * @returns {{[key:string]:C}}
  */
 export function unionWithObj(a, b, func) {

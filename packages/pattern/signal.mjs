@@ -13,8 +13,8 @@ import { id, keyAlias, getCurrentKeyboardState } from './util.mjs';
 
 /**
  * Creates a continous signal with a constant value
- * 
- * @param {*} value 
+ *
+ * @param {*} value
  * @returns {Pattern}
  */
 export function steady(value) {

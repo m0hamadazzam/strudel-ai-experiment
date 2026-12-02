@@ -146,7 +146,7 @@ export const getFrequency = (hap) => {
     typeof hap == 'object'
       ? hap
       : // default: interpret value as midi note.
-      { value: hap, context: { type: 'note' } };
+        { value: hap, context: { type: 'note' } };
   // if value is number => interpret as midi number as long as its not marked as frequency
   if (typeof value === 'object') {
     if (value.freq) {
@@ -214,7 +214,7 @@ export function curry(func, overload, arity = func.length) {
 
 /**
  * parses a number. supports midi notes as strings
- * @param {number | string} numOrString 
+ * @param {number | string} numOrString
  * @returns {number}
  */
 export function parseNumeral(numOrString) {
@@ -231,8 +231,8 @@ export function parseNumeral(numOrString) {
 /**
  * map over the arguments of a function
  * @template A, B, O
- * @param {function(...A):O} fn 
- * @param {function(A):B} mapFn 
+ * @param {function(...A):O} fn
+ * @param {function(A):B} mapFn
  * @returns {function(...B):O}
  */
 export function mapArgs(fn, mapFn) {
@@ -241,7 +241,7 @@ export function mapArgs(fn, mapFn) {
 
 /** converts the arguments of a function into numbers
  * @template T
- * @param {function(...(string | number)[]):T} fn 
+ * @param {function(...(string | number)[]):T} fn
  * @returns {function(...number[]):T}
  */
 export function numeralArgs(fn) {
@@ -412,8 +412,8 @@ export function base64ToUnicode(base64String) {
 /**
  * converts the code into a URL hash
  * @ignore
- * @param {string} code 
- * @returns {string} 
+ * @param {string} code
+ * @returns {string}
  */
 export function code2hash(code) {
   return encodeURIComponent(unicodeToBase64(code));
@@ -423,8 +423,8 @@ export function code2hash(code) {
 /**
  * converts the URL hash into code
  * @ignore
- * @param {string} hash 
- * @returns {string} 
+ * @param {string} hash
+ * @returns {string}
  */
 export function hash2code(hash) {
   return base64ToUnicode(decodeURIComponent(hash));
@@ -434,8 +434,8 @@ export function hash2code(hash) {
 /**
  * maps over the entries of an object
  * @template T,S
- * @param {{[key:string]:T}} obj 
- * @param {function(string,T):S} fn 
+ * @param {{[key:string]:T}} obj
+ * @param {function(string,T):S} fn
  * @returns {{[key:string]:S}}
  */
 export function objectMap(obj, fn) {
@@ -447,8 +447,8 @@ export function objectMap(obj, fn) {
 
 /**
  * converts the cycle into seconds
- * @param {number} cycle 
- * @param {number} cps 
+ * @param {number} cycle
+ * @param {number} cps
  * @returns {number} `cycle / cps`
  */
 export function cycleToSeconds(cycle, cps) {

@@ -992,7 +992,7 @@ export const { begin } = registerControl('begin');
  * @tags samples
  * @param {number | Pattern} length 1 = whole sample, .5 = half sample, .25 = quarter sample etc..
  * @memberof Pattern.prototype
- * @returns {Pattern} 
+ * @returns {Pattern}
  * @example
  * s("bd*2,oh*4").end("<.1 .2 .5 1>").fast(2)
  *
@@ -1231,7 +1231,7 @@ export const { duckdepth } = registerControl('duckdepth');
  * @name duckonset
  * @tags amplitude, envelope, orbit, superdough
  * @synonyms duckons
- * 
+ *
  * @param {number | Pattern} time The onset time in seconds
  * @memberof Pattern.prototype
  * @returns {Pattern}
@@ -2661,7 +2661,7 @@ export const { offset } = registerControl('offset');
  * @tags tonal
  * @param {number | Pattern} count the number of octaves
  * @memberof Pattern.prototype
- * @returns {Pattern} 
+ * @returns {Pattern}
  * @example
  * chord("<Am C D F Am E Am E>").octaves("<2 4>").voicing()
  **/
@@ -3503,9 +3503,9 @@ registerSubControls('bmod', [
 
 /**
  * @name modulate
- * @param {*} type 
- * @param {*} config 
- * @param {*} idPat 
+ * @param {*} type
+ * @param {*} config
+ * @param {*} idPat
  * @returns {Pattern}
  * @memberof Pattern.prototype
  */

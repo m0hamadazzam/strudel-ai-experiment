@@ -1623,7 +1623,7 @@ export function pure(value) {
 
 /**
  * checks if the given thing is an pattern
- * @param {*} thing 
+ * @param {*} thing
  * @returns {boolean}
  */
 export function isPattern(thing) {
@@ -1644,7 +1644,7 @@ export function isPattern(thing) {
 
 /**
  * Turns a thing into a Pattern
- * @param {*} thing 
+ * @param {*} thing
  * @returns {Pattern}
  */
 export function reify(thing) {
@@ -2357,9 +2357,9 @@ export const { fastGap, fastgap } = register(['fastGap', 'fastgap'], function (f
     const newWhole = !hap.whole
       ? undefined
       : new TimeSpan(
-        newPart.begin.sub(begin.sub(hap.whole.begin).div(factor)),
-        newPart.end.add(hap.whole.end.sub(end).div(factor)),
-      );
+          newPart.begin.sub(begin.sub(hap.whole.begin).div(factor)),
+          newPart.end.add(hap.whole.end.sub(end).div(factor)),
+        );
     return new Hap(newWhole, newPart, hap.value, hap.context);
   };
   return pat.withQuerySpanMaybe(qf).withHap(ef).splitQueries();
@@ -3486,7 +3486,7 @@ export function stepcat(...timepats) {
  *
  * Concatenates patterns stepwise, according to an inferred 'steps per cycle'.
  * Similar to `stepcat`, but if an argument is a list, the whole pattern will alternate between the elements in the list.
- * 
+ *
  * @global
  * @param {...any} groups
  * @tags stepwise
@@ -3882,7 +3882,7 @@ export const ref = (accessor) =>
  * @example
  * s("bd").beat("0,7,10", 16)
  * @example
- * s("sd").beat("0,3,6", 8) 
+ * s("sd").beat("0,3,6", 8)
  * //same as
  * s("sd - - sd - - sd -")
  */

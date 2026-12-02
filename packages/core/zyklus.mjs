@@ -4,14 +4,14 @@
 /**
  * Creates a Web Audio Clock
  * @global
- * @param {Function} getTime 
- * @param {Function} callback 
- * @param {number} [duration] 
- * @param {number} [interval] 
- * @param {number} [overlap] 
+ * @param {Function} getTime
+ * @param {Function} callback
+ * @param {number} [duration]
+ * @param {number} [interval]
+ * @param {number} [overlap]
  * @param {Function} [setInterval]
  * @param {Function} [clearInterval]
- * @param {boolean} round 
+ * @param {boolean} round
  * @returns {object}
  */
 function createClock(

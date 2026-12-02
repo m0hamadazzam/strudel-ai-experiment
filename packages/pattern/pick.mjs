@@ -26,7 +26,6 @@ const _pick = function (lookup, pat, modulo = true) {
   });
 };
 
-
 export const pick = function (lookup, pat) {
   // backward compatibility - the args used to be flipped
   if (Array.isArray(pat)) {

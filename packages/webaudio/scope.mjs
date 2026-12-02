@@ -4,8 +4,8 @@ import { analysers, getAnalyzerData } from 'superdough';
 
 /**
  * @global
- * @param {*} analyser 
- * @param {*} param1 
+ * @param {*} analyser
+ * @param {*} param1
  */
 export function drawTimeScope(
   analyser,
@@ -62,7 +62,7 @@ export function drawTimeScope(
 
 /**
  * @global
- * @param {*} analyser 
+ * @param {*} analyser
  * @param {*} param1
  */
 export function drawFrequencyScope(
