@@ -11,7 +11,7 @@ let debounce = 1000,
  * @param {string} origin 
  */
 export function errorLogger(e, origin = 'cyclist') {
-  if (process.env.NODE_ENV === 'development') {
+  if (typeof process !== 'undefined' && process.env.NODE_ENV === 'development') {
     console.error(e);
   }
   logger(`[${origin}] error: ${e.message}`);
