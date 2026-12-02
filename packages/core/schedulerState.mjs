@@ -24,6 +24,12 @@ export function getTime() {
   return time();
 }
 
+/**
+ * Set the current cycle time
+ * @global
+ * @param {function():number} func
+ * @tags internals
+ */
 export function setTime(func) {
   time = func;
 }
@@ -43,10 +49,21 @@ export function getClockTime() {
   return clockTime();
 }
 
+/**
+ * define how the clock time should be computed
+ * @global
+ * @param {function():number} func
+ */
 export function setClockTime(func) {
   clockTime = func;
 }
 
+/**
+ * define how Cycles per seconds are computed
+ * @global
+ * @tags internals
+ * @param {function():number} func 
+ */
 export function setCpsFunc(func) {
   cpsFunc = func;
 }
@@ -78,10 +95,18 @@ export function getScheduleFunc() {
   return scheduleFunc;
 }
 
+/**
+ * start/stop the scheduler
+ * @param {boolean | undefined} val 
+ */
 export function setIsStarted(val) {
   isStarted = !!val;
 }
 
+/**
+ * is the schedular started?
+ * @returns {boolean}
+ */
 export function getIsStarted() {
   return isStarted;
 }

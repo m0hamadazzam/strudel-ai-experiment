@@ -215,7 +215,7 @@ export function curry(func, overload, arity = func.length) {
 /**
  * parses a number. supports midi notes as strings
  * @param {number | string} numOrString 
- * @returns number
+ * @returns {number}
  */
 export function parseNumeral(numOrString) {
   const asNumber = Number(numOrString);
@@ -239,10 +239,10 @@ export function mapArgs(fn, mapFn) {
   return (...args) => fn(...args.map(mapFn));
 }
 
-/**
- * 
- * @param {*} fn 
- * @returns 
+/** converts the arguments of a function into numbers
+ * @template T
+ * @param {function(...(string | number)[]):T} fn 
+ * @returns {function(...number[]):T}
  */
 export function numeralArgs(fn) {
   return mapArgs(fn, parseNumeral);
@@ -349,7 +349,7 @@ export const sol2note = (n, notation = 'letters') => {
  * Remove duplicates from list
  * @template T
  * @param {T[]} a
- * @return {T[]}
+ * @returns {T[]}
  */
 export function uniq(a) {
   var seen = {};

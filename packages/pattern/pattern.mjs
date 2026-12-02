@@ -3872,9 +3872,9 @@ export const ref = (accessor) =>
     .innerJoin();
 
 /**
- * creates a structure pattern from divisions of a cycle
- * especially useful for creating rhythms
- * @param {Function} join
+ * divides the cycle into num segments and plays pat at exactly the segments whose numbers are stacked in playpat
+ * @param {Pattern} playpat
+ * @param {number} num
  * @name beat
  * @tags temporal
  * @returns {Pattern}
@@ -3882,7 +3882,9 @@ export const ref = (accessor) =>
  * @example
  * s("bd").beat("0,7,10", 16)
  * @example
- * s("sd").beat("4,12", 16)
+ * s("sd").beat("0,3,6", 8) 
+ * //same as
+ * s("sd - - sd - - sd -")
  */
 export const { beat } = register(
   ['beat'],
