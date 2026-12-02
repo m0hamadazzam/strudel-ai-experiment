@@ -33,7 +33,7 @@ export async function defaultPrebake() {
 let initDone;
 
 let repl;
-/**
+/** initiates strudel
  * @global
  * @param {object} options
  * @param {*} options.onSchedule

@@ -2,11 +2,6 @@ import { Pattern, clamp } from '@strudel/core';
 import { getDrawContext, getTheme } from '@strudel/draw';
 import { analysers, getAnalyzerData } from 'superdough';
 
-/**
- * @global
- * @param {*} analyser
- * @param {*} param1
- */
 export function drawTimeScope(
   analyser,
   {
@@ -60,11 +55,6 @@ export function drawTimeScope(
   ctx.stroke();
 }
 
-/**
- * @global
- * @param {*} analyser
- * @param {*} param1
- */
 export function drawFrequencyScope(
   analyser,
   { color = 'white', scale = 0.25, pos = 0.75, lean = 0.5, min = -150, max = 0, ctx = getDrawContext(), id = 1 } = {},

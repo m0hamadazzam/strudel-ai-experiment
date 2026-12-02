@@ -7,7 +7,7 @@ This program is free software: you can redistribute it and/or modify it under th
 import { curry } from './util.mjs';
 import { logger } from './logger.mjs';
 
-/**
+/** combine two objects into one
  * @template A, B, C
  * @param {{[key:string]:A}} a
  * @param {{[key:string]:B}} b

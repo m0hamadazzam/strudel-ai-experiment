@@ -3501,14 +3501,6 @@ registerSubControls('bmod', [
   ['fxi'],
 ]);
 
-/**
- * @name modulate
- * @param {*} type
- * @param {*} config
- * @param {*} idPat
- * @returns {Pattern}
- * @memberof Pattern.prototype
- */
 Pattern.prototype.modulate = function (type, config, idPat) {
   config = { control: undefined, ...config };
   const modulatorKeys = ['lfo', 'env', 'bmod'];
