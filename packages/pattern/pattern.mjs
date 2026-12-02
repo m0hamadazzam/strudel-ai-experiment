@@ -3871,6 +3871,14 @@ export const ref = (accessor) =>
     .withValue(() => reify(accessor()))
     .innerJoin();
 
+const __beat = (join) => (t, div, pat) => {
+  t = Fraction(t).mod(div);
+  div = Fraction(div);
+  const b = t.div(div);
+  const e = t.add(1).div(div);
+  return join(pat.fmap((x) => pure(x)._compress(b, e)));
+};
+
 /**
  * Changes the structure of a pattern by dividing the cycle into equal segments (total number of beats) and allowing to specify at which segment (beat) the pattern is played.
  * @param {number[] | Pattern} beat - sections of the beat that should play the sound. Multiple beats can be stacked in a pattern
@@ -3888,7 +3896,6 @@ export const ref = (accessor) =>
  */
 export const { beat } = register(
   ['beat'],
-  //eslint-disable-next-line no-undef
   __beat((x) => x.innerJoin()),
 );
 
