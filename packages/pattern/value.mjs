@@ -8,11 +8,10 @@ import { curry } from './util.mjs';
 import { logger } from './logger.mjs';
 
 /** combine two objects into one
- * @template A, B, C
- * @param {{[key:string]:A}} a
- * @param {{[key:string]:B}} b
- * @param {function(A,B):C} func
- * @returns {{[key:string]:C}}
+ * @param {object} a
+ * @param {object} b
+ * @param {Function} func
+ * @returns {object}
  */
 export function unionWithObj(a, b, func) {
   if (b?.value !== undefined && Object.keys(b).length === 1) {

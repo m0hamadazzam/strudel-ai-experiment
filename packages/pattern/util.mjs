@@ -230,19 +230,17 @@ export function parseNumeral(numOrString) {
 
 /**
  * map over the arguments of a function
- * @template A, B, O
- * @param {function(...A):O} fn
- * @param {function(A):B} mapFn
- * @returns {function(...B):O}
+ * @param {Function} fn
+ * @param {Function} mapFn
+ * @returns {Function}
  */
 export function mapArgs(fn, mapFn) {
   return (...args) => fn(...args.map(mapFn));
 }
 
 /** converts the arguments of a function into numbers
- * @template T
- * @param {function(...(string | number)[]):T} fn
- * @returns {function(...number[]):T}
+ * @param {Function} fn
+ * @returns {Function}
  */
 export function numeralArgs(fn) {
   return mapArgs(fn, parseNumeral);
@@ -433,10 +431,9 @@ export function hash2code(hash) {
 
 /**
  * maps over the entries of an object
- * @template T,S
- * @param {{[key:string]:T}} obj
- * @param {function(string,T):S} fn
- * @returns {{[key:string]:S}}
+ * @param {object} obj
+ * @param {Function} fn
+ * @returns {object}
  */
 export function objectMap(obj, fn) {
   if (Array.isArray(obj)) {
@@ -540,7 +537,7 @@ let keyState;
 
 /**
  * returns the all the key currently being pressed or released
- * @returns {{[key:number]:boolean} | void}
+ * @returns {object | void}
  */
 export function getCurrentKeyboardState() {
   if (keyState == null) {

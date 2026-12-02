@@ -136,7 +136,7 @@ export default [
     },
   }),
   jsdoc({
-    files: ['packages/core/**/*.{js,mjs}'],
+    files: ['packages/core/**/*.{js,mjs}', 'packages/pattern/**/*.{js,mjs}'],
     rules: {
       'jsdoc/require-jsdoc': ['warn', { publicOnly: {}, enableFixer: false }],
     },
