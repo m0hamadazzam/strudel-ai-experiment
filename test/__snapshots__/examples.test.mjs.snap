@@ -1394,6 +1394,23 @@ exports[`runs examples > example "beat" example index 1 1`] = `
 ]
 `;
 
+exports[`runs examples > example "beat" example index 2 1`] = `
+[
+  "[ 0/1 → 1/8 | s:sd ]",
+  "[ 3/8 → 1/2 | s:sd ]",
+  "[ 3/4 → 7/8 | s:sd ]",
+  "[ 1/1 → 9/8 | s:sd ]",
+  "[ 11/8 → 3/2 | s:sd ]",
+  "[ 7/4 → 15/8 | s:sd ]",
+  "[ 2/1 → 17/8 | s:sd ]",
+  "[ 19/8 → 5/2 | s:sd ]",
+  "[ 11/4 → 23/8 | s:sd ]",
+  "[ 3/1 → 25/8 | s:sd ]",
+  "[ 27/8 → 7/2 | s:sd ]",
+  "[ 15/4 → 31/8 | s:sd ]",
+]
+`;
+
 exports[`runs examples > example "begin" example index 0 1`] = `
 [
   "[ 0/1 → 1/2 | s:rave begin:0 ]",
