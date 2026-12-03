@@ -7116,7 +7116,30 @@ exports[`runs examples > example "keep" example index 0 1`] = `
 ]
 `;
 
-exports[`runs examples > example "keyDown" example index 0 1`] = `[]`;
+exports[`runs examples > example "keyDown" example index 0 1`] = `
+[
+  "[ 0/1 → 1/8 | s:bd ]",
+  "[ 1/4 → 3/8 | s:bd ]",
+  "[ 3/8 → 1/2 | s:bd ]",
+  "[ 5/8 → 3/4 | s:bd ]",
+  "[ 3/4 → 7/8 | s:bd ]",
+  "[ 1/1 → 9/8 | s:bd ]",
+  "[ 5/4 → 11/8 | s:bd ]",
+  "[ 11/8 → 3/2 | s:bd ]",
+  "[ 13/8 → 7/4 | s:bd ]",
+  "[ 7/4 → 15/8 | s:bd ]",
+  "[ 2/1 → 17/8 | s:bd ]",
+  "[ 9/4 → 19/8 | s:bd ]",
+  "[ 19/8 → 5/2 | s:bd ]",
+  "[ 21/8 → 11/4 | s:bd ]",
+  "[ 11/4 → 23/8 | s:bd ]",
+  "[ 3/1 → 25/8 | s:bd ]",
+  "[ 13/4 → 27/8 | s:bd ]",
+  "[ 27/8 → 7/2 | s:bd ]",
+  "[ 29/8 → 15/4 | s:bd ]",
+  "[ 15/4 → 31/8 | s:bd ]",
+]
+`;
 
 exports[`runs examples > example "lastOf" example index 0 1`] = `
 [
@@ -16073,7 +16096,30 @@ exports[`runs examples > example "when" example index 0 1`] = `
 ]
 `;
 
-exports[`runs examples > example "whenKey" example index 0 1`] = `[]`;
+exports[`runs examples > example "whenKey" example index 0 1`] = `
+[
+  "[ 0/1 → 1/8 | s:bd ]",
+  "[ 1/4 → 3/8 | s:bd ]",
+  "[ 3/8 → 1/2 | s:bd ]",
+  "[ 5/8 → 3/4 | s:bd ]",
+  "[ 3/4 → 7/8 | s:bd ]",
+  "[ 1/1 → 9/8 | s:bd ]",
+  "[ 5/4 → 11/8 | s:bd ]",
+  "[ 11/8 → 3/2 | s:bd ]",
+  "[ 13/8 → 7/4 | s:bd ]",
+  "[ 7/4 → 15/8 | s:bd ]",
+  "[ 2/1 → 17/8 | s:bd ]",
+  "[ 9/4 → 19/8 | s:bd ]",
+  "[ 19/8 → 5/2 | s:bd ]",
+  "[ 21/8 → 11/4 | s:bd ]",
+  "[ 11/4 → 23/8 | s:bd ]",
+  "[ 3/1 → 25/8 | s:bd ]",
+  "[ 13/4 → 27/8 | s:bd ]",
+  "[ 27/8 → 7/2 | s:bd ]",
+  "[ 29/8 → 15/4 | s:bd ]",
+  "[ 15/4 → 31/8 | s:bd ]",
+]
+`;
 
 exports[`runs examples > example "withBase" example index 0 1`] = `
 [
