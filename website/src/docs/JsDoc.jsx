@@ -86,7 +86,7 @@ export const parseAndReplaceLink = (string, replaceWith) => {
   return string
     .replaceAll(/<a href="https:\/\//g, `<a target="_blank" href="https://`)
     .replaceAll(jsDocsLinkRegex, (_, longname) => {
-      const name = [...longname.matchAll(/[a-zA-Z]*[\.#]?([a-zA-Z]+)/g)].at(0)?.at(1); //take the string after . or #
+      const name = [...longname.matchAll(/[a-zA-Z]+[\.#]([a-zA-Z]+)/g)].at(0)?.at(1); //take the string after . or #
       return fun(name ?? longname, longname);
     });
 };
