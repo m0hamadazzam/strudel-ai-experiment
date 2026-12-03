@@ -422,7 +422,7 @@ export class Pattern {
    * @noAutocomplete
    */
   queryArc(begin, end, controls = {}) {
-    if (controls.testRun) {
+    if (controls.propagateExceptions) {
       // In tests, we want exceptions to propagate to actually catch problems
       // and to see the proper stack trace in the test result.
       return this.query(new State(new TimeSpan(begin, end), controls));
@@ -1689,7 +1689,7 @@ export function stack(...pats) {
   const query = (state) =>
     flatten(
       pats.map((pat) => {
-        if (state.controls.testRun) {
+        if (state.controls.propagateExceptions) {
           // In tests, we want exceptions to propagate to actually catch problems
           // and to see the proper stack trace in the test result.
           return pat.query(state);
