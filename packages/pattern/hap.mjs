@@ -18,17 +18,17 @@ import { stringifyValues } from './util.mjs';
  */
 export class Hap {
   /**
-   * Create a hap. You can modify the Haps of a pattern through other functions like {@link Pattern#withHaps} and {@link Pattern#filterHaps}.
+   * Create a hap. Create a hap. Haps and patterns are considered immutable, but you can create a new pattern with modified haps with functions like {@link Pattern#withHaps} and {@link Pattern#withValue}.
    *
    * @param {TimeSpan | undefined} whole timespan. If the event represents a continuously changing value
    * then the whole will be returned as None, in which case the given value will have been sampled from
-   * the point halfway between the start and end of the `part` timespan.
+   * the the start of the `part` timespan.
    * @param {TimeSpan} part of the timespan. May never extend outside of the `whole`.
    * @param {function(State):* | *} value active during the timespan `part`. Must be a function if `stateful` is set to `true`.
-   * @param {object} [context={}] The context is to store metadata.When two patterns are combined, there context objects are merged.
-   * @param {Array<{ start: number, end: number }>} [context.locations] list of source code locations causing the event
+   * @param {object} [context={}] - The context is to store metadata. When two patterns are combined, their context objects are merged.
+   * @param {Array<{ start: number, end: number }>} [context.locations] - list of source code locations causing the event
    * @param {string[]} [context.tags] Metadata about the Hap
-   * @param {boolean} [stateful=false] if true the value depends on the state.
+   * @param {boolean} [stateful=false] - (experimental) if true the value depends on the state.
    *
    * @example
    * // Keep only haps whose full `whole` timespan is at least half a cycle long
@@ -39,7 +39,7 @@ export class Hap {
    * @example
    * // Keep only haps that begin within the first half of a cycle
    * note("c3 d3 e3 f3")
-   * .filterHaps((hap) => hap.part.begin.valueOf() < 0.5);
+   * .filterHaps((hap) => hap.part.begin < 0.5);
    */
   constructor(whole, part, value, context = {}, stateful = false) {
     this.whole = whole;
