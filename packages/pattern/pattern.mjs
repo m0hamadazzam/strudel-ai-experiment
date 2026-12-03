@@ -422,11 +422,17 @@ export class Pattern {
    * @noAutocomplete
    */
   queryArc(begin, end, controls = {}) {
-    try {
+    if (controls.testRun) {
+      // In tests, we want exceptions to propagate to actually catch problems
+      // and to see the proper stack trace in the test result.
       return this.query(new State(new TimeSpan(begin, end), controls));
-    } catch (err) {
-      errorLogger(err, 'query');
-      return [];
+    } else {
+      try {
+        return this.query(new State(new TimeSpan(begin, end), controls));
+      } catch (err) {
+        errorLogger(err, 'query');
+        return [];
+      }
     }
   }
 
@@ -1683,13 +1689,19 @@ export function stack(...pats) {
   const query = (state) =>
     flatten(
       pats.map((pat) => {
-        try {
-          // An error occurring in one part of the stack should not break
-          // playback of the other parts of the stack.
+        if (state.controls.testRun) {
+          // In tests, we want exceptions to propagate to actually catch problems
+          // and to see the proper stack trace in the test result.
           return pat.query(state);
-        } catch (e) {
-          errorLogger(e);
-          return [];
+        } else {
+          try {
+            // An error occurring in one part of the stack should not break
+            // playback of the other parts of the stack.
+            return pat.query(state);
+          } catch (e) {
+            errorLogger(e);
+            return [];
+          }
         }
       }),
     );
