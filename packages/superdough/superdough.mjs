@@ -16,7 +16,6 @@ import {
   gainNode,
   getCompressor,
   getDistortion,
-  getFrequencyFromValue,
   getLfo,
   getWorklet,
   releaseAudioNode,
@@ -25,7 +24,7 @@ import {
 import { map } from 'nanostores';
 import { logger } from './logger.mjs';
 import { connectLFO, connectEnvelope, connectBusModulator } from './modulators.mjs';
-import { loadBuffer } from './sampler.mjs';
+import { getSampleBufferSource, loadBuffer } from './sampler.mjs';
 import { getAudioContext } from './audioContext.mjs';
 import { SuperdoughAudioController } from './superdoughoutput.mjs';
 import { resetSeenKeys } from './wavetable.mjs';
@@ -40,7 +39,8 @@ export let maxPolyphony = DEFAULT_MAX_POLYPHONY;
  * start to die out in first-in-first-out order once the max polyphony has been hit
  *
  * @name setMaxPolyphony
- * @param {number} Max polyphony. Defaults to 128
+ * @tags superdough
+ * @param {number} polyphony Max polyphony. Defaults to 128
  * @example
  * setMaxPolyphony(4)
  * n(irand(24).seg(8)).scale("C#3:minor").room(1).release(4).gain(0.5)
@@ -62,6 +62,11 @@ export function registerSound(key, onTrigger, data = {}) {
   soundMap.setKey(key, { onTrigger, data });
 }
 
+const chainEffects = {};
+export function registerChainEffect(name, effect) {
+  chainEffects[name] = effect;
+}
+
 let gainCurveFunc = (val) => val;
 
 export function applyGainCurve(val) {
@@ -73,7 +78,8 @@ export function applyGainCurve(val) {
  * quadratic, exponential, etc. rather than linear
  *
  * @name setGainCurve
- * @param {Function} function to apply to all gain values
+ * @tags amplitude, superdough
+ * @param {Function} newGainCurveFunc function to apply to all gain values
  * @example
  * setGainCurve((x) => x * x) // quadratic gain
  * s("bd*4").gain(0.5) // equivalent to 0.25 gain normally
@@ -126,8 +132,9 @@ async function aliasBankPath(path) {
  * Register an alias for a bank of sounds.
  * Optionally accepts a single argument map of bank aliases.
  * Optionally accepts a single argument string of a path to a JSON file containing bank aliases.
- * @param {string} bank - The bank to alias
- * @param {string} alias - The alias to use for the bank
+ * @param {...any} args either one or two arguments. first argument is bank to alias. Second argument is alias to use for the bank.
+ * @returns {void}
+ * @tags samples
  */
 export async function aliasBank(...args) {
   switch (args.length) {
@@ -146,6 +153,7 @@ export async function aliasBank(...args) {
 
 /**
  * Register an alias for a sound.
+ * @tags samples
  * @param {string} original - The original sound name
  * @param {string} alias - The alias to use for the sound
  */
@@ -611,17 +619,21 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     gain *= velocity; // velocity currently only multiplies with gain. it might do other things in the future
     delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
 
-    // Kabelsalat
-    if (fx.workletSrc !== undefined) {
-      const workletNode = getWorklet(ac, 'generic-processor', {});
-      chain.connect(workletNode);
-      const workletSrc = fx.workletSrc
-        .replace(/\bpat\[(\d+)\]/g, (_, i) => fx.workletInputs[i])
-        .replaceAll('sFreq', getFrequencyFromValue(value))
-        .replaceAll('sGate', `cc('strudel-gate-${chainID}')`);
-      /* global compileKabel */
-      const { src, ugens, registers } = compileKabel(workletSrc);
-      workletNode.port.postMessage({ src, schema: { ugens, registers }, start: t, gateEnd: end, end: endWithRelease });
+    // custom chain effect sink (used for kabelsalat)
+    for (let key in chainEffects) {
+      const effect = chainEffects[key];
+      if (fx[key] !== undefined) {
+        const node = effect({
+          audioContext: ac,
+          fx,
+          chainID,
+          value,
+          start: t,
+          gateEnd: end,
+          releaseEnd: endWithRelease,
+        });
+        node && chain.connect(node);
+      }
     }
 
     if (fx.stretch !== undefined) {
@@ -654,7 +666,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     chain.connect(initialGain);
 
     // filter
-    const ftype = getFilterType(value.ftype);
+    const ftype = getFilterType(fx.ftype ?? value.ftype);
 
     const filt = (params) => createFilter(ac, t, end, params, cps, cycle);
     if (fx.cutoff !== undefined) {
@@ -679,6 +691,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
       };
       const lpParams = pickAndRename(fx, lpMap);
       lpParams.type = 'lowpass';
+      lpParams.model = ftype;
       const { filter: lpf1, lfo: lfo1 } = filt(lpParams);
       fxNodes['lpf'] = [lpf1];
       fxNodes['lpf_lfo'] = [lfo1];
@@ -1025,8 +1038,4 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
       }
     }
   });
-};
-
-export const superdoughTrigger = (t, hap, ct, cps) => {
-  superdough(hap, t - ct, hap.duration / cps, cps);
 };
