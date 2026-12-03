@@ -11792,6 +11792,31 @@ exports[`runs examples > example "scut" example index 0 1`] = `
 ]
 `;
 
+exports[`runs examples > example "secondsPer" example index 0 1`] = `
+[
+  "[ 0/1 → 1/4 | note:f decay:0.5 ]",
+  "[ 1/4 → 1/2 | note:a decay:0.5 ]",
+  "[ 1/2 → 5/8 | note:c decay:0.25 ]",
+  "[ 5/8 → 3/4 | note:d decay:0.25 ]",
+  "[ 3/4 → 1/1 | note:e decay:0.5 ]",
+  "[ 1/1 → 5/4 | note:f decay:0.5 ]",
+  "[ 5/4 → 3/2 | note:a decay:0.5 ]",
+  "[ 3/2 → 13/8 | note:c decay:0.25 ]",
+  "[ 13/8 → 7/4 | note:d decay:0.25 ]",
+  "[ 7/4 → 2/1 | note:e decay:0.5 ]",
+  "[ 2/1 → 9/4 | note:f decay:0.5 ]",
+  "[ 9/4 → 5/2 | note:a decay:0.5 ]",
+  "[ 5/2 → 21/8 | note:c decay:0.25 ]",
+  "[ 21/8 → 11/4 | note:d decay:0.25 ]",
+  "[ 11/4 → 3/1 | note:e decay:0.5 ]",
+  "[ 3/1 → 13/4 | note:f decay:0.5 ]",
+  "[ 13/4 → 7/2 | note:a decay:0.5 ]",
+  "[ 7/2 → 29/8 | note:c decay:0.25 ]",
+  "[ 29/8 → 15/4 | note:d decay:0.25 ]",
+  "[ 15/4 → 4/1 | note:e decay:0.5 ]",
+]
+`;
+
 exports[`runs examples > example "seed" example index 0 1`] = `
 [
   "[ 0/1 → 1/4 | s:bd ]",
