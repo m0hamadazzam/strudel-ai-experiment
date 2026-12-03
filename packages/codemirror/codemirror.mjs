@@ -1,5 +1,5 @@
 import { closeBrackets } from '@codemirror/autocomplete';
-import { indentWithTab } from '@codemirror/commands';
+import { indentWithTab, toggleLineComment, redo } from '@codemirror/commands';
 import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
 import { bracketMatching, defaultHighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { Compartment, EditorState, Prec } from '@codemirror/state';
@@ -111,6 +111,10 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
           {
             key: 'Alt-Enter',
             run: () => onEvaluate?.(),
+          },
+          {
+            key: 'Ctrl-Shift-z',
+            run: redo,
           },
           {
             key: 'Ctrl-.',
