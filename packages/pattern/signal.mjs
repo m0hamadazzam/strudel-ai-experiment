@@ -1142,6 +1142,24 @@ export const cyclesPer = new Pattern(function (state) {
 });
 
 /**
+ * A pattern measuring the duration of events, in seconds per event.
+ * `secondsPer` doesn't have structure itself, but takes structue, and therefore
+ * event durations, from the pattern that it is combined with.
+ * For example `secondsPer.struct("1 1 [1 1] 1")` with `cps = 1` would give the same as `"0.25 0.25 [0.125 0.125] 0.25"`.
+ *
+ * @tags temporal
+ * @synonyms sper
+ * @example
+ * note("f a [c d] e")
+ *   .dec(secondsPer.mul(1))
+ */
+export const secondsPer = new Pattern(function (state) {
+  return [new Hap(undefined, state.span, state.span.duration.div(state.controls?._cps ?? 0.5))];
+});
+
+export const sper = secondsPer;
+
+/**
  * A pattern measuring the 'shortness' of events, or in other words, the duration of pattern events,
  * in events per cycle. `per` doesn't have structure itself, but takes structure, and therefore
  * event durations, from the pattern that it is combined with.
