@@ -1641,7 +1641,7 @@ export function isPattern(thing) {
 }
 
 /**
- * Turns a thing into a Pattern
+ * Turns something into a pattern via pure(), unless it's already a pattern. If a string parser is set via   {@link setStringParser}, that is used to reify strings.
  * @param {*} thing
  * @returns {Pattern}
  */

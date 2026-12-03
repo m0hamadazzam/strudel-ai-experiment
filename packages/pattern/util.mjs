@@ -408,7 +408,7 @@ export function base64ToUnicode(base64String) {
 }
 
 /**
- * converts the code into a URL hash
+ * converts unicode text into a URL hash
  * @ignore
  * @param {string} code
  * @returns {string}
@@ -419,7 +419,7 @@ export function code2hash(code) {
 }
 
 /**
- * converts the URL hash into code
+ * converts the URL hash into unicode text
  * @ignore
  * @param {string} hash
  * @returns {string}
@@ -536,7 +536,7 @@ export const keyAlias = new Map([
 let keyState;
 
 /**
- * returns the all the key currently being pressed or released
+ * returns the all the keys currently being pressed or released
  * @returns {object | void}
  */
 export function getCurrentKeyboardState() {

@@ -14,7 +14,7 @@ import {
 } from './schedulerState.mjs';
 
 /**
- * Registers a new Repls
+ * Creates a new Repl
  * @global
  * @param {object} options
  * @param {*} options.onSchedule

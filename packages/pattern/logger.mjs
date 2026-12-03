@@ -5,7 +5,7 @@ let debounce = 1000,
   lastTime;
 
 /**
- * Logs an error
+ * Logs an error to the system and/or Strudel REPL console.
  * @global
  * @param {*} e
  * @param {string} origin
