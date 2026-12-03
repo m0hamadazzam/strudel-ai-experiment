@@ -289,12 +289,14 @@ export const samples = async (sampleMap, baseUrl = sampleMap._base || '', option
 };
 
 const cutGroups = [];
+const scutGroups = [];
 
 export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
   let {
     s,
     nudge = 0, // TODO: is this in seconds?
     cut,
+    scut,
     loop,
     clip = undefined, // if set, samples will be cut off when the hap ends
     n = 0,
@@ -371,6 +373,23 @@ export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
       prev.node.gain.linearRampToValueAtTime(0, time + 0.01);
     }
     cutGroups[cut] = handle;
+  }
+
+  // scut groups
+  if (scut !== undefined) {
+    if (scutGroups[scut] === undefined) {
+      scutGroups[scut] = { t, handles: [] };
+    }
+    const prevGroup = scutGroups[scut];
+    if (prevGroup.t !== t) {
+      for (const prev of prevGroup.handles) {
+        prev.node.gain.setValueAtTime(1, time);
+        prev.node.gain.linearRampToValueAtTime(0, time + 0.01);
+      }
+
+      scutGroups[scut] = { t, handles: [] };
+    }
+    scutGroups[scut].handles.push(handle);
   }
 
   return handle;
