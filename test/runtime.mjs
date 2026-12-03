@@ -97,8 +97,10 @@ const toneHelpersMocked = {
   '_pitchwheel',
   '_pianoroll',
   '_spectrum',
+  '_print',
   'markcss',
   'p',
+  'dough',
 ].forEach((mock) => {
   strudel.Pattern.prototype[mock] = function () {
     return this;
@@ -174,6 +176,7 @@ evalScope(
     getDuration,
     setcps: id,
     setcpm: id,
+    initDough: id,
     Clock: {}, // whatever
   },
 );
