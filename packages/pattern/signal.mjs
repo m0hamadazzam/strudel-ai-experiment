@@ -6,18 +6,27 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import { Hap } from './hap.mjs';
 import { Pattern, fastcat, pure, register, reify, silence, stack, sequenceP, isPattern } from './pattern.mjs';
-import { _mod } from './util.mjs';
+import { _mod, noteToMidi } from './util.mjs';
 import Fraction from './fraction.mjs';
 
 import { id, keyAlias, getCurrentKeyboardState } from './util.mjs';
+import TimeSpan from './timespan.mjs';
 
+/**
+ * A `signal` consisting of a constant value. Similar to `pure`, except that function
+ * creates a pattern with one event per cycle, whereas 'steady' patterns don't have
+ * an discrete structure.
+ *
+ * @param {*} value The constant value of the resulting pattern
+ * @returns {Pattern}
+ */
 export function steady(value) {
   // A continuous value
   return new Pattern((state) => [new Hap(undefined, state.span, value)]);
 }
 
 /**
- * Creates a signal given by the input function
+ * Creates a "signal", an unstructured pattern consisting of a single value that changes over time.
  *
  * @name signal
  * @param {*} func
@@ -42,7 +51,7 @@ export const signal = (func) => {
 /**
  *  A sawtooth signal between 0 and 1.
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  * @example
  * note("<c3 [eb3,g3] g2 [g3,bb3]>*8")
@@ -57,7 +66,7 @@ export const saw = signal((t) => _mod(t, 1));
 /**
  *  A sawtooth signal between -1 and 1 (like `saw`, but bipolar).
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  */
 export const saw2 = saw.toBipolar();
@@ -65,7 +74,7 @@ export const saw2 = saw.toBipolar();
 /**
  *  A sawtooth signal between 1 and 0 (like `saw`, but flipped).
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  * @example
  * note("<c3 [eb3,g3] g2 [g3,bb3]>*8")
@@ -80,7 +89,7 @@ export const isaw = signal((t) => 1 - _mod(t, 1));
 /**
  *  A sawtooth signal between 1 and -1 (like `saw2`, but flipped).
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  */
 export const isaw2 = isaw.toBipolar();
@@ -88,14 +97,14 @@ export const isaw2 = isaw.toBipolar();
 /**
  *  A sine signal between -1 and 1 (like `sine`, but bipolar).
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  */
 export const sine2 = signal((t) => Math.sin(Math.PI * 2 * t));
 
 /**
  *  A sine signal between 0 and 1.
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  * @example
  * n(sine.segment(16).range(0,15))
@@ -107,7 +116,7 @@ export const sine = sine2.fromBipolar();
 /**
  *  A cosine signal between 0 and 1.
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  * @example
  * n(stack(sine,cosine).segment(16).range(0,15))
@@ -119,14 +128,14 @@ export const cosine = sine._early(Fraction(1).div(4));
 /**
  *  A cosine signal between -1 and 1 (like `cosine`, but bipolar).
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  */
 export const cosine2 = sine2._early(Fraction(1).div(4));
 
 /**
  *  A square signal between 0 and 1.
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  * @example
  * n(square.segment(4).range(0,7)).scale("C:minor")
@@ -137,7 +146,7 @@ export const square = signal((t) => Math.floor(_mod(t * 2, 2)));
 /**
  *  A square signal between -1 and 1 (like `square`, but bipolar).
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  */
 export const square2 = square.toBipolar();
@@ -145,7 +154,7 @@ export const square2 = square.toBipolar();
 /**
  *  A square signal between 1 and 0 (like `square` but flipped).
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  */
 export const isquare = signal((t) => 1 - Math.floor(_mod(t * 2, 2)));
@@ -153,7 +162,7 @@ export const isquare = signal((t) => 1 - Math.floor(_mod(t * 2, 2)));
 /**
  *  A square signal between 1 and -1 (like `isquare`, but bipolar).
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  */
 export const isquare2 = isquare.toBipolar();
@@ -161,7 +170,7 @@ export const isquare2 = isquare.toBipolar();
 /**
  *  A triangle signal between 0 and 1.
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  * @example
  * n(tri.segment(8).range(0,7)).scale("C:minor")
@@ -172,7 +181,7 @@ export const tri = fastcat(saw, isaw);
 /**
  *  A triangle signal between -1 and 1 (like `tri`, but bipolar).
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  */
 export const tri2 = fastcat(saw2, isaw2);
@@ -180,7 +189,7 @@ export const tri2 = fastcat(saw2, isaw2);
 /**
  *  An inverted triangle signal between 1 and 0 (like `tri`, but flipped).
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  * @example
  * n(itri.segment(8).range(0,7)).scale("C:minor")
@@ -191,7 +200,7 @@ export const itri = fastcat(isaw, saw);
 /**
  *  An inverted triangle signal between -1 and 1 (like `itri`, but bipolar).
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  */
 export const itri2 = fastcat(isaw2, saw2);
@@ -199,7 +208,7 @@ export const itri2 = fastcat(isaw2, saw2);
 /**
  *  A signal representing the cycle time.
  *
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags generators
  */
 export const time = signal(id);
@@ -208,7 +217,7 @@ export const time = signal(id);
  *  The mouse's x position value ranges from 0 to 1.
  * @name mousex
  * @synonyms mouseX
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags external_io
  * @example
  * n(mousex.segment(4).range(0,7)).scale("C:minor")
@@ -219,7 +228,7 @@ export const time = signal(id);
  *  The mouse's y position value ranges from 0 to 1.
  * @name mousey
  * @synonyms mouseY
- * @return {Pattern}
+ * @returns {Pattern}
  * @tags external_io
  * @example
  * n(mousey.segment(4).range(0,7)).scale("C:minor")
@@ -324,7 +333,8 @@ export const getRandsAtTime = (t, n = 1, seed = 0) => {
  *
  * @name useRNG
  * @tags generators, math
- * @param {string} mod - Mode. One of 'legacy', 'precise'
+ * @param {string} mode One of 'legacy', 'precise'
+ * @returns {void}
  * @example
  * useRNG('legacy')
  * // Repeats every 300 cycles
@@ -335,7 +345,9 @@ export const useRNG = (mode = 'legacy') => (RNG_MODE = mode);
 
 /**
  * A discrete pattern of numbers from 0 to n-1
+ * @param {number} n
  * @tags generators
+ * @returns {Pattern}
  * @example
  * n(run(4)).scale("C4:pentatonic")
  * // n("0 1 2 3").scale("C4:pentatonic")
@@ -348,6 +360,7 @@ export const run = (n) => saw.range(0, n).round().segment(n);
  * @name binary
  * @tags generators
  * @param {number} n - input number to convert to binary
+ * @returns {Pattern}
  * @example
  * "hh".s().struct(binary(5))
  * // "hh".s().struct("1 0 1")
@@ -364,6 +377,7 @@ export const binary = (n) => {
  * @tags generators
  * @param {number} n - input number to convert to binary
  * @param {number} nBits - pattern length, defaults to 16
+ * @returns {Pattern}
  * @example
  * "hh".s().struct(binaryN(55532, 16))
  * // "hh".s().struct("1 1 0 1 1 0 0 0 1 1 1 0 1 1 0 0")
@@ -381,6 +395,8 @@ export const binaryN = (n, nBits = 16) => {
  * @name binaryL
  * @tags generators
  * @param {number} n - input number to convert to binary
+ * @returns {Pattern}
+ * @example
  * s("saw").seg(8)
  *   .partials(binaryL(irand(4096).add(1)))
  */
@@ -396,6 +412,7 @@ export const binaryL = (n) => {
  * @tags generators
  * @param {number} n - input number to convert to binary
  * @param {number} nBits - pattern length, defaults to 16
+ * @returns {Pattern}
  */
 export const binaryNL = (n, nBits = 16) => {
   return reify(n)
@@ -415,6 +432,7 @@ export const binaryNL = (n, nBits = 16) => {
  * @name randL
  * @tags generators
  * @param {number} n Number of random numbers to sample
+ * @returns {Pattern}
  * @example
  * s("saw").seg(16).n(irand(12)).scale("F1:minor")
  *   .partials(randL(8))
@@ -477,7 +495,7 @@ export const scramble = register('scramble', (n, pat) => {
  * @tags math
  * @param {Function} func Function from seed (or undefined) to seed (or undefined)
  * @param {Pattern} pat Pattern to update
- * @returns Pattern
+ * @returns {Pattern}
  */
 export const withSeed = (func, pat) => {
   return new Pattern((state) => {
@@ -528,7 +546,8 @@ export const _brandBy = (p) => rand.fmap((x) => x < p);
  *
  * @name brandBy
  * @tags generators
- * @param {number} probability - a number between 0 and 1
+ * @param {number} pPat probability - a number between 0 and 1
+ * @returns {Pattern}
  * @example
  * s("hh*10").pan(brandBy(0.2))
  */
@@ -551,7 +570,8 @@ export const _irand = (i) => rand.fmap((x) => Math.trunc(x * i));
  *
  * @name irand
  * @tags generators
- * @param {number} n max value (exclusive)
+ * @param {number} ipat max value (exclusive)
+ * @returns {Pattern}
  * @example
  * // randomly select scale notes from 0 - 7 (= C to C)
  * n(irand(8)).struct("x x*2 x x*3").scale("C:minor")
@@ -616,6 +636,12 @@ export const chooseInWith = (pat, xs) => {
  */
 export const choose = (...xs) => chooseWith(rand, xs);
 
+/**
+ * As with {choose}, but the structure comes from the chosen values, rather
+ * than the pattern you're using to choose with.
+ * @param  {...any} xs
+ * @returns {Pattern} - a continuous pattern.
+ */
 export const chooseIn = (...xs) => chooseInWith(rand, xs);
 
 /**
@@ -624,6 +650,7 @@ export const chooseIn = (...xs) => chooseInWith(rand, xs);
  * the range 0 .. 1.
  * @tags temporal
  * @param  {...any} xs
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  */
 Pattern.prototype.choose = function (...xs) {
@@ -635,6 +662,7 @@ Pattern.prototype.choose = function (...xs) {
  * in the range -1 .. 1
  * @tags temporal
  * @param  {...any} xs
+ * @memberof Pattern.prototype
  * @returns {Pattern}
  */
 Pattern.prototype.choose2 = function (...xs) {
@@ -643,6 +671,7 @@ Pattern.prototype.choose2 = function (...xs) {
 
 /**
  * Picks one of the elements at random each cycle.
+ * @param {...any} xs
  * @tags temporal
  * @synonyms randcat
  * @returns {Pattern}
@@ -696,6 +725,7 @@ export const wchoose = (...pairs) => wchooseWith(rand, ...pairs);
 
 /**
  * Picks one of the elements at random each cycle by giving a probability to each element
+ * @param {...any} pairs
  * @tags temporal
  * @synonyms wrandcat
  * @returns {Pattern}
@@ -763,16 +793,14 @@ export const perlin = signal((t, controls) => _perlin(t, controls.randSeed));
 export const berlin = signal((t, controls) => _berlin(t, controls.randSeed));
 
 /**
- * `degradeByWith` is like `degradeBy`, but with control over the random or other signal used to filter out the events.
- *
+ * `degradeByWith` is like `degradeBy`, but with control over the signal used to degrade the pattern.
+ * It removes events from a pattern given a signal of numbers and a cutoff value for interpreting that pattern as true or false.
  * `degradeBy(x)` is essentially `degradeByWith(rand, x)`
- *
- * This allows you to do things other than with `rand`, see examples below
  *
  * @name degradeByWith
  * @param {Pattern|number} test
  * @param {Pattern|number} testAgainst
- * @memberof Pattern
+ * @memberof Pattern.prototype
  * @tags temporal
  * @returns {Pattern}
  * @example
@@ -794,9 +822,9 @@ export const degradeByWith = register('degradeByWith', (withPat, x, pat) => {
  *
  * @tags temporal
  * @name degradeBy
- * @memberof Pattern
+ * @memberof Pattern.prototype
  * @param {number} amount - a number between 0 and 1
- * @returns Pattern
+ * @returns {Pattern}
  * @example
  * s("hh*8").degradeBy(0.2)
  * @example
@@ -820,8 +848,8 @@ export const degradeBy = register(
  *
  * @tags temporal
  * @name degrade
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("hh*8").degrade()
  * @example
@@ -837,9 +865,9 @@ export const degrade = register('degrade', (pat) => pat._degradeBy(0.5), true, t
  *
  * @tags temporal
  * @name undegradeBy
- * @memberof Pattern
+ * @memberof Pattern.prototype
  * @param {number} amount - a number between 0 and 1
- * @returns Pattern
+ * @returns {Pattern}
  * @example
  * s("hh*8").undegradeBy(0.2)
  * @example
@@ -866,8 +894,8 @@ export const undegradeBy = register(
  *
  * @tags temporal
  * @name undegrade
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("hh*8").undegrade()
  * @example
@@ -885,10 +913,10 @@ export const undegrade = register('undegrade', (pat) => pat._undegradeBy(0.5), t
  *
  * @tags temporal
  * @name sometimesBy
- * @memberof Pattern
+ * @memberof Pattern.prototype
  * @param {number | Pattern} probability - a number between 0 and 1
- * @param {function} function - the transformation to apply
- * @returns Pattern
+ * @param {Function} function - the transformation to apply
+ * @returns {Pattern}
  * @example
  * s("hh*8").sometimesBy(.4, x=>x.speed("0.5"))
  */
@@ -905,9 +933,9 @@ export const sometimesBy = register('sometimesBy', function (patx, func, pat) {
  *
  * @tags temporal
  * @name sometimes
- * @memberof Pattern
- * @param {function} function - the transformation to apply
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @param {Function} function - the transformation to apply
+ * @returns {Pattern}
  * @example
  * s("hh*8").sometimes(x=>x.speed("0.5"))
  */
@@ -921,10 +949,10 @@ export const sometimes = register('sometimes', function (func, pat) {
  * Similar to `sometimesBy`
  *
  * @name someCyclesBy
- * @memberof Pattern
+ * @memberof Pattern.prototype
  * @param {number | Pattern} probability - a number between 0 and 1
- * @param {function} function - the transformation to apply
- * @returns Pattern
+ * @param {Function} function - the transformation to apply
+ * @returns {Pattern}
  * @tags temporal
  * @example
  * s("bd,hh*8").someCyclesBy(.3, x=>x.speed("0.5"))
@@ -946,8 +974,8 @@ export const someCyclesBy = register('someCyclesBy', function (patx, func, pat) 
  * Shorthand for `.someCyclesBy(0.5, fn)`
  *
  * @name someCycles
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @tags temporal
  * @example
  * s("bd,hh*8").someCycles(x=>x.speed("0.5"))
@@ -961,8 +989,8 @@ export const someCycles = register('someCycles', function (func, pat) {
  * Shorthand for `.sometimesBy(0.75, fn)`
  *
  * @name often
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @tags temporal
  * @example
  * s("hh*8").often(x=>x.speed("0.5"))
@@ -976,8 +1004,8 @@ export const often = register('often', function (func, pat) {
  * Shorthand for `.sometimesBy(0.25, fn)`
  *
  * @name rarely
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @tags temporal
  * @example
  * s("hh*8").rarely(x=>x.speed("0.5"))
@@ -992,8 +1020,8 @@ export const rarely = register('rarely', function (func, pat) {
  *
  * @tags temporal
  * @name almostNever
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("hh*8").almostNever(x=>x.speed("0.5"))
  */
@@ -1007,8 +1035,8 @@ export const almostNever = register('almostNever', function (func, pat) {
  *
  * @tags temporal
  * @name almostAlways
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("hh*8").almostAlways(x=>x.speed("0.5"))
  */
@@ -1022,8 +1050,8 @@ export const almostAlways = register('almostAlways', function (func, pat) {
  *
  * @tags temporal
  * @name never
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("hh*8").never(x=>x.speed("0.5"))
  */
@@ -1037,8 +1065,8 @@ export const never = register('never', function (_, pat) {
  *
  * @tags temporal
  * @name always
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("hh*8").always(x=>x.speed("0.5"))
  */
@@ -1066,8 +1094,8 @@ export function _keyDown(keyname) {
  *
  * @tags external_io
  * @name whenKey
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * s("bd(5,8)").whenKey("Control:j", x => x.segment(16).color("red")).whenKey("Control:i", x => x.fast(2).color("blue"))
  */
@@ -1083,8 +1111,8 @@ export const whenKey = register('whenKey', function (input, func, pat) {
  *
  * @tags external_io
  * @name keyDown
- * @memberof Pattern
- * @returns Pattern
+ * @memberof Pattern.prototype
+ * @returns {Pattern}
  * @example
  * keyDown("Control:j").pick([s("bd(5,8)"), s("cp(3,8)")])
  */
@@ -1166,3 +1194,93 @@ export const open = signal((t) => t.min(1));
  *   .restart("x/4") // restart every 4 cycles
  */
 export const close = signal((t) => Fraction(1).sub(t).max(0));
+
+/**
+ * Turns a pattern of numbers into a continuous signal.
+ * Each number in the pattern specifies the value at its onset, and over the
+ * duration of the hap, it will linearly transition to the value of the next hap.
+ *
+ * Alternatively, the end value of a hap can be specified explicitly using
+ * array notation, in which case there will be a hard jump from the end value
+ * of the hap, and the begin value of the next hap.
+ *
+ * Similar to other signals like `saw` or `perlin`, this signal should be sampled
+ * at regular intervals to actually get the desired result.
+ *
+ * @name smooth
+ * @tags generators
+ * @example
+ * n(smooth("0 8").seg(16))
+ *   .scale('C major')
+ * @example
+ * n(smooth("0:8").seg(8))
+ *   .scale('C major')
+ * @example
+ * n("<0 0 0 3 0 4 0 7>*16").scale("e2:phrygian")
+ *   .s("saw").lpf(100).lpq(7)
+ *   .lpenv(smooth("<0 1@3 2 3 5 [8 [3 5] 2]*4@4 2:8 2:8 2:8 8>"))
+ *
+ */
+export const smooth = register('smooth', (pat) => {
+  return new Pattern((state) => {
+    const haps = pat.query(state);
+    if (!haps.length) {
+      return haps;
+    }
+    // Find the last hap in the query
+    const lastHap = haps.reduce((max, hap) => (hap.whole.end.gt(max.whole.end) ? hap : max));
+
+    let onsetHaps = [
+      ...haps,
+      // Because the last hap in our query also needs to transition to the next value,
+      // we query to find the next hap after the current last hap.
+      // If that hap is outside of the smooth margin, we simply assume that there is no next hap (e.g. a rest).
+      ...pat.query(state.withSpan((span) => new TimeSpan(lastHap.whole.end, lastHap.whole.end))),
+    ]
+      // sort by onsets
+      .sort((a, b) => a.whole.begin.compare(b.whole.begin))
+      // Make onsets unique
+      .filter((x, i, arr) => i === arr.length - 1 || x.whole.begin.ne(arr[i + 1].whole.begin));
+
+    const newHaps = [];
+
+    for (const hap of haps) {
+      // Find the next onset
+      const next = onsetHaps.find((onsetHap) => onsetHap.whole.begin.eq(hap.whole.end));
+
+      newHaps.push(__smoothHap(state.span.begin, hap, next));
+    }
+    return newHaps;
+  });
+});
+
+function __smoothHap(time, hapA, hapB) {
+  let a, b, context;
+  if (Array.isArray(hapA.value)) {
+    // Hap with array notation determines both start and end values.
+    a = hapA.value[0];
+    b = hapA.value[1];
+    context = hapA.context;
+  } else {
+    a = hapA.value;
+    if (hapB === undefined) {
+      // With no hapB given, we simply copy the value of hapA so the value
+      // remains the same throughout the hap.
+      // E.g. smooth("0 1 -") will transition from 0 to 1 and then stay at 1 until the rest.
+      b = hapA.value;
+      context = hapA.context;
+    } else {
+      // Otherwise, transition to the value at the start of hapB.
+      b = Array.isArray(hapB.value) ? hapB.value[0] : hapB.value;
+      context = hapA.combineContext(hapB);
+    }
+  }
+  if (typeof a === 'string') {
+    a = noteToMidi(a);
+  }
+  if (typeof b === 'string') {
+    b = noteToMidi(b);
+  }
+  const progress = time.sub(hapA.whole.begin).div(hapA.whole.end.sub(hapA.whole.begin));
+  return new Hap(hapA.whole, hapA.part, a + (b - a) * (progress.lt(0) ? 0 : progress), context);
+}
