@@ -18,7 +18,7 @@ import TimeSpan from './timespan.mjs';
  * an discrete structure.
  *
  * @param {*} value The constant value of the resulting pattern
- * @returns Pattern
+ * @returns {Pattern}
  */
 export function steady(value) {
   // A continuous value
