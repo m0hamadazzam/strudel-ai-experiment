@@ -12,13 +12,21 @@ import Fraction from './fraction.mjs';
 import { id, keyAlias, getCurrentKeyboardState } from './util.mjs';
 import TimeSpan from './timespan.mjs';
 
+/**
+ * A `signal` consisting of a constant value. Similar to `pure`, except that function
+ * creates a pattern with one event per cycle, whereas 'steady' patterns don't have
+ * an discrete structure.
+ *
+ * @param {*} value The constant value of the resulting pattern
+ * @returns Pattern
+ */
 export function steady(value) {
   // A continuous value
   return new Pattern((state) => [new Hap(undefined, state.span, value)]);
 }
 
 /**
- * Creates a signal given by the input function
+ * Creates a "signal", an unstructured pattern consisting of a single value that changes over time.
  *
  * @name signal
  * @param {*} func
@@ -628,6 +636,12 @@ export const chooseInWith = (pat, xs) => {
  */
 export const choose = (...xs) => chooseWith(rand, xs);
 
+/**
+ * As with {choose}, but the structure comes from the chosen values, rather
+ * than the pattern you're using to choose with.
+ * @param  {...any} xs
+ * @returns {Pattern} - a continuous pattern.
+ */
 export const chooseIn = (...xs) => chooseInWith(rand, xs);
 
 /**
@@ -779,11 +793,9 @@ export const perlin = signal((t, controls) => _perlin(t, controls.randSeed));
 export const berlin = signal((t, controls) => _berlin(t, controls.randSeed));
 
 /**
- * `degradeByWith` is like `degradeBy`, but with control over the random or other signal used to filter out the events.
- *
+ * `degradeByWith` is like `degradeBy`, but with control over the signal used to degrade the pattern.
+ * It removes events from a pattern given a signal of numbers and a cutoff value for interpreting that pattern as true or false.
  * `degradeBy(x)` is essentially `degradeByWith(rand, x)`
- *
- * This allows you to do things other than with `rand`, see examples below
  *
  * @name degradeByWith
  * @param {Pattern|number} test
