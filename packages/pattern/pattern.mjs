@@ -1057,6 +1057,7 @@ Pattern.prototype.collect = function () {
 /**
  * Selects indices in in stacked notes.
  * @tags temporal
+ * @name arpWith
  * @memberof Pattern.prototype
  * @example
  * note("<[c,eb,g]!2 [c,f,ab] [d,f,ab]>")
@@ -1073,6 +1074,7 @@ export const arpWith = register('arpWith', (func, pat) => {
 /**
  * Selects indices in in stacked notes.
  * @tags temporal
+ * @name arp
  * @memberof Pattern.prototype
  * @example
  * note("<[c,eb,g]!2 [c,f,ab] [d,f,ab]>")
@@ -1677,6 +1679,7 @@ export function sequenceP(pats) {
  * @param {...any} pats
  * @tags temporal
  * @returns {Pattern}
+ * @name stack
  * @memberof Pattern.prototype
  * @synonyms polyrhythm, pr
  * @example
@@ -2304,6 +2307,7 @@ export const ratio = register('ratio', (pat) =>
 
 /** Compress each cycle into the given timespan, leaving a gap
  * @tags temporal
+ * @name compress
  * @memberof Pattern.prototype
  * @example
  * cat(
@@ -2385,6 +2389,7 @@ export const { focusSpan, focusspan } = register(['focusSpan', 'focusspan'], fun
 
 /** The ply function repeats each event the given number of times.
  * @tags temporal
+ * @name ply
  * @memberof Pattern.prototype
  * @example
  * s("bd ~ sd cp").ply("<1 2 3>")
@@ -2445,6 +2450,7 @@ export const { slow, sparsity } = register(['slow', 'sparsity'], function (facto
 /**
  * Carries out an operation 'inside' a cycle.
  * @tags temporal
+ * @name inside
  * @memberof Pattern.prototype
  * @example
  * "0 1 2 3 4 3 2 1".inside(4, rev).scale('C major').note()
@@ -2457,6 +2463,7 @@ export const inside = register('inside', function (factor, f, pat) {
 /**
  * Carries out an operation 'outside' a cycle.
  * @tags temporal
+ * @name outside
  * @memberof Pattern.prototype
  * @example
  * "<[0 1] 2 [3 4] 5>".outside(4, rev).scale('C major').note()
@@ -2528,6 +2535,7 @@ export const apply = register('apply', function (func, pat) {
  * Plays the pattern at the given cycles per minute.
  * @tags temporal
  * @deprecated
+ * @name cpm
  * @memberof Pattern.prototype
  * @example
  * s("<bd sd>,hh*2").cpm(90) // = 90 bpm
@@ -2583,6 +2591,7 @@ export const late = register(
  * Plays a portion of a pattern, specified by the beginning and end of a time span. The new resulting pattern is played over the time period of the original pattern:
  *
  * @tags temporal
+ * @name zoom
  * @memberof Pattern.prototype
  * @example
  * s("bd*2 hh*3 [sd bd]*2 perc").zoom(0.25, 0.75)
@@ -2709,6 +2718,7 @@ export const { isobite, cyclestruct, cycleStruct } = register(
  * Selects the given fraction of the pattern and repeats that part to fill the remainder of the cycle.
  * @tags temporal
  * @param {number} fraction fraction to select
+ * @name linger
  * @memberof Pattern.prototype
  * @example
  * s("lt ht mt cp, [hh oh]*2").linger("<1 .5 .25 .125>")
@@ -2746,6 +2756,7 @@ export const { segment, seg } = register(['segment', 'seg'], function (rate, pat
  * @tags temporal
  * @param {number} subdivision
  * @param {number} offset
+ * @name swingBy
  * @memberof Pattern.prototype
  * @example
  * s("hh*8").swingBy(1/3, 4)
@@ -2758,6 +2769,7 @@ export const swingBy = register('swingBy', (swing, n, pat) =>
  * Shorthand for swingBy with 1/3:
  * @tags temporal
  * @param {number} subdivision
+ * @name swing
  * @memberof Pattern.prototype
  * @example
  * s("hh*8").swing(4)
@@ -2925,6 +2937,7 @@ Pattern.prototype.hush = function () {
 /**
  * Applies `rev` to a pattern every other cycle, so that the pattern alternates between forwards and backwards.
  * @tags temporal
+ * @name palindrome
  * @memberof Pattern.prototype
  * @example
  * note("c d e g").palindrome()
@@ -3350,6 +3363,7 @@ export function _match(span, hap_p) {
  *
  * Speeds a pattern up or down, to fit to the given number of steps per cycle.
  * @tags stepwise
+ * @name pace
  * @memberof Pattern.prototype
  * @example
  * sound("bd sd cp").pace(4)
@@ -3517,6 +3531,7 @@ export function stepalt(...groups) {
  * Takes the given number of steps from a pattern (dropping the rest).
  * A positive number will take steps from the start of a pattern, and a negative number from the end.
  * @tags stepwise
+ * @name take
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -3562,6 +3577,7 @@ export const take = stepRegister('take', function (i, pat) {
  *
  * Drops the given number of steps from a pattern.
  * A positive number will drop steps from the start of a pattern, and a negative number from the end.
+ * @name drop
  * @tags stepwise
  * @returns {Pattern}
  * @memberof Pattern.prototype
@@ -3592,6 +3608,7 @@ export const drop = stepRegister('drop', function (i, pat) {
  * `extend` is similar to `fast` in that it increases its density, but it also increases the step count
  * accordingly. So `stepcat("a b".extend(2), "c d")` would be the same as `"a b a b c d"`, whereas
  * `stepcat("a b".fast(2), "c d")` would be the same as `"[a b] [a b] c d"`.
+ * @name extend
  * @tags stepwise
  * @memberof Pattern.prototype
  * @example
@@ -3625,6 +3642,7 @@ export const replicate = stepRegister('replicate', function (factor, pat) {
  * *Experimental*
  *
  * Expands the step size of the pattern by the given factor.
+ * @name expand
  * @tags stepwise
  * @memberof Pattern.prototype
  * @example
@@ -3639,6 +3657,7 @@ export const expand = stepRegister('expand', function (factor, pat) {
  *
  * Contracts the step size of the pattern by the given factor. See also `expand`.
  * @tags stepwise
+ * @name contract
  * @memberof Pattern.prototype
  * @example
  * sound("tha dhi thom nam").bank("mridangam").contract("3 2 1 1 2 3").pace(8)
@@ -3701,6 +3720,7 @@ export const growlist = (amount, pat) => pat.growlist(amount);
  * A positive number will progressively drop steps from the start of a pattern, and a negative number from the end.
  * @tags stepwise
  * @returns {Pattern}
+ * @name shrink
  * @memberof Pattern.prototype
  * @example
  * "tha dhi thom nam".shrink("1").sound()
@@ -3742,6 +3762,7 @@ export const shrink = register(
  * A positive number will progressively grow steps from the start of a pattern, and a negative number from the end.
  * @tags stepwise
  * @returns {Pattern}
+ * @name grow
  * @memberof Pattern.prototype
  * @example
  * "tha dhi thom nam".grow("1").sound()
@@ -3786,6 +3807,7 @@ export const grow = register(
  * @param {...any} many
  * @tags stepwise
  * @returns {Pattern}
+ * @name tour
  * @memberof Pattern.prototype
  * @example
  * "[c g]".tour("e f", "e f g", "g f e c").note()
@@ -3813,6 +3835,7 @@ Pattern.prototype.tour = function (...many) {
  * Using `pace` to set the number of steps per cycle is therefore usually recommended.
  *
  * @param {...any} pats
+ * @global
  * @tags stepwise
  * @returns {Pattern}
  * @example

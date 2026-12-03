@@ -40,6 +40,7 @@ export const pick = function (lookup, pat) {
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @name pick
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -66,6 +67,7 @@ const __pick = register('pick', function (lookup, pat) {
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @name pickmod
  * @memberof Pattern.prototype
  * @returns {Pattern}
  */
@@ -78,6 +80,7 @@ export const pickmod = register('pickmod', function (lookup, pat) {
  * @param {Pattern} pat
  * @param {Pattern} lookup a pattern of indices or names
  * @param {Function[] | object} lookup the array or lookup object of functions from which to pull
+ * @name pickF
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -99,6 +102,7 @@ export const pickF = register('pickF', function (pickPattern, lookup, pat) {
  * @param {Pattern} pat
  * @param {Pattern} lookup a pattern of indices or names
  * @param {Function[] | object} lookup the array or lookup object of functions from which to pull
+ * @name pickmodF
  * @memberof Pattern.prototype
  * @returns {Pattern}
  */
@@ -135,6 +139,7 @@ export const pickmodOut = register('pickmodOut', function (lookup, pat) {
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @name pickRestart
  * @memberof Pattern.prototype
  * @returns {Pattern}
  */
@@ -147,6 +152,7 @@ export const pickRestart = register('pickRestart', function (lookup, pat) {
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @name pickmodRestart
  * @memberof Pattern.prototype
  * @returns {Pattern}
  * @example
@@ -165,6 +171,7 @@ export const pickmodRestart = register('pickmodRestart', function (lookup, pat) 
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @name pickReset
  * @memberof Pattern.prototype
  * @returns {Pattern}
  */
@@ -177,6 +184,7 @@ export const pickReset = register('pickReset', function (lookup, pat) {
  * @tags combiners
  * @param {Pattern} pat
  * @param {*} xs
+ * @name pickmodReset
  * @memberof Pattern.prototype
  * @returns {Pattern}
  */
