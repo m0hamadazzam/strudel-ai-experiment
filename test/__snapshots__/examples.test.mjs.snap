@@ -611,6 +611,15 @@ exports[`runs examples > example "FX" example index 1 1`] = `
 ]
 `;
 
+exports[`runs examples > example "Hap" example index 0 1`] = `[]`;
+
+exports[`runs examples > example "Hap" example index 1 1`] = `
+[
+  "[ 0/1 → 1/4 | note:c3 ]",
+  "[ 1/4 → 1/2 | note:d3 ]",
+]
+`;
+
 exports[`runs examples > example "K" example index 0 1`] = `
 [
   "[ 0/1 → 1/12 | note:Bb4 s:saw workletSrc:saw(saw(sFreq / pat[0]).mul(8).add(sFreq).lag(pat[1])).mul(0.3).mul(sGate.adsr(0  0.15  0.5  pat[2])).lpf(sGate.adsr(0  0.2  0.3  0.2).mul(1).add(0)).add(x => x.delay(pat[3]).mul(0.7)).add(x => x.delay(pat[4]).mul(0.77)).mul(0.7).add(x => x.delay(0.13).mul(0.7)).out() workletInputs:[2 0 0.1 0.3 0.03] ]",

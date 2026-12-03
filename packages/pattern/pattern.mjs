@@ -91,7 +91,7 @@ export class Pattern {
 
   /**
    * Returns a new pattern, with the function applied to the value of
-   * each hap. It has the alias `fmap`.
+   * each {@link Hap}. It has the alias `fmap`.
    * @tags functional
    * @synonyms fmap
    * @param {Function} func to to apply to the value
@@ -407,7 +407,7 @@ export class Pattern {
   // Utility methods mainly for internal use
 
   /**
-   * Query haps inside the given time span.
+   * Query {@link Hap}s inside the given time span.
    *
    * @tags internals
    * @param {Fraction | number} begin from time
@@ -450,7 +450,7 @@ export class Pattern {
    * Returns a new pattern, where the given function is applied to the query
    * timespan before passing it to the original pattern.
    * @tags internals
-   * @param {Function} func the function to apply
+   * @param {function(TimeSpan):TimeSpan} func the function to apply
    * @returns {Pattern}
    * @noAutocomplete
    */
@@ -482,11 +482,11 @@ export class Pattern {
   }
 
   /**
-   * Similar to `withQuerySpan`, but the function is applied to the timespans
-   * of all haps returned by pattern queries (both `part` timespans, and where
+   * Similar to {@link Pattern#withQuerySpan}, but the function is applied to the timespans
+   * of all {@link Hap}s returned by pattern queries (both `part` timespans, and where
    * present, `whole` timespans).
    * @tags internals
-   * @param {Function} func
+   * @param {function(TimeSpan):TimeSpan} func
    * @returns {Pattern}
    * @noAutocomplete
    */
@@ -495,10 +495,10 @@ export class Pattern {
   }
 
   /**
-   * As with `withHapSpan`, but the function is applied to both the
-   * begin and end time of the hap timespans.
+   * As with {@link Pattern#withHapSpan}, but the function is applied to both the
+   * begin and end time of the {@link Hap} timespans.
    * @tags internals
-   * @param {Function} func the function to apply
+   * @param {function(TimeSpan):TimeSpan} func the function to apply
    * @returns {Pattern}
    * @noAutocomplete
    */
@@ -507,9 +507,9 @@ export class Pattern {
   }
 
   /**
-   * Returns a new pattern with the given function applied to the list of haps returned by every query.
+   * Returns a new pattern with the given function applied to the list of {@link Hap}s returned by every query.
    *
-   * As an end user, you will most likely not need to use this; look at `withContext`, `withHapSpan`, etc. instead.
+   * As an end user, you will most likely not need to use this; look at {@link Pattern#withContext}, {@link Pattern#withHapSpan}, etc. instead.
    * @tags internals
    * @param {Function} func
    * @returns {Pattern}
@@ -535,9 +535,9 @@ export class Pattern {
   }
 
   /**
-   * As with `withHaps`, but applies the function to every hap, rather than every list of haps.
+   * As with {@link Pattern#withHaps}, but applies the function to every {@link Hap}, rather than every list of haps.
    *
-   * As an end user, you will most likely not need to use this; look at `withContext`, `withHapSpan`, etc. instead.
+   * As an end user, you will most likely not need to use this; look at {@link Pattern#withContext}, {@link Pattern#withHapSpan}, etc. instead.
    * @tags internals
    * @param {Function} func
    * @returns {Pattern}
@@ -559,7 +559,7 @@ export class Pattern {
   }
 
   /**
-   * Returns a new pattern with the context field set to every hap set to the given value.
+   * Returns a new pattern with the context field set to every {@link Hap} set to the given value.
    * @tags internals
    * @param {*} context
    * @returns {Pattern}
@@ -570,7 +570,7 @@ export class Pattern {
   }
 
   /**
-   * Returns a new pattern with the given function applied to the context field of every hap.
+   * Returns a new pattern with the given function applied to the context field of every {@link Hap}.
    * @tags internals
    * @param {Function} func
    * @returns {Pattern}
@@ -586,7 +586,7 @@ export class Pattern {
   }
 
   /**
-   * Returns a new pattern with the context field of every hap set to an empty object.
+   * Returns a new pattern with the `context` field of every {@link Hap} set to an empty object.
    * @tags internals
    * @returns {Pattern}
    * @noAutocomplete
@@ -597,7 +597,7 @@ export class Pattern {
 
   /**
    * Returns a new pattern with the given location information added to the
-   * context of every hap.
+   * context of every {@link Hap}.
    * @tags internals
    * @param {number} start start offset
    * @param {number} end end offset
@@ -621,9 +621,9 @@ export class Pattern {
   }
 
   /**
-   * Returns a new Pattern, which only returns haps that meet the given test.
+   * Returns a new Pattern, which only returns {@link Hap}s that meet the given test.
    * @tags internals
-   * @param {Function} hap_test - a function which returns false for haps to be removed from the pattern
+   * @param {function(Hap):boolean} hap_test - a function which returns false for {@link Hap}s to be removed from the pattern
    * @returns {Pattern}
    * @example
    * s("bd*8").velocity(rand).filterHaps((h) => (h.whole.begin % 1) < h.value.velocity)
@@ -633,7 +633,7 @@ export class Pattern {
   }
 
   /**
-   * As with `filterHaps`, but the function is applied to values
+   * As with {@link Pattern#filterHaps}, but the function is applied to values
    * inside haps.
    * @tags internals
    * @param {Function} value_test
@@ -660,22 +660,20 @@ export class Pattern {
   }
 
   /**
-   * Returns a new pattern, with all haps without onsets filtered out. A hap
-   * with an onset is one with a `whole` timespan that begins at the same time
+   * Returns a new pattern, with all {@link Hap}s without onsets filtered out.
+   *
+   * A hap with an onset is one with a `whole` timespan that begins at the same time
    * as its `part` timespan.
    * @tags internals
    * @returns {Pattern}
    * @noAutocomplete
    */
   onsetsOnly() {
-    // Returns a new pattern that will only return haps where the start
-    // of the 'whole' timespan matches the start of the 'part'
-    // timespan, i.e. the haps that include their 'onset'.
     return this.filterHaps((hap) => hap.hasOnset());
   }
 
   /**
-   * Returns a new pattern, with 'continuous' haps (those without 'whole'
+   * Returns a new pattern, with 'continuous' {@link Hap}s (those without 'whole'
    * timespans) removed from query results.
    * @tags internals
    * @returns {Pattern}
@@ -687,7 +685,7 @@ export class Pattern {
   }
 
   /**
-   * Combines adjacent haps with the same value and whole.  Only
+   * Combines adjacent {@link Hap}s with the same value and whole.  Only
    * intended for use in tests.
    * @tags internals
    * @noAutocomplete
@@ -741,7 +739,7 @@ export class Pattern {
   }
 
   /**
-   * Queries the pattern for the first cycle, returning Haps. Mainly of use when
+   * Queries the pattern for the first cycle, returning {@link Hap}s. Mainly of use when
    * debugging a pattern.
    * @tags internals
    * @param {boolean} with_context - set to true, otherwise the context field
@@ -780,7 +778,7 @@ export class Pattern {
   }
 
   /**
-   * Returns a new pattern, which returns haps sorted in temporal order. Mainly
+   * Returns a new pattern, which returns {@link Hap}s sorted in temporal order. Mainly
    * of use when comparing two patterns for equality, in tests.
    * @tags internals
    * @returns {Pattern}
