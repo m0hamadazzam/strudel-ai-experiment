@@ -80,7 +80,7 @@ export function getCps() {
 }
 
 /**
- * Defines how a pattern is being computed
+ * Set the currently running pattern
  * @param {Pattern} pat
  */
 export function setPattern(pat) {
@@ -88,7 +88,7 @@ export function setPattern(pat) {
 }
 
 /**
- * Get the function that computes a pattern
+ * Get the currently running pattern
  * @returns {Pattern}
  */
 export function getPattern() {
