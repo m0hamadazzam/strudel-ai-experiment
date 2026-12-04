@@ -15,6 +15,29 @@ const compat = new FlatCompat({
   allConfig: js.configs.all,
 });
 
+/**
+ * defined that all functions should be documented.
+ *
+ * We do not automatical add empty documentation (cause that isn't very helpful)
+ */
+const jsDocRequireJsdocConfig = {
+  publicOnly: {},
+  enableFixer: false,
+  require: {
+    FunctionDeclaration: true,
+    ArrowFunctionExpression: true,
+    ClassDeclaration: true,
+    ClassExpression: true,
+    FunctionExpression: true,
+    MethodDefinition: true,
+  },
+};
+
+/**
+ * context for saying "anything that is a jsDoc annotation"
+ */
+const anyJsDocAnotationContext = ':matches(FunctionDeclaration,ArrowFunctionExpression)';
+
 export default [
   {
     ignores: [
@@ -100,7 +123,7 @@ export default [
     rules: {
       'jsdoc/no-undefined-types': [
         'error',
-        { definedTypes: ['Pattern', 'Pattern.prototype', 'Hap', 'KabelsalatExpression', 'TimeSpan', 'State'] },
+        { definedTypes: ['Pattern', 'Pattern.prototype', 'Hap', 'KabelsalatExpression', 'TimeSpan', 'State', 'reify'] },
       ],
       'jsdoc/check-tag-names': ['error', { definedTags: ['tags', 'synonyms', 'noAutocomplete', 'superdirtOnly'] }],
       'jsdoc/no-restricted-syntax': [
@@ -115,7 +138,7 @@ export default [
               message: "Use '@memberof <Name>.prototype' instead.",
             },
             {
-              context: 'FunctionDeclaration',
+              context: anyJsDocAnotationContext,
               comment: 'JsdocBlock:not(:has(JsdocTag[tag=/^(global|memberof)$/]))',
               message: 'JSDoc block should be explicitly labeled as @global or @memberof.',
             },
@@ -135,10 +158,17 @@ export default [
       'jsdoc/reject-function-type': 0,
     },
   }),
+
+  jsdoc({
+    files: ['packages/mini/**/*.{js,mjs}'],
+    rules: {
+      'jsdoc/require-jsdoc': ['error', jsDocRequireJsdocConfig],
+    },
+  }),
   jsdoc({
     files: ['packages/core/**/*.{js,mjs}', 'packages/pattern/**/*.{js,mjs}'],
     rules: {
-      'jsdoc/require-jsdoc': ['warn', { publicOnly: {}, enableFixer: false }],
+      'jsdoc/require-jsdoc': ['warn', jsDocRequireJsdocConfig],
     },
   }),
 ];

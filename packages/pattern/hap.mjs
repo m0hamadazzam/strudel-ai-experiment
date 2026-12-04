@@ -7,7 +7,7 @@ import Fraction from './fraction.mjs';
 import { stringifyValues } from './util.mjs';
 
 /**
- * @tags internal
+ * @tags internals
  * @class Event class, representing a discrete or samples event (or "happening").
  * This might be a fragment of an event, in which case the
  * timespan will be smaller than the 'whole' timespan, otherwise the
