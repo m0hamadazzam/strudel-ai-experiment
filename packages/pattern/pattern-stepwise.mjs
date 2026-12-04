@@ -772,3 +772,17 @@ export const steplate = register(
   false,
   (x) => x.stepJoin(),
 );
+
+const multiPatternFunctions = {
+  stackLeft,
+  stackRight,
+  stackCenter,
+  stackCentre,
+  stackRepeat,
+};
+
+for (const [name, func] of Object.entries(multiPatternFunctions)) {
+  Pattern.prototype[name] = function (...pats) {
+    return func(this, ...pats);
+  };
+}
