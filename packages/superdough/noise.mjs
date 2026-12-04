@@ -46,7 +46,6 @@ export function getNoiseBuffer(type, density) {
       lastOut = pinkRaw;
       const abs = Math.abs(output[i]);
       maxAbsBlue = abs > maxAbsBlue ? abs : maxAbsBlue;
-      output[i] *= 0.11;
     } else if (type === 'crackle') {
       const probability = density * 0.01;
       if (Math.random() < probability) {
