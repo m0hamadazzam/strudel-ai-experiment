@@ -3,7 +3,7 @@ import { highlightCodeSnippet } from 'highlightCodeSnippet.mts';
 
 const isValid = (entity) => {
   const isPublic = entity.access !== 'private';
-  const isSuperdirtOnly = entity.tags.includes('superdirt') && !entity.tags.includes('superdough');
+  const isSuperdirtOnly = entity.tags?.includes('superdirt') && !entity.tags?.includes('superdough');
   return isPublic && entity.name && !entity.name.startsWith('_') && !!entity.description && !isSuperdirtOnly;
 };
 
@@ -56,23 +56,32 @@ export const docs: Record<string, JsDocEntity> = await (async () => {
 })();
 
 async function syntaxHtmlFromJsDocEntity(entity) {
-  const params =
-    entity.params
-      ?.filter(({ name }) => !name.includes('.'))
-      ?.map(({ name }) => name)
-      ?.join(', ') ?? '';
-  if (entity.kind === 'function' || entity.kind === 'member') {
-    if (entity.memberof) {
-      return `${entity.memberof[0].toLowerCase()}${entity.memberof.slice(1)}.${entity.name}(${params})`;
-    } else {
-      return `${entity.name}(${params})`;
-    }
-  } else if (entity.kind === 'constant') {
-    return `${entity.name}`;
-  } else {
-    console.log(`kind not supported:${entity.kind}`);
-    return `${entity.name}`;
-  }
+  const code = [entity.name, ...(entity.synonyms ?? [])]
+    .map((entityName) => {
+      const params =
+        entity.params
+          ?.filter(({ name }) => !name.includes('.'))
+          ?.map(({ name }) => name)
+          ?.join(', ') ?? '';
+      if (entity.kind === 'function' || entity.kind === 'member') {
+        if (entity.memberof) {
+          return `${entity.memberof[0].toLowerCase()}${entity.memberof.slice(1)}.${entityName}(${params})`;
+        } else {
+          return `${entityName}(${params})`;
+        }
+      } else if (entity.kind === 'class') {
+        return `new ${entityName}(${params})`;
+      } else if (entity.kind === 'constant') {
+        return `${entityName}`;
+      } else if (entity.kind === 'typedef') {
+        return `${entityName[0].toLowerCase()}${entityName.slice(1)}`;
+      } else {
+        console.log(`kind not supported:${entity.kind} for ${entity.name}`);
+        return `${entityName}`;
+      }
+    })
+    .join('\n');
+  return highlightCodeSnippet(code);
 }
 
 async function paramsHtmlFromJsDocEntity(entity) {
