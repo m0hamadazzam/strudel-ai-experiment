@@ -1,6 +1,6 @@
 /*
-pattern-stepwise.mjs - Stepwise pattern functions
-Copyright (C) 2026 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/core/pattern-stepwise.mjs>
+stepwise.mjs - Stepwise pattern functions
+Copyright (C) 2026 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/core/stepwise.mjs>
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
@@ -12,6 +12,7 @@ import { Pattern, getCalculateSteps } from './pattern.mjs';
 import { reify, gap, silence, nothing } from './pattern-atoms.mjs';
 import { register } from './register.mjs';
 import { fastcat, slowcat, stack, sequence } from './composers.mjs';
+import { late, early } from './time-structure.mjs';
 
 // Like register, but defaults to stepJoin
 export function stepRegister(name, func, patternify = true, preserveSteps = false, join = (x) => x.stepJoin()) {
@@ -406,6 +407,51 @@ export function stepalt(...groups) {
 /**
  * *Experimental*
  *
+ * Like {@link early}, but nudges a pattern earlier by a given number of 'steps', rather than cycles. See also `steplate`.
+ * @name stepearly
+ * @tags stepwise
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
+ * @example
+ * sound("tha dhi thom nam").stepearly("<0 1>").pace(4).bank("mridangam")
+ */
+export const stepearly = register(
+  'stepearly',
+  function (t, pat) {
+    if (!pat._steps) {
+      return pat;
+    }
+    return pat._late(Fraction(t).div(pat._steps));
+  },
+  true,
+  false,
+  (x) => x.stepJoin(),
+);
+
+/**
+ * *Experimental*
+ *
+ * Like {@link late}, but nudges a pattern later by a given number of 'steps', rather than cycles. See also `stepearly`.
+ * @name steplate
+ * @tags stepwise
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
+ * @example
+ * sound("tha dhi thom nam").steplate("<0 1>").pace(4).bank("mridangam")
+ */
+export const steplate = register(
+  'steplate',
+  function (t, pat) {
+    return pat._stepearly(Fraction(0).sub(t));
+  },
+  true,
+  false,
+  (x) => x.stepJoin(),
+);
+
+/**
+ * *Experimental*
+ *
  * Takes the given number of steps from a pattern (dropping the rest).
  * A positive number will take steps from the start of a pattern, and a negative number from the end.
  * @tags stepwise
@@ -727,51 +773,6 @@ export const zip = function (...pats) {
   const steps = lcm(...pats.map((x) => x._steps));
   return zipped._fast(steps).setSteps(steps);
 };
-
-/**
- * *Experimental*
- *
- * Like {@link early}, but nudges a pattern earlier by a given number of 'steps', rather than cycles. See also `steplate`.
- * @name stepearly
- * @tags stepwise
- * @returns {Pattern}
- * @memberof Pattern.prototype
- * @example
- * sound("tha dhi thom nam").stepearly("<0 1>").pace(4).bank("mridangam")
- */
-export const stepearly = register(
-  'stepearly',
-  function (t, pat) {
-    if (!pat._steps) {
-      return pat;
-    }
-    return pat._late(Fraction(t).div(pat._steps));
-  },
-  true,
-  false,
-  (x) => x.stepJoin(),
-);
-
-/**
- * *Experimental*
- *
- * Like {@link late}, but nudges a pattern later by a given number of 'steps', rather than cycles. See also `stepearly`.
- * @name steplate
- * @tags stepwise
- * @returns {Pattern}
- * @memberof Pattern.prototype
- * @example
- * sound("tha dhi thom nam").steplate("<0 1>").pace(4).bank("mridangam")
- */
-export const steplate = register(
-  'steplate',
-  function (t, pat) {
-    return pat._stepearly(Fraction(0).sub(t));
-  },
-  true,
-  false,
-  (x) => x.stepJoin(),
-);
 
 const multiPatternFunctions = {
   stackLeft,
