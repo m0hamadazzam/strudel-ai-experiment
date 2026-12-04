@@ -74,7 +74,7 @@
   size-adjust: 82%;
 }
 
-.prose>h1:not(:first-child) {
+.prose > h1:not(:first-child) {
   margin-top: 30px;
 }
 
@@ -90,5 +90,5 @@
 /** Code highlighting **/
 .inline .shiki {
   display: inline;
-  padding: 0.25rem 0.5rem
+  padding: 0.25rem 0.5rem;
 }

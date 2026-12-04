@@ -17,7 +17,7 @@ export const Reference = memo(function Reference({ docs }) {
         tagOptions[t] = t;
       }
     });
-  })
+  });
 
   const [search, setSearch] = useState('');
   const [selectedFunction, setSelectedFunction] = useState(null);
@@ -32,21 +32,22 @@ export const Reference = memo(function Reference({ docs }) {
   };
 
   const searchVisibleFunctions = useMemo(() => {
-    return Object.entries(docs).filter(([_, entry]) => {
-      if (referenceTag && referenceTag !== 'all') {
-        if (!(entry.tags || ['untagged']).includes(referenceTag)) {
-          return false;
+    return Object.entries(docs)
+      .filter(([_, entry]) => {
+        if (referenceTag && referenceTag !== 'all') {
+          if (!(entry.tags || ['untagged']).includes(referenceTag)) {
+            return false;
+          }
         }
-      }
-      if (!search) {
-        return true;
-      }
-      const lowerCaseSearch = search.toLowerCase();
-      return (
-        (entry.allNames || entry.name).toLowerCase().includes(lowerCaseSearch) ||
-        (entry.synonyms?.some((s) => s.toLowerCase().includes(lowerCaseSearch)) ?? false)
-      );
-    })
+        if (!search) {
+          return true;
+        }
+        const lowerCaseSearch = search.toLowerCase();
+        return (
+          (entry.allNames || entry.name).toLowerCase().includes(lowerCaseSearch) ||
+          (entry.synonyms?.some((s) => s.toLowerCase().includes(lowerCaseSearch)) ?? false)
+        );
+      })
       .map(([_, entity]) => entity)
       .sort((a, b) => /* a.meta.filename.localeCompare(b.meta.filename) +  */ a.name.localeCompare(b.name));
   }, [search, referenceTag]);

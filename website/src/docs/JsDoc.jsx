@@ -7,11 +7,10 @@ import { MiniRepl } from './MiniRepl';
  * @returns
  */
 export function JsDoc({ entity, h = undefined, hideDescription, punchcard, canvasHeight, hideMiniRepl }) {
-
   const item = entity;
   if (!item) {
     console.warn(`JsDoc not found`);
-    return <div className='bg-red-500'>Could not load docs</div>;
+    return <div className="bg-red-500">Could not load docs</div>;
   }
   const name = entity.name;
   const CustomHeading = h ? `h${h}` : undefined;
@@ -35,23 +34,20 @@ export function JsDoc({ entity, h = undefined, hideDescription, punchcard, canva
       {item.params && item.params.length > 0 && <h4>Arguments</h4>}
       <dl>
         {item.params
-          ?.filter(param => !param.name.includes("."))
+          ?.filter((param) => !param.name.includes('.'))
           ?.map((param, i) => {
             const subParameters = item.params.flatMap((p, i) =>
-              (p.name.startsWith(`${param.name}.`)) ? [paramtoHtml(p, item.paramsHtml[i])] : []
-            )
+              p.name.startsWith(`${param.name}.`) ? [paramtoHtml(p, item.paramsHtml[i])] : [],
+            );
 
-            return (
-              <>
-                {paramtoHtml(param, item.paramsHtml[i], subParameters)}
-              </>);
+            return <>{paramtoHtml(param, item.paramsHtml[i], subParameters)}</>;
           })}
       </dl>
       {item.returns && (
         <>
           <h4>Returns</h4>
           <dl>
-            <dt>{<span dangerouslySetInnerHTML={{ __html: item.returnsHtml }} className={"inline"} />}</dt>
+            <dt>{<span dangerouslySetInnerHTML={{ __html: item.returnsHtml }} className={'inline'} />}</dt>
             <dd>
               {item.returns
                 .map((returnValue) => {
@@ -103,14 +99,19 @@ export const parseAndReplaceLink = (string, replaceWith = undefined) => {
 };
 
 const paramtoHtml = (param, html, content = undefined) => {
-  const optional = param.optional ? <span className='text-xs font-normal italic'>(optional)</span> : <></>
-  return (<>
-    <dt key={`${param.name}_t`}>{<span dangerouslySetInnerHTML={{ __html: html }} className={"inline"} />}{optional}</dt>
-    <dd key={`${param.name}_d`}>
-      {param.description ? removeHtmlTags(param.description) : ''}
-      {content ? (<dl>{content}</dl>) : ""}
-    </dd>
-  </>)
-}
+  const optional = param.optional ? <span className="text-xs font-normal italic">(optional)</span> : <></>;
+  return (
+    <>
+      <dt key={`${param.name}_t`}>
+        {<span dangerouslySetInnerHTML={{ __html: html }} className={'inline'} />}
+        {optional}
+      </dt>
+      <dd key={`${param.name}_d`}>
+        {param.description ? removeHtmlTags(param.description) : ''}
+        {content ? <dl>{content}</dl> : ''}
+      </dd>
+    </>
+  );
+};
 
 const removeHtmlTags = (string) => string.replace(/(<([^>]+)>)/gi, '');

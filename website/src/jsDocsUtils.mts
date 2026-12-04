@@ -2,23 +2,23 @@ import jsdocJson from '@src/../../doc.json'; // doc.json is built with `npm run 
 import { highlightCodeSnippet } from 'highlightCodeSnippet.mts';
 
 const isValid = (entity) => {
-  const isPublic = entity.access !== 'private'
+  const isPublic = entity.access !== 'private';
   const isSuperdirtOnly = entity.tags.includes('superdirt') && !entity.tags.includes('superdough');
   return isPublic && entity.name && !entity.name.startsWith('_') && !!entity.description && !isSuperdirtOnly;
 };
 
 export type JsDocEntity = {
-  longname: string,
-  description: string,
-  synonyms_text: string,
-  params: { name: string }[],
-  returns: { description: string }[],
-  examples: string[],
-  syntaxHtml: string,
-  paramsHtml: string[],
-  returnsHtml: string,
-  examplesHtml: string[],
-}
+  longname: string;
+  description: string;
+  synonyms_text: string;
+  params: { name: string }[];
+  returns: { description: string }[];
+  examples: string[];
+  syntaxHtml: string;
+  paramsHtml: string[];
+  returnsHtml: string;
+  examplesHtml: string[];
+};
 /**
  * computed onced during build time
  */
@@ -42,56 +42,57 @@ export const docs: Record<string, JsDocEntity> = await (async () => {
       names.push(s);
       seen.add(s);
     }
-    entity["allNames"] = names.join(' ');
-    entity["synonyms"] = names.slice(1);
-    entity["syntaxHtml"] = await syntaxHtmlFromJsDocEntity(entity)
-    entity["paramsHtml"] = await paramsHtmlFromJsDocEntity(entity)
-    entity["returnsHtml"] = await returnsHtmlFromJsDocEntity(entity)
-    entity["examplesHtml"] = await examplesHtmlFromJsDocEntity(entity)
+    entity['allNames'] = names.join(' ');
+    entity['synonyms'] = names.slice(1);
+    entity['syntaxHtml'] = await syntaxHtmlFromJsDocEntity(entity);
+    entity['paramsHtml'] = await paramsHtmlFromJsDocEntity(entity);
+    entity['returnsHtml'] = await returnsHtmlFromJsDocEntity(entity);
+    entity['examplesHtml'] = await examplesHtmlFromJsDocEntity(entity);
     functions[entity.longname] = entity;
   }
-  console.log(functions)
+  console.log(functions);
   //functions.sort((a, b) => /* a.meta.filename.localeCompare(b.meta.filename) +  */ a.name.localeCompare(b.name));
-  return functions
+  return functions;
 })();
 
 async function syntaxHtmlFromJsDocEntity(entity) {
-  const params = entity.params
-    ?.filter(({ name }) => !name.includes('.'))
-    ?.map(({ name }) => name)
-    ?.join(", ")
-    ?? ""
-  if (entity.kind === "function" || entity.kind === "member") {
+  const params =
+    entity.params
+      ?.filter(({ name }) => !name.includes('.'))
+      ?.map(({ name }) => name)
+      ?.join(', ') ?? '';
+  if (entity.kind === 'function' || entity.kind === 'member') {
     if (entity.memberof) {
-      return `${entity.memberof[0].toLowerCase()}${entity.memberof.slice(1)}.${entity.name}(${params})`
+      return `${entity.memberof[0].toLowerCase()}${entity.memberof.slice(1)}.${entity.name}(${params})`;
     } else {
-      return `${entity.name}(${params})`
+      return `${entity.name}(${params})`;
     }
-  } else if (entity.kind === "constant") {
-    return `${entity.name}`
+  } else if (entity.kind === 'constant') {
+    return `${entity.name}`;
   } else {
     console.log(`kind not supported:${entity.kind}`);
-    return `${entity.name}`
+    return `${entity.name}`;
   }
 }
 
 async function paramsHtmlFromJsDocEntity(entity) {
-  return await Promise.all(entity.params
-    ?.map((param) => {
+  return await Promise.all(
+    entity.params?.map((param) => {
       const objParamSeperator = param.name.indexOf('.');
       const isObjectParam = objParamSeperator !== -1;
-      const nameString = isObjectParam ? param.name.substring(objParamSeperator + 1) : param.name
-      const defaultValueString = param.defaultvalue ? ` = ${param.defaultvalue}` : ""
-      return highlightCodeSnippet(`${nameString} : ${param.type?.names?.join(' | ')}${defaultValueString}`)
-    }) ?? [])
+      const nameString = isObjectParam ? param.name.substring(objParamSeperator + 1) : param.name;
+      const defaultValueString = param.defaultvalue ? ` = ${param.defaultvalue}` : '';
+      return highlightCodeSnippet(`${nameString} : ${param.type?.names?.join(' | ')}${defaultValueString}`);
+    }) ?? [],
+  );
 }
 
 async function returnsHtmlFromJsDocEntity(entity) {
-  const types = entity.returns?.flatMap(({ type }) => type.names) ?? []
-  console.log(types)
-  return highlightCodeSnippet(types.join(" | "))
+  const types = entity.returns?.flatMap(({ type }) => type.names) ?? [];
+  console.log(types);
+  return highlightCodeSnippet(types.join(' | '));
 }
 
 async function examplesHtmlFromJsDocEntity(entity) {
-  return await Promise.all(entity?.examples?.map(highlightCodeSnippet) ?? [])
+  return await Promise.all(entity?.examples?.map(highlightCodeSnippet) ?? []);
 }
