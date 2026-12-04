@@ -16,7 +16,6 @@ import {
   gainNode,
   getCompressor,
   getDistortion,
-  getFrequencyFromValue,
   getLfo,
   getWorklet,
   releaseAudioNode,
@@ -40,6 +39,7 @@ export let maxPolyphony = DEFAULT_MAX_POLYPHONY;
  * start to die out in first-in-first-out order once the max polyphony has been hit
  *
  * @name setMaxPolyphony
+ * @global
  * @tags superdough
  * @param {number} polyphony Max polyphony. Defaults to 128
  * @example
@@ -63,6 +63,11 @@ export function registerSound(key, onTrigger, data = {}) {
   soundMap.setKey(key, { onTrigger, data });
 }
 
+const chainEffects = {};
+export function registerChainEffect(name, effect) {
+  chainEffects[name] = effect;
+}
+
 let gainCurveFunc = (val) => val;
 
 export function applyGainCurve(val) {
@@ -72,7 +77,7 @@ export function applyGainCurve(val) {
 /**
  * Apply a function to all gains provided in patterns. Can be used to rescale gain to be
  * quadratic, exponential, etc. rather than linear
- *
+ * @global
  * @name setGainCurve
  * @tags amplitude, superdough
  * @param {Function} newGainCurveFunc function to apply to all gain values
@@ -126,9 +131,10 @@ async function aliasBankPath(path) {
 
 /**
  * Register an alias for a bank of sounds.
+ * @global
+ * @param {...any} args either one or two arguments. first argument is bank to alias. Second argument is alias to use for the bank.
  * Optionally accepts a single argument map of bank aliases.
  * Optionally accepts a single argument string of a path to a JSON file containing bank aliases.
- * @param {...any} args either one or two arguments. first argument is bank to alias. Second argument is alias to use for the bank.
  * @returns {void}
  * @tags samples
  */
@@ -149,6 +155,7 @@ export async function aliasBank(...args) {
 
 /**
  * Register an alias for a sound.
+ * @global
  * @tags samples
  * @param {string} original - The original sound name
  * @param {string} alias - The alias to use for the sound
@@ -259,14 +266,6 @@ export function loadWorklets() {
   return workletsLoading;
 }
 
-let kabel;
-async function initKabelsalat() {
-  const { SalatRepl } = await import('@kabelsalat/web');
-  logger('[kabelsalat] ready');
-  kabel = new SalatRepl({ localScope: true });
-  return kabel;
-}
-
 // this function should be called on first user interaction (to avoid console warning)
 export async function initAudio(options = {}) {
   const {
@@ -313,7 +312,6 @@ export async function initAudio(options = {}) {
   } catch (err) {
     console.warn('could not load AudioWorklet effects', err);
   }
-  await initKabelsalat();
   logger('[superdough] ready');
 }
 let audioReady;
@@ -448,14 +446,6 @@ class Chain {
     this.tails = [];
   }
 }
-
-const compileKabel = (code) => {
-  if (!kabel) {
-    throw new Error('kabelsalat not loaded');
-  }
-  const node = kabel.evaluate(code);
-  return node.compile({ log: false });
-};
 
 export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) => {
   // mapping from main FX and numbered FX chains to nodes
@@ -632,17 +622,21 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     gain *= velocity; // velocity currently only multiplies with gain. it might do other things in the future
     delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
 
-    // Kabelsalat
-    if (fx.workletSrc !== undefined) {
-      const workletNode = getWorklet(ac, 'generic-processor', {}, { outputChannelCount: [2] });
-      chain.connect(workletNode);
-      const workletSrc = fx.workletSrc
-        .replace(/\bpat\[(\d+)\]/g, (_, i) => fx.workletInputs[i])
-        .replaceAll('sFreq', getFrequencyFromValue(value))
-        .replaceAll('sGate', `cc('strudel-gate-${chainID}')`);
-      /* global compileKabel */
-      const { src, ugens, registers } = compileKabel(workletSrc);
-      workletNode.port.postMessage({ src, schema: { ugens, registers }, start: t, gateEnd: end, end: endWithRelease });
+    // custom chain effect sink (used for kabelsalat)
+    for (let key in chainEffects) {
+      const effect = chainEffects[key];
+      if (fx[key] !== undefined) {
+        const node = effect({
+          audioContext: ac,
+          fx,
+          chainID,
+          value,
+          start: t,
+          gateEnd: end,
+          releaseEnd: endWithRelease,
+        });
+        node && chain.connect(node);
+      }
     }
 
     if (fx.stretch !== undefined) {

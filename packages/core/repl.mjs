@@ -1,7 +1,9 @@
 import { NeoCyclist } from './neocyclist.mjs';
+import { evalScope } from './evaluate.mjs';
 import { Cyclist } from './cyclist.mjs';
+import { reset_state } from '@strudel/pattern';
 import { evaluate as _evaluate } from './evaluate.mjs';
-import { errorLogger, logger } from './logger.mjs';
+import { errorLogger, logger, register, Pattern, isPattern, silence, stack } from '@strudel/pattern';
 import {
   setCpsFunc,
   setIsStarted,
@@ -10,10 +12,29 @@ import {
   setScheduleFunc,
   setClockTime,
 } from './schedulerState.mjs';
-import { evalScope } from './evaluate.mjs';
-import { register, Pattern, isPattern, silence, stack } from './pattern.mjs';
-import { reset_state } from './impure.mjs';
 
+/**
+ * Creates a new Repl
+ * @global
+ * @param {object} options
+ * @param {*} options.onSchedule
+ * @param {*} options.defaultOutput
+ * @param {*} options.onEvalError
+ * @param {*} options.beforeEval
+ * @param {*} options.beforeStart
+ * @param {*} options.afterEval
+ * @param {*} options.getTime
+ * @param {*} options.transpiler
+ * @param {*} options.onToggle
+ * @param {*} options.editPattern
+ * @param {*} options.onUpdateState
+ * @param {*} options.sync = false
+ * @param {*} options.setInterval
+ * @param {*} options.clearInterval
+ * @param {*} options.id
+ * @param {*} options.mondo = false
+ * @returns {object}
+ */
 export function repl({
   onSchedule,
   defaultOutput,
