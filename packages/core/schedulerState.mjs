@@ -25,7 +25,7 @@ export function getTime() {
 }
 
 /**
- * Set the current cycle time
+ * define how the cycle time should be computed
  * @global
  * @param {function():number} func
  * @tags internals
@@ -79,18 +79,34 @@ export function getCps() {
   return cpsFunc?.();
 }
 
+/**
+ * Defines how a pattern is being computed
+ * @param {Pattern} pat
+ */
 export function setPattern(pat) {
   pattern = pat;
 }
 
+/**
+ * Get the function that computes a pattern
+ * @returns {Pattern}
+ */
 export function getPattern() {
   return pattern;
 }
 
+/**
+ * Set the function that applies a function for a given time and cps
+ * @param {function(Pattern,number,number)} func
+ */
 export function setScheduleFunc(func) {
   scheduleFunc = func;
 }
 
+/**
+ * Gets the function that applies a function for a given time and cps
+ * @returns {function(Pattern,number,number)} taking a Pattern, the current time and cps as inputs
+ */
 export function getScheduleFunc() {
   return scheduleFunc;
 }
@@ -104,7 +120,8 @@ export function setIsStarted(val) {
 }
 
 /**
- * is the schedular started?
+ * Has the scheduler started?
+In the repl, this returns true only after the full pattern code has successfully executed without errors, including any prebake files, or if the scheduler was already running from a previous pattern update.
  * @returns {boolean}
  */
 export function getIsStarted() {

@@ -1885,6 +1885,7 @@ export const { lpskew } = registerControl('lpskew');
  * @tags filter, lfo, superdough
  * @param {number | Pattern} rate rate in hertz
  * @memberof Pattern.prototype
+ * @returns {Pattern}
  */
 export const { bprate } = registerControl('bprate');
 

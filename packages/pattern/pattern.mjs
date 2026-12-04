@@ -3973,7 +3973,7 @@ export const _morph = (from, to, by) => {
  * @param {Pattern | number[]} frompat
  * @param {Pattern | number[]} topat
  * @param {Pattern | number} bypat
- * @type {Pattern}
+ * @returns {Pattern}
  * @example
  * sound("hh").struct(morph([1,0,1,0,1,0,1,0], // straight rhythm
  *                          [1,1,0,1,0,1,0], // wonky rhythm
