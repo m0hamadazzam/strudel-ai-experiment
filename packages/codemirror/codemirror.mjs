@@ -404,6 +404,7 @@ function s4() {
  * Overrides the css of highlighted events. Make sure to use single quotes!
  * @name markcss
  * @tags visualization
+ * @memberof Pattern.prototype
  * @example
  * note("c a f e")
  * .markcss('text-decoration:underline')
