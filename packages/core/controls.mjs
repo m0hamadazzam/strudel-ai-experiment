@@ -108,7 +108,7 @@ export function registerMultiControl(names, maxControls, ...aliases) {
     if (i === 1) {
       // adds e.g. fm1 as an alias for fm
       const aliases1 = theseAliases.map((a) => `${a}1`);
-      const names1 = theseNames.map((n) => `${n}1`);
+      const names1 = [`${theseNames[0]}1`];
       theseAliases = theseAliases.concat(aliases1).concat(names1);
     } else {
       theseAliases = theseAliases.map((a) => `${a}${i}`);

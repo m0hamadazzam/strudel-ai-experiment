@@ -541,19 +541,18 @@ let keyState;
  */
 export function getCurrentKeyboardState() {
   if (keyState == null) {
-    if (typeof window === 'undefined') {
-      return;
-    }
     keyState = {};
-    // Listen for the keydown event to mark the key as pressed
-    window.addEventListener('keydown', (event) => {
-      keyState[event.key] = true; // Mark the key as pressed
-    });
+    if (typeof window !== 'undefined') {
+      // Listen for the keydown event to mark the key as pressed
+      window.addEventListener('keydown', (event) => {
+        keyState[event.key] = true; // Mark the key as pressed
+      });
 
-    // Listen for the keyup event to mark the key as released
-    window.addEventListener('keyup', (event) => {
-      keyState[event.key] = false; // Mark the key as released
-    });
+      // Listen for the keyup event to mark the key as released
+      window.addEventListener('keyup', (event) => {
+        keyState[event.key] = false; // Mark the key as released
+      });
+    }
   }
 
   return { ...keyState }; // Return a shallow copy of the key state object
