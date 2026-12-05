@@ -7,7 +7,7 @@ let debounce = 1000,
 /**
  * Logs an error to the system and/or Strudel REPL console.
  * @global
- * @param {*} e
+ * @param {Error} e
  * @param {string} origin
  */
 export function errorLogger(e, origin = 'cyclist') {
@@ -17,6 +17,13 @@ export function errorLogger(e, origin = 'cyclist') {
   logger(`[${origin}] error: ${e.message}`);
 }
 
+/**
+ * Log a message in the console and display it in the Repl (not supported for the MiniRepl)
+ * @param {*} message 
+ * @param {*} type 
+ * @param {*} data 
+ * @returns 
+ */
 export function logger(message, type, data = {}) {
   let t = performance.now();
   if (lastMessage === message && t - lastTime < debounce) {
