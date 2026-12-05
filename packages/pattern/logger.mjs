@@ -19,10 +19,10 @@ export function errorLogger(e, origin = 'cyclist') {
 
 /**
  * Log a message in the console and display it in the Repl (not supported for the MiniRepl)
- * @param {*} message 
- * @param {*} type 
- * @param {*} data 
- * @returns 
+ * @param {*} message
+ * @param {*} type
+ * @param {*} data
+ * @returns
  */
 export function logger(message, type, data = {}) {
   let t = performance.now();
