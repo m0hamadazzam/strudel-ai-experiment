@@ -22,7 +22,6 @@ export function errorLogger(e, origin = 'cyclist') {
  * @param {*} message
  * @param {*} type
  * @param {*} data
- * @returns
  */
 export function logger(message, type, data = {}) {
   let t = performance.now();
