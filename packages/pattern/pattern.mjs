@@ -1628,7 +1628,7 @@ export function pure(value) {
 }
 
 /**
- * checks if the given thing is an pattern
+ * Checks if the given thing is a {@link Pattern}
  * @param {*} thing
  * @returns {boolean}
  */
@@ -1851,7 +1851,7 @@ export function stackBy(by, ...pats) {
 /**
  * Concatenation: combines a list of patterns, switching between them successively, one per cycle.
  *
- * @param {...any} pats
+ * @param {...(Pattern | Pattern[])} pats
  * @tags combiners
  * @returns {Pattern}
  * @synonyms cat

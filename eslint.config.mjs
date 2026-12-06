@@ -160,7 +160,17 @@ export default [
   }),
 
   jsdoc({
-    files: ['packages/mini/**/*.{js,mjs}'],
+    files: [
+      'packages/embed/**/*.{js,mjs}',
+      'packages/hydra/**/*.{js,mjs}',
+      'packages/kabelsalat/**/*.{js,mjs}',
+      'packages/mini/**/*.{js,mjs}',
+      'packages/mqtt/**/*.{js,mjs}',
+      'packages/reference/**/*.{js,mjs}',
+      'packages/sampler/**/*.{js,mjs}',
+      'packages/web/**/*.{js,mjs}',
+      'packages/websocket/**/*.{js,mjs}',
+    ],
     rules: {
       'jsdoc/require-jsdoc': ['error', jsDocRequireJsdocConfig],
     },
