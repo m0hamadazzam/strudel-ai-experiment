@@ -4,7 +4,7 @@ NOTE: you can generate this with `node warm.js`. it might still not be perfectly
 
 # december 2026
 
-- **2025-10-27 @strudel/core@1.3.0** https://codeberg.org/uzu/strudel/commit/ef38980b1219891f536a756d5a16a15596c106e8
+- **2026-12-04 @strudel/core@1.3.0** https://codeberg.org/uzu/strudel/commit/ef38980b1219891f536a756d5a16a15596c106e8
 - 2026-12-04T16:54:39+01:00 fix default handling on eval by @froos in: [#2234](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2234) 
 - 2026-12-04T14:47:49+01:00 modernize examples by @froos in: [#2232](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2232) 
 - 2026-12-04T13:13:43+01:00 clarify how we make changes live on *.strudel.cc by @yaxu in: [#2229](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/2229) 
