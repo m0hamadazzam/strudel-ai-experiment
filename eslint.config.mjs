@@ -167,6 +167,7 @@ export default [
       'packages/mini/**/*.{js,mjs}',
       'packages/mqtt/**/*.{js,mjs}',
       'packages/reference/**/*.{js,mjs}',
+      'packages/repl/**/*.{js,mjs}',
       'packages/sampler/**/*.{js,mjs}',
       'packages/web/**/*.{js,mjs}',
       'packages/websocket/**/*.{js,mjs}',
