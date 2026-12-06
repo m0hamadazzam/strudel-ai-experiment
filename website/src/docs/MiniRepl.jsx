@@ -90,7 +90,7 @@ export function MiniRepl({
         }
       },
       beforeStart: () => audioReady,
-      afterEval: ({ code }) => setVersionDefaultsFrom(code),
+      beforeEval: ({ code }) => setVersionDefaultsFrom(code),
       mondo,
     });
     // init settings
