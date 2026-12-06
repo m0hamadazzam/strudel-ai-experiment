@@ -3540,6 +3540,51 @@ export function stepalt(...groups) {
 /**
  * *Experimental*
  *
+ * Like {@link early}, but nudges a pattern earlier by a given number of 'steps', rather than cycles. See also `steplate`.
+ * @name stepearly
+ * @tags stepwise
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
+ * @example
+ * sound("tha dhi thom nam").stepearly("<0 1>").pace(4).bank("mridangam")
+ */
+export const stepearly = register(
+  'stepearly',
+  function (t, pat) {
+    if (!pat._steps) {
+      return pat;
+    }
+    return pat._late(Fraction(t).div(pat._steps));
+  },
+  true,
+  false,
+  (x) => x.stepJoin(),
+);
+
+/**
+ * *Experimental*
+ *
+ * Like {@link late}, but nudges a pattern later by a given number of 'steps', rather than cycles. See also `stepearly`.
+ * @name steplate
+ * @tags stepwise
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
+ * @example
+ * sound("tha dhi thom nam").steplate("<0 1>").pace(4).bank("mridangam")
+ */
+export const steplate = register(
+  'steplate',
+  function (t, pat) {
+    return pat._stepearly(Fraction(0).sub(t));
+  },
+  true,
+  false,
+  (x) => x.stepJoin(),
+);
+
+/**
+ * *Experimental*
+ *
  * Takes the given number of steps from a pattern (dropping the rest).
  * A positive number will take steps from the start of a pattern, and a negative number from the end.
  * @tags stepwise
