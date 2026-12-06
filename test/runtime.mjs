@@ -11,8 +11,9 @@ import * as webaudio from '@strudel/webaudio';
 import { mini, m } from '@strudel/mini/mini.mjs';
 // import * as voicingHelpers from '@strudel/tonal/voicings.mjs';
 // import euclid from '@strudel/core/euclid.mjs';
-// import '@strudel/midi/midi.mjs';
+//import '@strudel/midi/midi.mjs';
 import * as tonalHelpers from '@strudel/tonal';
+import * as edoHelpers from '@strudel/edo';
 import '@strudel/xen/xen.mjs';
 // import '@strudel/xen/tune.mjs';
 // import '@strudel/core/euclid.mjs';
@@ -21,6 +22,9 @@ import '@strudel/xen/xen.mjs';
 // import '@strudel/webaudio/webaudio.mjs';
 // import '@strudel/serial/serial.mjs';
 import '../website/src/repl/piano';
+//import * as motionHelpers from '../packages/motion/index.mjs';
+//import * as geolocationHelpers from '../packages/geolocation/index.mjs';
+import * as gamepadHelpers from '../packages/gamepad/index.mjs';
 
 class MockedNode {
   chain() {
@@ -93,7 +97,10 @@ const toneHelpersMocked = {
   '_pitchwheel',
   '_pianoroll',
   '_spectrum',
+  '_print',
   'markcss',
+  'p',
+  'dough',
 ].forEach((mock) => {
   strudel.Pattern.prototype[mock] = function () {
     return this;
@@ -122,6 +129,17 @@ const loadSoundfont = () => {};
 const loadCsound = () => {};
 const loadCSound = () => {};
 const loadcsound = () => {};
+const getDuration = () => {};
+
+const midin = () => {
+  return (ccNum) => strudel.ref(() => 0); // returns ref with default value 0
+};
+
+const midikeys = async () => {
+  return () => strudel.silence;
+};
+
+const sysex = ([id, data]) => {};
 
 // TODO: refactor to evalScope
 evalScope(
@@ -130,7 +148,9 @@ evalScope(
   toneHelpersMocked,
   uiHelpersMocked,
   webaudio,
+  edoHelpers,
   tonalHelpers,
+  gamepadHelpers,
   /*
   toneHelpers,
   voicingHelpers,
@@ -138,6 +158,9 @@ evalScope(
   uiHelpers,
   */
   {
+    midin,
+    midikeys,
+    sysex,
     // gist,
     // euclid,
     csound: id,
@@ -150,15 +173,18 @@ evalScope(
     loadCSound,
     loadCsound,
     loadcsound,
+    getDuration,
     setcps: id,
+    setcpm: id,
+    initDough: id,
     Clock: {}, // whatever
   },
 );
 
 // TBD: use transpiler to support labeled statements
-export const queryCode = async (code, cycles = 1) => {
+export const queryCode = async (code, cycles = 1, propagateExceptions = false) => {
   const { pattern } = await evaluate(code);
-  const haps = pattern.sortHapsByPart().queryArc(0, cycles);
+  const haps = pattern.sortHapsByPart().queryArc(0, cycles, { propagateExceptions });
   return haps.map((h) => h.show(true));
 };
 

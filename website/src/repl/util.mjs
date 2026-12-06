@@ -1,24 +1,34 @@
-import { evalScope, hash2code, logger } from '@strudel/core';
-import { settingPatterns, defaultAudioDeviceName } from '../settings.mjs';
-import { getAudioContext, initializeAudioOutput, setDefaultAudioContext, setVersionDefaults } from '@strudel/webaudio';
-import { getMetadata } from '../metadata_parser';
+import * as strudelCore from '@strudel/core';
+import * as strudelWebaudio from '@strudel/webaudio';
+import { settingPatterns } from '../settings.mjs';
+import { getMetadata } from '../metadata_parser.js';
 import { isTauri } from '../tauri.mjs';
 import './Repl.css';
 import { createClient } from '@supabase/supabase-js';
-import { nanoid } from 'nanoid';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
-import { $featuredPatterns, loadDBPatterns } from '@src/user_pattern_utils.mjs';
+import { $featuredPatterns } from '@src/user_pattern_utils.mjs';
+
+const { setVersionDefaults } = strudelWebaudio;
+const { code2hash, errorLogger, evalScope, hash2code, logger } = strudelCore;
 
 // Create a single supabase client for interacting with your database
 export const supabase = createClient(
   'https://pidxdsxphlhzjnzmifth.supabase.co',
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBpZHhkc3hwaGxoempuem1pZnRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE2NTYyMzA1NTYsImV4cCI6MTk3MTgwNjU1Nn0.bqlw7802fsWRnqU5BLYtmXk_k-D1VFmbkHMywWc15NM',
+  {
+    // avoid "Uncaught (in promise) Error: Acquiring an exclusive Navigator LockManager lock ... immediately failed"
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  },
 );
 
 let dbLoaded;
-if (typeof window !== 'undefined') {
+/* if (typeof window !== 'undefined') {
   dbLoaded = loadDBPatterns();
-}
+} */
 
 export async function initCode() {
   // load code from url hash (either short hash from database or decode long hash)
@@ -69,20 +79,25 @@ export async function getRandomTune() {
 
 export function loadModules() {
   let modules = [
-    import('@strudel/core'),
+    strudelCore,
     import('@strudel/draw'),
+    import('@strudel/edo'),
     import('@strudel/tonal'),
     import('@strudel/mini'),
     import('@strudel/xen'),
-    import('@strudel/webaudio'),
+    strudelWebaudio,
     import('@strudel/codemirror'),
     import('@strudel/hydra'),
     import('@strudel/serial'),
     import('@strudel/soundfonts'),
     import('@strudel/csound'),
     import('@strudel/tidal'),
+    import('@strudel/gamepad'),
     import('@strudel/motion'),
     import('@strudel/mqtt'),
+    import('@strudel/mondo'),
+    import('@strudel/dough'),
+    import('@strudel/kabelsalat'),
   ];
   if (isTauri()) {
     modules = modules.concat([
@@ -91,7 +106,7 @@ export function loadModules() {
       import('@strudel/desktopbridge/oscbridge.mjs'),
     ]);
   } else {
-    modules = modules.concat([import('@strudel/midi'), import('@strudel/osc')]);
+    modules = modules.concat([import('@strudel/midi'), import('@strudel/osc'), import('@strudel/websocket')]);
   }
 
   return evalScope(settingPatterns, ...modules);
@@ -106,40 +121,71 @@ export function confirmDialog(msg) {
     resolve(confirmed);
   });
 }
+export const SETTING_CHANGE_RELOAD_MSG = 'Changing this setting requires the window to reload itself. OK?';
 
-let lastShared;
-export async function shareCode(codeToShare) {
-  // const codeToShare = activeCode || code;
-  if (lastShared === codeToShare) {
-    logger(`Link already generated!`, 'error');
-    return;
-  }
-
-  confirmDialog(
-    'Do you want your pattern to be public? If no, press cancel and you will get just a private link.',
-  ).then(async (isPublic) => {
-    const hash = nanoid(12);
-    const shareUrl = window.location.origin + window.location.pathname + '?' + hash;
-    const { error } = await supabase.from('code_v1').insert([{ code: codeToShare, hash, ['public']: isPublic }]);
-    if (!error) {
-      lastShared = codeToShare;
-      // copy shareUrl to clipboard
-      if (isTauri()) {
-        await writeText(shareUrl);
-      } else {
-        await navigator.clipboard.writeText(shareUrl);
+export function confirmAndReloadPage(onSuccess) {
+  confirmDialog(SETTING_CHANGE_RELOAD_MSG).then((r) => {
+    if (r == true) {
+      try {
+        onSuccess();
+        return window.location.reload();
+      } catch (e) {
+        errorLogger(e);
       }
-      const message = `Link copied to clipboard: ${shareUrl}`;
-      alert(message);
-      // alert(message);
-      logger(message, 'highlight');
-    } else {
-      console.log('error', error);
-      const message = `Error: ${error.message}`;
-      // alert(message);
-      logger(message);
     }
   });
+}
+//RIP due to SPAM
+// let lastShared;
+// export async function shareCode(codeToShare) {
+//   // const codeToShare = activeCode || code;
+//   if (lastShared === codeToShare) {
+//     logger(`Link already generated!`, 'error');
+//     return;
+//   }
+
+//   confirmDialog(
+//     'Do you want your pattern to be public? If no, press cancel and you will get just a private link.',
+//   ).then(async (isPublic) => {
+//     const hash = nanoid(12);
+//     const shareUrl = window.location.origin + window.location.pathname + '?' + hash;
+//     const { error } = await supabase.from('code_v1').insert([{ code: codeToShare, hash, ['public']: isPublic }]);
+//     if (!error) {
+//       lastShared = codeToShare;
+//       // copy shareUrl to clipboard
+//       if (isTauri()) {
+//         await writeText(shareUrl);
+//       } else {
+//         await navigator.clipboard.writeText(shareUrl);
+//       }
+//       const message = `Link copied to clipboard: ${shareUrl}`;
+//       alert(message);
+//       // alert(message);
+//       logger(message, 'highlight');
+//     } else {
+//       console.log('error', error);
+//       const message = `Error: ${error.message}`;
+//       // alert(message);
+//       logger(message);
+//     }
+//   });
+// }
+
+export async function shareCode(codeToShare) {
+  try {
+    const hash = '#' + code2hash(codeToShare);
+    const shareUrl = window.location.origin + window.location.pathname + hash;
+    if (isTauri()) {
+      await writeText(shareUrl);
+    } else {
+      await navigator.clipboard.writeText(shareUrl);
+    }
+    const message = `Link copied to clipboard!`;
+    alert(message);
+    logger(message, 'highlight');
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 export const isIframe = () => window.location !== window.parent.location;
@@ -156,38 +202,6 @@ export const isUdels = () => {
     return false;
   }
   return window.top?.location?.pathname.includes('udels');
-};
-
-export const getAudioDevices = async () => {
-  await navigator.mediaDevices.getUserMedia({ audio: true });
-  let mediaDevices = await navigator.mediaDevices.enumerateDevices();
-  mediaDevices = mediaDevices.filter((device) => device.kind === 'audiooutput' && device.deviceId !== 'default');
-  const devicesMap = new Map();
-  devicesMap.set(defaultAudioDeviceName, '');
-  mediaDevices.forEach((device) => {
-    devicesMap.set(device.label, device.deviceId);
-  });
-  return devicesMap;
-};
-
-export const setAudioDevice = async (id) => {
-  let audioCtx = getAudioContext();
-  if (audioCtx.sinkId === id) {
-    return;
-  }
-  await audioCtx.suspend();
-  await audioCtx.close();
-  audioCtx = setDefaultAudioContext();
-  await audioCtx.resume();
-  const isValidID = (id ?? '').length > 0;
-  if (isValidID) {
-    try {
-      await audioCtx.setSinkId(id);
-    } catch {
-      logger('failed to set audio interface', 'warning');
-    }
-  }
-  initializeAudioOutput();
 };
 
 export function setVersionDefaultsFrom(code) {

@@ -24,7 +24,7 @@ With the new stepwise `stepcat` function, the steps of the two patterns will be 
 
 By default, steps are counted according to the 'top level' in mini-notation. For example `"a [b c] d e"` has five events in it per cycle, but is counted as four steps, where `[b c]` is counted as a single step.
 
-However, you can mark a different metrical level to count steps relative to, using a `^` at the start of a sub-pattern. If we do this to the subpattern in our example: `"a [^b c] d e"`, then the pattern is now counted as having _eight_ steps. This is because 'b' and 'c' are each counted as single steps, and the events in the pattenr are twice as long, and so counted as two steps each.
+However, you can mark a different metrical level to count steps relative to, using a `^` at the start of a sub-pattern. If we do this to the subpattern in our example: `"a [^b c] d e"`, then the pattern is now counted as having _eight_ steps. This is because 'b' and 'c' are each counted as single steps, and the events in the pattern are twice as long, and so counted as two steps each.
 
 ## Pacing the steps
 
@@ -82,7 +82,7 @@ Earlier versions of many of these functions had `s_` prefixes, and the `pace` fu
 
 ### pace
 
-<JsDoc client:idle name="pace" h={0} />
+<JsDoc client:idle name="Pattern#pace" h={0} />
 
 ### stepcat
 
@@ -94,43 +94,39 @@ Earlier versions of many of these functions had `s_` prefixes, and the `pace` fu
 
 ### expand
 
-<JsDoc client:idle name="expand" h={0} />
+<JsDoc client:idle name="Pattern#expand" h={0} />
 
 ### contract
 
-<JsDoc client:idle name="contract" h={0} />
+<JsDoc client:idle name="Pattern#contract" h={0} />
 
 ### extend
 
-<JsDoc client:idle name="extend" h={0} />
+<JsDoc client:idle name="Pattern#extend" h={0} />
 
 ### take
 
-<JsDoc client:idle name="take" h={0} />
+<JsDoc client:idle name="Pattern#take" h={0} />
 
 ### drop
 
-<JsDoc client:idle name="drop" h={0} />
+<JsDoc client:idle name="Pattern#drop" h={0} />
 
 ### polymeter
 
 <JsDoc client:idle name="polymeter" h={0} />
 
-### polymeterSteps
-
-<JsDoc client:idle name="polymeterSteps" h={0} />
-
 ### shrink
 
-<JsDoc client:idle name="shrink" h={0} />
+<JsDoc client:idle name="Pattern#shrink" h={0} />
 
 ### grow
 
-<JsDoc client:idle name="grow" h={0} />
+<JsDoc client:idle name="Pattern#grow" h={0} />
 
 ### tour
 
-<JsDoc client:idle name="tour" h={0} />
+<JsDoc client:idle name="Pattern#tour" h={0} />
 
 ### zip
 
