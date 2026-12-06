@@ -173,6 +173,7 @@ NOTE: you can generate this with `node warm.js`. it might still not be perfectly
 - 2026-01-18T22:27:46+01:00 fix: move kabelsalat web to superdough by @froos in: [#1932](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1932) 
 - 2026-01-18T12:36:50+01:00 Add tags to reference by @vvolhejn in: [#1645](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1645) 
 - 2026-01-18T10:36:02+01:00 fix: performance issues when reference is open by @robojumper in: [#1926](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1926) 
+- **2026-01-17T23:35:34.562Z** @strudel/core@1.2.6**
 - 2026-01-17T21:00:43+01:00 Make kabelsalat stereo out by @glossing in: [#1927](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1927) 
 - 2026-01-16T10:38:04+01:00 update changelog + fix script to not miss entries by @froos in: [#1916](https://codeberg.org/api/v1/repos/uzu/strudel/pulls/1916) 
 - 2026-01-15T16:59:14+01:00 mondo fix: add registered functions to scope automatically by @daslyfe in: [#1896](https://codeberg.org/uzu/strudel/pulls/1896) 
