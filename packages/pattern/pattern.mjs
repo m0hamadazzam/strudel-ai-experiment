@@ -3537,6 +3537,17 @@ export function stepalt(...groups) {
   return result;
 }
 
+/**
+ * *Experimental*
+ *
+ * Like {@link early}, but nudges a pattern earlier by a given number of 'steps', rather than cycles. See also `steplate`.
+ * @name stepearly
+ * @tags stepwise
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
+ * @example
+ * sound("tha dhi thom nam").stepearly("<0 1>").pace(4).bank("mridangam")
+ */
 export const stepearly = register(
   'stepearly',
   function (t, pat) {
@@ -3550,6 +3561,17 @@ export const stepearly = register(
   (x) => x.stepJoin(),
 );
 
+/**
+ * *Experimental*
+ *
+ * Like {@link late}, but nudges a pattern later by a given number of 'steps', rather than cycles. See also `stepearly`.
+ * @name steplate
+ * @tags stepwise
+ * @returns {Pattern}
+ * @memberof Pattern.prototype
+ * @example
+ * sound("tha dhi thom nam").steplate("<0 1>").pace(4).bank("mridangam")
+ */
 export const steplate = register(
   'steplate',
   function (t, pat) {
