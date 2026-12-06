@@ -6,9 +6,9 @@ const testingResolution = 128;
 
 const _generateRandomPattern = () => rand.iter(testingResolution).fast(testingResolution).firstCycle();
 
-describe('old random', () => {
+describe('random', () => {
   bench(
-    '+tactus',
+    'legacy',
     () => {
       useRNG('legacy');
       _generateRandomPattern();
@@ -20,8 +20,18 @@ describe('old random', () => {
       },
     },
   );
-});
 
-describe('random', () => {
-  bench('+tactus', _generateRandomPattern, { time: 1000 });
+  bench(
+    'precise',
+    () => {
+      useRNG('precise');
+      _generateRandomPattern();
+    },
+    {
+      time: 1000,
+      teardown() {
+        useRNG('legacy');
+      },
+    },
+  );
 });

@@ -4,7 +4,7 @@ import { mini } from '../index.mjs';
 
 describe('mini', () => {
   bench(
-    '+tactus',
+    'mini',
     () => {
       mini('a b c*3 [c d e, f g] <a b [c d?]>').fast(64).firstCycle();
     },

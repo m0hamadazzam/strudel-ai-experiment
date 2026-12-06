@@ -7,7 +7,7 @@ const tuneKeys = Object.keys(tunes);
 describe('renders tunes', () => {
   tuneKeys.forEach((key) => {
     describe(key, () => {
-      bench(`+steps`, async () => {
+      bench(key, async () => {
         await queryCode(tunes[key], testCycles[key] || 1);
       });
     });

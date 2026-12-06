@@ -6,7 +6,7 @@ const pat64 = sequence(...Array(64).keys());
 
 describe('steps', () => {
   bench(
-    '-tactus',
+    'steps',
     () => {
       pat64.iter(64).fast(64).firstCycle();
     },
@@ -16,7 +16,7 @@ describe('steps', () => {
 
 describe('stack', () => {
   bench(
-    '-tactus',
+    'stack',
     () => {
       stack(pat64, pat64, pat64, pat64, pat64, pat64, pat64, pat64).fast(64).firstCycle();
     },
