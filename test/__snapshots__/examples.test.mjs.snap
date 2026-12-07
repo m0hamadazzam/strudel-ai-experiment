@@ -10746,6 +10746,8 @@ exports[`runs examples > example "register" example index 0 1`] = `
 ]
 `;
 
+exports[`runs examples > example "registerMultiControl" example index 0 1`] = `[]`;
+
 exports[`runs examples > example "release" example index 0 1`] = `
 [
   "[ 0/1 → 1/4 | note:c3 release:0 ]",

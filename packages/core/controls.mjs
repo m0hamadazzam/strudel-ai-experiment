@@ -25,8 +25,8 @@ export function createParam(names) {
    * sets name = xs.value if xs is an object, or name = xs if a string
    * then removes xs.value from the key-value pair and returns it.
    *
-   * @param {string | {[key:string]:string}} xs key value paars
-   * @returns {{[key:string]:string}}
+   * @param {string | object} xs key value paars
+   * @returns {object}
    */
   const withVal = (xs) => {
     let bag;
@@ -96,7 +96,7 @@ export function isControlName(name) {
  *
  * @param {string | string[]} names
  * @param  {...string[]} aliases
- * @returns {{[key:string]:Function}} key-value pairs with all `aliases` asigned to the newly created function.
+ * @returns {object} key-value pairs with all `aliases` asigned to the newly created function.
  */
 export function registerControl(names, ...aliases) {
   const name = Array.isArray(names) ? names[0] : names;
@@ -128,10 +128,10 @@ const sdbus = register('sdbus', function (busid, control_name, busval, pat) {
  * @param {string | string[]} names
  * @param {number} maxControls
  * @param {...string[]} aliases
- * @returns {{[key: string]: Function}}
+ * @returns {object}
  *
  * @example
- * const const { fmi, fmi1, fmi2, fmi3, fmi4, fmi5, fmi6, fmi7, fmi8, fm, fm1, fm2, fm3, fm4, fm5, fm6, fm7, fm8 } = registerMultiControl(['fmi', 'fmh'], 8, 'fm');
+ * //const const { fmi, fmi1, fmi2, fmi3, fmi4, fmi5, fmi6, fmi7, fmi8, fm, fm1, fm2, fm3, fm4, fm5, fm6, fm7, fm8 } = registerMultiControl(['fmi', 'fmh'], 8, 'fm');
  */
 export function registerMultiControl(names, maxControls, ...aliases) {
   names = Array.isArray(names) ? names : [names];
@@ -3179,7 +3179,7 @@ export const { color, colour } = registerControl(['color', 'colour']);
 /**
  * applys @{link createParam} to a list of names
  * @param {string[]} names
- * @returns {{[key:string]:Function}}
+ * @returns {object}
  */
 export let createParams = (...names) =>
   names.reduce((acc, name) => Object.assign(acc, { [name]: createParam(name) }), {});
