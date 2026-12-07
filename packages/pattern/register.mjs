@@ -45,7 +45,7 @@ export function register(name, func, patternify = true, preserveSteps = false, j
     return result;
   }
   const arity = func.length;
-  var pfunc; // the patternified function
+  let pfunc; // the patternified function
 
   if (patternify) {
     pfunc = function (...args) {

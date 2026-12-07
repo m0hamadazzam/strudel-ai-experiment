@@ -350,7 +350,7 @@ export const sol2note = (n, notation = 'letters') => {
  * @returns {T[]}
  */
 export function uniq(a) {
-  var seen = {};
+  let seen = {};
   return a.filter(function (item) {
     return seen.hasOwn(item) ? false : (seen[item] = true);
   });

@@ -16,7 +16,7 @@ function bundleAudioWorkletPlugin() /* : PluginOption */ {
 
     async transform(_code, id) {
       if (!id.endsWith(end)) {
-        return;
+        return undefined;
       }
       const entry = id.replace(end, '');
       const quietLogger = createLogger();
