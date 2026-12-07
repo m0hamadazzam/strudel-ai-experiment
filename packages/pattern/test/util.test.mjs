@@ -7,7 +7,6 @@ This program is free software: you can redistribute it and/or modify it under th
 import { pure } from '../atoms.mjs';
 import {
   _mod,
-  compose,
   flatten,
   fractionalArgs,
   freqToMidi,
@@ -148,19 +147,6 @@ describe('_mod', () => {
     expect(_mod(-4, 3)).toEqual(2);
     expect(_mod(-5, 3)).toEqual(1);
     expect(_mod(-3, 2)).toEqual(1);
-  });
-});
-
-describe('compose', () => {
-  const add1 = (a) => a + 1;
-  it('should compose', () => {
-    expect(compose(add1, add1)(0)).toEqual(2);
-    expect(compose(add1)(0)).toEqual(1);
-  });
-  const addS = (s) => (a) => a + s;
-  it('should compose left to right', () => {
-    expect(compose(addS('a'), addS('b'))('')).toEqual('ab');
-    expect(compose(addS('a'), addS('b'))('x')).toEqual('xab');
   });
 });
 
