@@ -8,7 +8,6 @@ import { pure } from '../atoms.mjs';
 import {
   _mod,
   flatten,
-  fractionalArgs,
   freqToMidi,
   getFrequency,
   getPlayableNoteValue,
@@ -16,7 +15,6 @@ import {
   midiToFreq,
   noteToMidi,
   numeralArgs,
-  parseFractional,
   parseNumeral,
   rotate,
   splitAt,
@@ -192,35 +190,10 @@ describe('parseNumeral', () => {
   });
 });
 
-describe('parseFractional', () => {
-  it('should parse numbers as is', () => {
-    expect(parseFractional(4)).toBe(4);
-    expect(parseFractional(0)).toBe(0);
-    expect(parseFractional(20)).toBe(20);
-    expect(parseFractional('20')).toBe(20);
-    expect(parseFractional(1.5)).toBe(1.5);
-  });
-  it('should parse fractional shorthands values', () => {
-    expect(parseFractional('w')).toBe(1);
-    expect(parseFractional('h')).toBe(0.5);
-    expect(parseFractional('q')).toBe(0.25);
-    expect(parseFractional('e')).toBe(0.125);
-  });
-  it('should throw an error for unknown strings', () => {
-    expect(() => parseFractional('xyz')).toThrowError('cannot parse as fractional: "xyz"');
-  });
-});
-
 describe('numeralArgs', () => {
   it('should convert function arguments to numbers', () => {
     const add = numeralArgs((a, b) => a + b);
     expect(add('c4', 2)).toBe(62);
-  });
-});
-describe('fractionalArgs', () => {
-  it('should convert function arguments to numbers', () => {
-    const add = fractionalArgs((a, b) => a + b);
-    expect(add('q', 2)).toBe(2.25);
   });
 });
 
