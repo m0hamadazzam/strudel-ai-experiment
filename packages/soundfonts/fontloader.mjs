@@ -125,21 +125,20 @@ async function getBuffer(zone, audioContext) {
       }
       float32Array[i] = n / 65536.0;
     }
-  } else {
-    if (zone.file) {
-      const datalen = zone.file.length;
-      const arraybuffer = new ArrayBuffer(datalen);
-      const view = new Uint8Array(arraybuffer);
-      const decoded = atob(zone.file);
-      let b;
-      for (let i = 0; i < decoded.length; i++) {
-        b = decoded.charCodeAt(i);
-        view[i] = b;
-      }
-      return new Promise((resolve) => audioContext.decodeAudioData(arraybuffer, resolve));
+  } else if (zone.file) {
+    const datalen = zone.file.length;
+    const arraybuffer = new ArrayBuffer(datalen);
+    const view = new Uint8Array(arraybuffer);
+    const decoded = atob(zone.file);
+    let b;
+    for (let i = 0; i < decoded.length; i++) {
+      b = decoded.charCodeAt(i);
+      view[i] = b;
     }
+    return new Promise((resolve) => audioContext.decodeAudioData(arraybuffer, resolve));
   }
-  return undefined
+}
+return undefined
 }
 
 export function registerSoundfonts() {

@@ -83,12 +83,18 @@ export default [
         },
       ],
 
-      //'prefer-arrow-callback': 'error'
       //'prefer-const': 'error'
       'prefer-object-spread': 'error',
       //'prefer-template': 'error'
       //'require-await': 'error',
-      'consistent-return': 'error'
+      'consistent-return': 'error',
+      //'default-param-last': 'error'
+      //'eqeqeq': 'error',
+      //'func-name-matching': 'error',
+      //'guard-for-in': 'error'
+      //'no-eq-null': 'error'
+      //'no-invalid-this': 'error',
+      'no-lonely-if': 'error'
     },
   },
   {

@@ -77,71 +77,70 @@ export function pitchwheel({
           if (intLabels[degree]) {
             if (angle < 0.32 && angle > 0.125) {
               ctx.fillText(intLabels[degree], x - 34, y);
+            } else if (angle < 0.1 && angle > -1.125) {
+              ctx.fillText(intLabels[degree], x - 7, y - 12);
             } else {
-              if (angle < 0.1 && angle > -1.125) {
-                ctx.fillText(intLabels[degree], x - 7, y - 12);
-              } else {
-                ctx.fillText(intLabels[degree], x + 9, y);
-              }
+              ctx.fillText(intLabels[degree], x + 9, y);
             }
           }
         }
-      } else {
-        ctx.globalAlpha = 0.15;
-        ctx.arc(x, y, hapRadius, 0, 2 * Math.PI);
       }
-      ctx.fill();
-    });
-    ctx.stroke();
-  }
-
-  let shape = [];
-  ctx.lineWidth = hapRadius;
-  haps.forEach((hap) => {
-    let freq;
-    try {
-      freq = getFrequency(hap);
-    } catch (err) {
-      return;
-    }
-    const angle = freq2angle(freq, root);
-    const [x, y] = circlePos(centerX, centerY, radius, angle);
-    const hapColor = hap.value.color || color;
-    ctx.strokeStyle = hapColor;
-    ctx.fillStyle = hapColor;
-    const { velocity = 1, gain = 1 } = hap.value || {};
-    const alpha = velocity * gain;
-    ctx.globalAlpha = alpha;
-    shape.push([x, y, angle, hapColor, alpha]);
-    ctx.beginPath();
-    if (hapcircles) {
-      ctx.moveTo(x + hapRadius, y);
+    } else {
+      ctx.globalAlpha = 0.15;
       ctx.arc(x, y, hapRadius, 0, 2 * Math.PI);
+    }
       ctx.fill();
-    }
-    if (centerlines) {
-      ctx.moveTo(centerX, centerY);
-      ctx.lineTo(x, y);
-    }
-    ctx.stroke();
   });
+  ctx.stroke();
+}
 
-  ctx.strokeStyle = color;
-  ctx.globalAlpha = 1;
-  if (connectdots && shape.length) {
-    shape = shape.sort((a, b) => a[2] - b[2]);
-    ctx.beginPath();
-    ctx.moveTo(shape[0][0], shape[0][1]);
-    shape.forEach(([x, y, _, color, alpha]) => {
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = alpha;
-      ctx.lineTo(x, y);
-    });
-    ctx.lineTo(shape[0][0], shape[0][1]);
-    ctx.stroke();
+let shape = [];
+ctx.lineWidth = hapRadius;
+haps.forEach((hap) => {
+  let freq;
+  try {
+    freq = getFrequency(hap);
+  } catch (err) {
+    return;
   }
+  const angle = freq2angle(freq, root);
+  const [x, y] = circlePos(centerX, centerY, radius, angle);
+  const hapColor = hap.value.color || color;
+  ctx.strokeStyle = hapColor;
+  ctx.fillStyle = hapColor;
+  const { velocity = 1, gain = 1 } = hap.value || {};
+  const alpha = velocity * gain;
+  ctx.globalAlpha = alpha;
+  shape.push([x, y, angle, hapColor, alpha]);
+  ctx.beginPath();
+  if (hapcircles) {
+    ctx.moveTo(x + hapRadius, y);
+    ctx.arc(x, y, hapRadius, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  if (centerlines) {
+    ctx.moveTo(centerX, centerY);
+    ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+});
 
-  return;
+ctx.strokeStyle = color;
+ctx.globalAlpha = 1;
+if (connectdots && shape.length) {
+  shape = shape.sort((a, b) => a[2] - b[2]);
+  ctx.beginPath();
+  ctx.moveTo(shape[0][0], shape[0][1]);
+  shape.forEach(([x, y, _, color, alpha]) => {
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.lineTo(x, y);
+  });
+  ctx.lineTo(shape[0][0], shape[0][1]);
+  ctx.stroke();
+}
+
+return;
 }
 
 /**
