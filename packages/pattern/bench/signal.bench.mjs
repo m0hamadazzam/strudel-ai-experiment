@@ -1,15 +1,14 @@
 import { describe, bench } from 'vitest';
 
-import { setCalculateSteps, rand, useRNG } from '../index.mjs';
+import { rand, useRNG } from '../index.mjs';
 
 const testingResolution = 128;
 
 const _generateRandomPattern = () => rand.iter(testingResolution).fast(testingResolution).firstCycle();
 
-describe('old random', () => {
-  setCalculateSteps(true);
+describe('random', () => {
   bench(
-    '+tactus',
+    'legacy',
     () => {
       useRNG('legacy');
       _generateRandomPattern();
@@ -22,9 +21,8 @@ describe('old random', () => {
     },
   );
 
-  setCalculateSteps(false);
   bench(
-    '-tactus',
+    'precise',
     () => {
       useRNG('precise');
       _generateRandomPattern();
@@ -37,13 +35,3 @@ describe('old random', () => {
     },
   );
 });
-
-describe('random', () => {
-  setCalculateSteps(true);
-  bench('+tactus', _generateRandomPattern, { time: 1000 });
-
-  setCalculateSteps(false);
-  bench('-tactus', _generateRandomPattern, { time: 1000 });
-});
-
-setCalculateSteps(true);
