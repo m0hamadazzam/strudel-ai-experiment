@@ -137,7 +137,7 @@ async function getBuffer(zone, audioContext) {
     }
     return new Promise((resolve) => audioContext.decodeAudioData(arraybuffer, resolve));
   }
-  return undefined
+  return undefined;
 }
 
 export function registerSoundfonts() {
@@ -170,7 +170,7 @@ export function registerSoundfonts() {
         getPitchEnvelope(bufferSource.detune, value, time, holdEnd);
 
         bufferSource.stop(envEnd);
-        const stop = (releaseTime) => { };
+        const stop = (releaseTime) => {};
         onceEnded(bufferSource, () => {
           releaseAudioNode(bufferSource);
           vibratoHandle?.stop();

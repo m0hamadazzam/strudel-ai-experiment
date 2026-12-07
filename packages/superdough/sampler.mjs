@@ -286,7 +286,7 @@ export const samples = async (sampleMap, baseUrl = sampleMap._base || '', option
     },
     baseUrl,
   );
-  return undefined
+  return undefined;
 };
 
 const cutGroups = [];

@@ -178,7 +178,7 @@ const drawDiagram = async function () {
                   '\n'
                 );
               }
-              return undefined
+              return undefined;
             })
             .join('');
         }
@@ -200,7 +200,7 @@ const drawDiagram = async function () {
                   '\n'
                 );
               }
-              return undefined
+              return undefined;
             })
             .join('');
         }

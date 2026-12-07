@@ -64,7 +64,7 @@ export function transpiler(input, options = {}) {
 
       if (isLabelStatement(node)) {
         this.replace(labelToP(node));
-        return
+        return;
       }
     },
 

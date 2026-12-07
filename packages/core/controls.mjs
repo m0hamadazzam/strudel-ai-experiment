@@ -3741,8 +3741,8 @@ export const { juxBy, juxby } = register(['juxBy', 'juxby'], function (by, func,
     }
     return dflt;
   };
-  const left = pat.withValue((val) => ({ ...val, pan: elem_or(val, 'pan', 0.5) - by}));
-  const right = func(pat.withValue((val) => ({ ...val, pan: elem_or(val, 'pan', 0.5) + by})));
+  const left = pat.withValue((val) => ({ ...val, pan: elem_or(val, 'pan', 0.5) - by }));
+  const right = func(pat.withValue((val) => ({ ...val, pan: elem_or(val, 'pan', 0.5) + by })));
 
   return stack(left, right).setSteps(lcm(left._steps, right._steps));
 });
@@ -3871,7 +3871,7 @@ export const chop = register('chop', function (n, pat) {
       b = { begin: a.begin + b.begin * d, end: a.begin + b.end * d };
     }
     // return a;
-    return { ...a, ...b};
+    return { ...a, ...b };
   };
   const func = function (o) {
     return sequence(slice_objects.map((slice_o) => merge(o, slice_o)));

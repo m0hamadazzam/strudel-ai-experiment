@@ -165,7 +165,7 @@ const _processTables = (json, baseUrl, frameLen, options = {}) => {
     if (tables.length) {
       registerWaveTable(key, tables, { baseUrl, frameLen });
     }
-    return undefined
+    return undefined;
   });
 };
 

@@ -41,7 +41,7 @@ export async function getWriter(name, br) {
   } else {
     throw Error('Webserial is not available in this browser.');
   }
-  return undefined
+  return undefined;
 }
 
 const latency = 0.1;

@@ -1284,7 +1284,7 @@ describe('Pattern', () => {
   });
   describe('log', () => {
     it('logs to console', () => {
-      const mockConsoleLog = vi.spyOn(console, 'log').mockImplementation(() => { });
+      const mockConsoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
       const pattern = pure('a').log();
       const haps = pattern.queryArc(0, 1);
 
@@ -1302,7 +1302,7 @@ describe('Pattern', () => {
   });
   describe('logValues', () => {
     it('logs values to console', () => {
-      const mockConsoleLog = vi.spyOn(console, 'log').mockImplementation(() => { });
+      const mockConsoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
       const pattern = pure({ s: 'bd', speed: 2 }).logValues();
       const haps = pattern.queryArc(0, 1);
 

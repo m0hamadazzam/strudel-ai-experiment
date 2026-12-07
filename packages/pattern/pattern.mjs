@@ -239,12 +239,11 @@ export class Pattern {
     const pat_val = this;
     const query = function (state) {
       const withWhole = function (a, b) {
-        return new Hap(
-          choose_whole(a.whole, b.whole),
-          b.part,
-          b.value,
-          ({ ...a.context, ...b.context, locations: (a.context.locations || []).concat(b.context.locations || []),}),
-        );
+        return new Hap(choose_whole(a.whole, b.whole), b.part, b.value, {
+          ...a.context,
+          ...b.context,
+          locations: (a.context.locations || []).concat(b.context.locations || []),
+        });
       };
       const match = function (a) {
         return func(a.value)

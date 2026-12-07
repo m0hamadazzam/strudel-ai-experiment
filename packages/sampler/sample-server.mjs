@@ -108,7 +108,7 @@ const server = http.createServer(async (req, res) => {
     console.error(err);
   });
   readStream.pipe(res);
-  return undefined
+  return undefined;
 });
 
 const IP_ADDRESS = '0.0.0.0';

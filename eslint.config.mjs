@@ -103,7 +103,7 @@ export default [
       //'no-shadow': 'error',
       'no-throw-literal': 'error',
       //'no-unused-expressions': 'error'
-      'no-var': 'error'
+      'no-var': 'error',
     },
   },
   {
