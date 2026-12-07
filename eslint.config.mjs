@@ -46,7 +46,6 @@ export default [
       globals: {
         ...globals.node,
         ...globals.browser,
-        ...globals.es2021,
       },
 
       ecmaVersion: 'latest',
