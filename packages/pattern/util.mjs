@@ -169,17 +169,6 @@ export const getFreq = (hap) => getFrequency(hap);
 // rotate array by n steps (to the left)
 export const rotate = (arr, n) => arr.slice(n).concat(arr.slice(0, n));
 
-export const pipe = (...funcs) => {
-  return funcs.reduce(
-    (f, g) =>
-      (...args) =>
-        f(g(...args)),
-    (x) => x,
-  );
-};
-
-export const compose = (...funcs) => pipe(...funcs.reverse());
-
 // Removes 'None' values from given list
 export const removeUndefineds = (xs) => xs.filter((x) => x != undefined);
 
@@ -238,30 +227,6 @@ export function mapArgs(fn, mapFn) {
 export function numeralArgs(fn) {
   return mapArgs(fn, parseNumeral);
 }
-
-export function parseFractional(numOrString) {
-  const asNumber = Number(numOrString);
-  if (!isNaN(asNumber)) {
-    return asNumber;
-  }
-  const specialValue = {
-    pi: Math.PI,
-    w: 1,
-    h: 0.5,
-    q: 0.25,
-    e: 0.125,
-    s: 0.0625,
-    t: 1 / 3,
-    f: 0.2,
-    x: 1 / 6,
-  }[numOrString];
-  if (typeof specialValue !== 'undefined') {
-    return specialValue;
-  }
-  throw new Error(`cannot parse as fractional: "${numOrString}"`);
-}
-
-export const fractionalArgs = (fn) => mapArgs(fn, parseFractional);
 
 export const splitAt = function (index, value) {
   return [value.slice(0, index), value.slice(index)];
