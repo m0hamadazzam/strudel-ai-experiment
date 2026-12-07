@@ -37,13 +37,13 @@ const ops = getInfixOperators();
  * Allows you to write strudel patterns in tidal syntax
  * @returns {*}
  * @example
- * await initTidal()
+ * //await initTidal()
  *
- * tidal`
- * d1 $ s "bd*4"
- *
- * d2 $ s "[- hh]*4"
- * `
+ * //tidal`
+ * //d1 $ s "bd*4"
+ * //
+ * //d2 $ s "[- hh]*4"
+ * //`
  */
 export async function initTidal() {
   // TODO: implement this in regular land

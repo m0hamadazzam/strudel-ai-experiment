@@ -6170,6 +6170,8 @@ exports[`runs examples > example "initDough" example index 0 1`] = `
 ]
 `;
 
+exports[`runs examples > example "initTidal" example index 0 1`] = `[]`;
+
 exports[`runs examples > example "inside" example index 0 1`] = `
 [
   "[ 0/1 → 1/8 | note:D3 ]",
