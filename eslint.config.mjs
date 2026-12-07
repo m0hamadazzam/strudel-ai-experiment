@@ -161,7 +161,6 @@ export default [
   jsdoc({
     //TODO add JsDoc Annotation for these files
     files: [
-      'packages/core/controls.mjs',
       'packages/core/cyclist.mjs',
       'packages/core/evaluate.mjs',
       'packages/core/neocyclist.mjs',
