@@ -191,7 +191,7 @@ export const constant = (a, b) => a;
 
 export const listRange = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => i + min);
 
-export function curry(func, overload, arity = func.length) {
+export function curry(func, arity = func.length) {
   const fn = function curried(...args) {
     if (args.length >= arity) {
       return func.apply(this, args);
@@ -199,16 +199,9 @@ export function curry(func, overload, arity = func.length) {
       const partial = function (...args2) {
         return curried.apply(this, args.concat(args2));
       };
-      if (overload) {
-        overload(partial, args);
-      }
       return partial;
     }
   };
-  if (overload) {
-    // overload function without args... needed for chordBass.transpose(2)
-    overload(fn, []);
-  }
   return fn;
 }
 
