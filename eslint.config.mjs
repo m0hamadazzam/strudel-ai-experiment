@@ -3,6 +3,29 @@ import globals from 'globals';
 import js from '@eslint/js';
 import { jsdoc } from 'eslint-plugin-jsdoc';
 
+/**
+ * defined that all functions should be documented.
+ *
+ * We do not automatical add empty documentation (cause that isn't very helpful)
+ */
+const jsDocRequireJsdocConfig = {
+  publicOnly: {},
+  enableFixer: false,
+  require: {
+    FunctionDeclaration: true,
+    ArrowFunctionExpression: true,
+    ClassDeclaration: true,
+    ClassExpression: true,
+    FunctionExpression: true,
+    MethodDefinition: true,
+  },
+};
+
+/**
+ * context for saying "anything that is a jsDoc annotation"
+ */
+const anyJsDocAnotationContext = ':matches(FunctionDeclaration,ArrowFunctionExpression)';
+
 export default [
   {
     ignores: [
@@ -107,7 +130,7 @@ export default [
     rules: {
       'jsdoc/no-undefined-types': [
         'error',
-        { definedTypes: ['Pattern', 'Pattern.prototype', 'Hap', 'KabelsalatExpression', 'TimeSpan', 'State'] },
+        { definedTypes: ['Pattern', 'Pattern.prototype', 'Hap', 'KabelsalatExpression', 'TimeSpan', 'State', 'reify'] },
       ],
       'jsdoc/check-tag-names': ['error', { definedTags: ['tags', 'synonyms', 'noAutocomplete', 'superdirtOnly'] }],
       'jsdoc/no-restricted-syntax': [
@@ -122,16 +145,16 @@ export default [
               message: "Use '@memberof <Name>.prototype' instead.",
             },
             {
-              context: 'FunctionDeclaration',
+              context: anyJsDocAnotationContext,
               comment: 'JsdocBlock:not(:has(JsdocTag[tag=/^(global|memberof)$/]))',
               message: 'JSDoc block should be explicitly labeled as @global or @memberof.',
             },
           ],
         },
       ],
+      'jsdoc/require-jsdoc': ['error', jsDocRequireJsdocConfig],
       'jsdoc/require-description': 'error',
       'jsdoc/no-defaults': 0, //removes defaults with no alternative
-      'jsdoc/require-jsdoc': 0,
       'jsdoc/tag-lines': 0,
       'jsdoc/require-returns-description': 0,
       'jsdoc/require-param-description': 0,
@@ -143,9 +166,35 @@ export default [
     },
   }),
   jsdoc({
-    files: ['packages/core/**/*.{js,mjs}', 'packages/pattern/**/*.{js,mjs}'],
+    //TODO add JsDoc Annotation for these files
+    files: [
+      'packages/core/cyclist.mjs',
+      'packages/core/evaluate.mjs',
+      'packages/core/neocyclist.mjs',
+      'packages/core/repl.mjs',
+      'packages/codemirror/**/*.{js,mjs}',
+      'packages/csound/**/*.{js,mjs}',
+      'packages/desktopbridge/**/*.{js,mjs}',
+      'packages/dough/**/*.{js,mjs}',
+      'packages/draw/**/*.{js,mjs}',
+      'packages/edo/**/*.{js,mjs}',
+      'packages/gamepad/**/*.{js,mjs}',
+      'packages/midi/**/*.{js,mjs}',
+      'packages/mondo/**/*.{js,mjs}',
+      'packages/mondough/**/*.{js,mjs}',
+      'packages/motion/**/*.{js,mjs}',
+      'packages/osc/**/*.{js,mjs}',
+      'packages/serial/**/*.{js,mjs}',
+      'packages/soundfonts/**/*.{js,mjs}',
+      'packages/superdough/**/*.{js,mjs}',
+      'packages/tonal/**/*.{js,mjs}',
+      'packages/transpiler/**/*.{js,mjs}',
+      'packages/vite-plugin-bundle-audioworklet/**/*.{js,mjs}',
+      'packages/pattern/**/*.{js,mjs}',
+      'packages/webaudio/**/*.{js,mjs}',
+    ],
     rules: {
-      'jsdoc/require-jsdoc': ['warn', { publicOnly: {}, enableFixer: false }],
+      'jsdoc/require-jsdoc': ['warn', jsDocRequireJsdocConfig],
     },
   }),
 ];
