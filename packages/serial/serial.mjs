@@ -39,7 +39,7 @@ export async function getWriter(name, br) {
       }
     };
   } else {
-    throw 'Webserial is not available in this browser.';
+    throw Error('Webserial is not available in this browser.');
   }
   return undefined
 }

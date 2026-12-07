@@ -83,6 +83,7 @@ export default [
         },
       ],
 
+      //TODO enable these and fix the issues
       //'prefer-const': 'error'
       'prefer-object-spread': 'error',
       //'prefer-template': 'error'
@@ -94,7 +95,15 @@ export default [
       //'guard-for-in': 'error'
       //'no-eq-null': 'error'
       //'no-invalid-this': 'error',
-      'no-lonely-if': 'error'
+      'no-lonely-if': 'error',
+      //'no-loop-func': 'error',
+      //'no-param-reassign': 'error'
+      //'no-plusplus': 'error'
+      'no-sequences': 'error',
+      //'no-shadow': 'error',
+      'no-throw-literal': 'error',
+      //'no-unused-expressions': 'error'
+      //'no-var': 'error'
     },
   },
   {

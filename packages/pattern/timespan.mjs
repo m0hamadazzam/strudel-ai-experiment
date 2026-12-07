@@ -96,7 +96,7 @@ export class TimeSpan {
     // Like 'sect', but raises an exception if the timespans don't intersect.
     const result = this.intersection(other);
     if (result == undefined) {
-      throw 'TimeSpans do not intersect';
+      throw Error('TimeSpans do not intersect');
     }
     return result;
   }

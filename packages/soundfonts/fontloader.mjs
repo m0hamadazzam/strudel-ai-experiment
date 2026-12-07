@@ -137,8 +137,7 @@ async function getBuffer(zone, audioContext) {
     }
     return new Promise((resolve) => audioContext.decodeAudioData(arraybuffer, resolve));
   }
-}
-return undefined
+  return undefined
 }
 
 export function registerSoundfonts() {
