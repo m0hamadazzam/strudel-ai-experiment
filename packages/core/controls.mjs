@@ -8,10 +8,10 @@ import { Pattern, pure, register, reify, logger, stack, slowcat, Fraction, seque
 
 /**
  * Creates the implementation for control functions
- * 
+ *
  * The resulting function  either accepts {@link Pattern} as the first argument, or any value plus a {@link Pattern} as the second argument. Will return said pattern with controls added to the {@link Hap}s.
- * 
- * @param {string | string[]} names 
+ *
+ * @param {string | string[]} names
  * @returns {function(*,Pattern):Pattern}
  */
 export function createParam(names) {
@@ -21,11 +21,11 @@ export function createParam(names) {
 
   /**
    * Normalises a map of key-value pairs.
-   * 
+   *
    * sets name = xs.value if xs is an object, or name = xs if a string
    * then removes xs.value from the key-value pair and returns it.
-   * 
-   * @param {string | {[key:string]:string}} xs key value paars 
+   *
+   * @param {string | {[key:string]:string}} xs key value paars
    * @returns {{[key:string]:string}}
    */
   const withVal = (xs) => {
@@ -54,8 +54,8 @@ export function createParam(names) {
 
   /**
    * Returns a {@link Pattern} with name: value set as meta data in the value of each {@link Hap}
-   * 
-   * @param {*} value 
+   *
+   * @param {*} value
    * @param {Pattern} [pat] pattern
    * @returns {Pattern}
    */
@@ -89,13 +89,13 @@ export function isControlName(name) {
 
 /**
  * registers a control.
- * 
+ *
  * Calls {@link createParam} to create a function that adds all `names` to the {@link Hap} of a {@link Pattern}.
- * 
+ *
  * Then registers it along with all its aliases as a method of {@link Pattern}
- * 
- * @param {string | string[]} names 
- * @param  {...string[]} aliases 
+ *
+ * @param {string | string[]} names
+ * @param  {...string[]} aliases
  * @returns {{[key:string]:Function}} key-value pairs with all `aliases` asigned to the newly created function.
  */
 export function registerControl(names, ...aliases) {
@@ -122,14 +122,14 @@ const sdbus = register('sdbus', function (busid, control_name, busval, pat) {
 
 /**
  * Constructs a matrix of new controls by `aliases x maxControls`.
- * 
+ *
  * Calls {@link registerControl} to register these new functions.
- * 
- * @param {string | string[]} names 
- * @param {number} maxControls 
- * @param {...string[]} aliases 
+ *
+ * @param {string | string[]} names
+ * @param {number} maxControls
+ * @param {...string[]} aliases
  * @returns {{[key: string]: Function}}
- * 
+ *
  * @example
  * const const { fmi, fmi1, fmi2, fmi3, fmi4, fmi5, fmi6, fmi7, fmi8, fm, fm1, fm2, fm3, fm4, fm5, fm6, fm7, fm8 } = registerMultiControl(['fmi', 'fmh'], 8, 'fm');
  */
@@ -3178,7 +3178,7 @@ export const { color, colour } = registerControl(['color', 'colour']);
 // TODO: slice / splice https://www.youtube.com/watch?v=hKhPdO0RKDQ&list=PL2lW1zNIIwj3bDkh-Y3LUGDuRcoUigoDs&index=13
 /**
  * applys @{link createParam} to a list of names
- * @param {string[]} names 
+ * @param {string[]} names
  * @returns {{[key:string]:Function}}
  */
 export let createParams = (...names) =>
