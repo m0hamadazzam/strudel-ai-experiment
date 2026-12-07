@@ -376,6 +376,7 @@ export function getVibratoOscillator(param, value, t) {
     vibratoOscillator.start(t);
     return { stop: (t) => vibratoOscillator.stop(t), nodes: { vib: [vibratoOscillator], vib_gain: [gain] } };
   }
+  return undefined
 }
 
 export function scheduleAtTime(callback, targetTime, audioContext = getAudioContext()) {

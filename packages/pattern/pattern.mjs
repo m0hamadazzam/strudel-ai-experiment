@@ -243,9 +243,7 @@ export class Pattern {
           choose_whole(a.whole, b.whole),
           b.part,
           b.value,
-          Object.assign({}, a.context, b.context, {
-            locations: (a.context.locations || []).concat(b.context.locations || []),
-          }),
+          ({ ...a.context, ...b.context, locations: (a.context.locations || []).concat(b.context.locations || []),}),
         );
       };
       const match = function (a) {

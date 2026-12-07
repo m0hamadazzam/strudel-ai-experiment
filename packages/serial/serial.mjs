@@ -11,7 +11,7 @@ var choosing = false;
 
 export async function getWriter(name, br) {
   if (choosing) {
-    return;
+    return undefined;
   }
   choosing = true;
   if (name in writeMessagers) {
@@ -41,6 +41,7 @@ export async function getWriter(name, br) {
   } else {
     throw 'Webserial is not available in this browser.';
   }
+  return undefined
 }
 
 const latency = 0.1;

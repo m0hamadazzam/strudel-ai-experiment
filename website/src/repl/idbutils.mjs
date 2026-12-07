@@ -28,7 +28,7 @@ export function clearIDB(dbName) {
 }
 
 // queries the DB, and registers the sounds so they can be played
-export function registerSamplesFromDB(config = userSamplesDBConfig, onComplete = () => {}) {
+export function registerSamplesFromDB(config = userSamplesDBConfig, onComplete = () => { }) {
   openDB(config, (objectStore) => {
     const query = objectStore.getAll();
     query.onerror = (e) => {
@@ -50,7 +50,7 @@ export function registerSamplesFromDB(config = userSamplesDBConfig, onComplete =
           .map((soundFile, i) => {
             const title = soundFile.title;
             if (!isAudioFile(title)) {
-              return;
+              return undefined;
             }
             const splitRelativePath = soundFile.id.split('/');
             let parentDirectory =
@@ -100,11 +100,11 @@ async function blobToDataUrl(blob) {
 function openDB(config, onOpened) {
   const { dbName, version, table, columns } = config;
   if (typeof window === 'undefined') {
-    return;
+    return undefined;
   }
   if (!('indexedDB' in window)) {
     console.log('IndexedDB is not supported.');
-    return;
+    return undefined;
   }
   const dbOpen = indexedDB.open(dbName, version);
 
@@ -138,7 +138,7 @@ async function processFilesForIDB(files) {
         const title = s.name;
 
         if (!isAudioFile(title)) {
-          return;
+          return undefined;
         }
         //create obscured url to file system that can be fetched
         const sUrl = URL.createObjectURL(s);
@@ -148,7 +148,7 @@ async function processFilesForIDB(files) {
             const path = s.webkitRelativePath;
             let id = path?.length ? path : title;
             if (id == null || title == null || blob == null) {
-              return;
+              return undefined;
             }
             return {
               title,

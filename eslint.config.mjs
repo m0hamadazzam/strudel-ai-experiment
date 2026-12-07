@@ -82,6 +82,13 @@ export default [
           devDependencies: true,
         },
       ],
+
+      //'prefer-arrow-callback': 'error'
+      //'prefer-const': 'error'
+      'prefer-object-spread': 'error',
+      //'prefer-template': 'error'
+      //'require-await': 'error',
+      'consistent-return': 'error'
     },
   },
   {

@@ -178,6 +178,7 @@ const drawDiagram = async function () {
                   '\n'
                 );
               }
+              return undefined
             })
             .join('');
         }
@@ -199,6 +200,7 @@ const drawDiagram = async function () {
                   '\n'
                 );
               }
+              return undefined
             })
             .join('');
         }
@@ -442,7 +444,7 @@ const defaultOptions = {
 //         needs a reload to be taken into account
 
 export const debugAudiograph = async (argOptions = {}) => {
-  const options = Object.assign({}, defaultOptions, argOptions);
+  const options = { ...defaultOptions, ...argOptions };
   const { StopAfterHapCount, hapsBatch, maxEdges, maxTextSize, audioAPIBreathingRoomSec } = options;
   const sm = window.strudelMirror;
   const code = sm.code;
