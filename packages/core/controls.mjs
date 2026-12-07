@@ -3569,7 +3569,7 @@ Pattern.prototype.modulate = function (type, config, idPat) {
  * @param {number | Pattern} [config.curve] Exponential curve amount. Aliases: cu
  * @param {number | Pattern} [config.retrig] If > 0.5, the LFO will retrigger on each event. Aliases: rt
  * @param {number | Pattern} [config.fxi] FX index to target
- * @param {string | Pattern} id ID to use for this modulator
+ * @param {string | Pattern} [config.id] ID to use for this modulator
  * @memberof Pattern.prototype
  * @returns {Pattern}
  *
@@ -3595,10 +3595,10 @@ Pattern.prototype.modulate = function (type, config, idPat) {
  *   .diode(0.3)
  *   .sometimes(x => x.lfo({ s: "8" }, 'lpf_mod'))
  */
+export const lfo = (config) => pure({}).lfo(config);
 Pattern.prototype.lfo = function (config, id) {
   return this.modulate('lfo', config, id);
 };
-export const lfo = (config) => pure({}).lfo(config);
 
 /**
  * Configures an envelope. Can be called in sequence like pat.env(...).env(...) to set up multiple envelopes
@@ -3625,7 +3625,7 @@ export const lfo = (config) => pure({}).lfo(config);
  * @param {number | Pattern} [config.dcurve] Snappiness of decay curve (-1 = relaxed, 1 = snappy). Aliases: dc
  * @param {number | Pattern} [config.rcurve] Snappiness of release curve (-1 = relaxed, 1 = snappy). Aliases: rc
  * @param {number | Pattern} [config.fxi] FX index to target
- * @param {string | Pattern} id ID to use for this modulator
+ * @param {string | Pattern} [config.id] ID to use for this modulator
  * @returns {Pattern}
  * @memberof Pattern.prototype
  * @example
@@ -3652,10 +3652,10 @@ export const lfo = (config) => pure({}).lfo(config);
  *   .diode(0.3)
  *   .sometimes(x => x.env({ a: "0.5" }, 'lpf_mod'))
  */
+export const env = (config) => pure({}).env(config);
 Pattern.prototype.env = function (config, id) {
   return this.modulate('env', config, id);
 };
-export const env = (config) => pure({}).env(config);
 
 /**
  * Modulates with the output from a given `bus`.
@@ -3681,7 +3681,7 @@ export const env = (config) => pure({}).env(config);
  * @param {number | Pattern} [config.depthabs] Absolute modulation depth. Aliases: da
  * @param {number | Pattern} [config.dc] DC offset prior to application
  * @param {number | Pattern} [config.fxi] FX index to target
- * @param {string | Pattern} id ID to use for this modulator
+ * @param {string | Pattern} [config.id] ID to use for this modulator
  * @returns {Pattern}
  * @memberof Pattern.prototype
  * @example
@@ -3689,10 +3689,10 @@ export const env = (config) => pure({}).env(config);
  * carrier: s("saw").bmod({ b: 1 })
  *
  */
+export const bmod = (config) => pure({}).bmod(config);
 Pattern.prototype.bmod = function (config, id) {
   return this.modulate('bmod', config, id);
 };
-export const bmod = (config) => pure({}).bmod(config);
 
 /**
  * Transient shaper. Gives independent control over the emphasis on transients
