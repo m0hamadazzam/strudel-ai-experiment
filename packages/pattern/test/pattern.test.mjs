@@ -837,7 +837,7 @@ describe('Pattern', () => {
     });
   });
   describe('apply', () => {
-    it('Can apply a function', () => {
+    (it('Can apply a function', () => {
       expect(sequence('a', 'b').apply(fast(2)).firstCycle()).toStrictEqual(sequence('a', 'b').fast(2).firstCycle());
     });
     it('Can apply a pattern of functions', () => {
@@ -845,477 +845,477 @@ describe('Pattern', () => {
       expect(sequence('a', 'b').apply(fast(2), fast(3)).firstCycle()).toStrictEqual(
         sequence('a', 'b').fast(2, 3).firstCycle(),
       );
-    });
+    }));
+});
+describe('layer', () => {
+  it('Can layer up multiple functions', () => {
+    expect(
+      sequence(1, 2, 3)
+        .layer(fast(2), (pat) => pat.add(3, 4))
+        .firstCycle(),
+    ).toStrictEqual(stack(sequence(1, 2, 3).fast(2), sequence(1, 2, 3).add(3, 4)).firstCycle());
   });
-  describe('layer', () => {
-    it('Can layer up multiple functions', () => {
-      expect(
-        sequence(1, 2, 3)
-          .layer(fast(2), (pat) => pat.add(3, 4))
-          .firstCycle(),
-      ).toStrictEqual(stack(sequence(1, 2, 3).fast(2), sequence(1, 2, 3).add(3, 4)).firstCycle());
-    });
+});
+describe('early', () => {
+  it('Can shift a hap earlier', () => {
+    expect(pure(30)._late(0.25).query(st(1, 2))).toStrictEqual([
+      hap(ts(1 / 4, 5 / 4), ts(1, 5 / 4), 30),
+      hap(ts(5 / 4, 9 / 4), ts(5 / 4, 2), 30),
+    ]);
   });
-  describe('early', () => {
-    it('Can shift a hap earlier', () => {
-      expect(pure(30)._late(0.25).query(st(1, 2))).toStrictEqual([
-        hap(ts(1 / 4, 5 / 4), ts(1, 5 / 4), 30),
-        hap(ts(5 / 4, 9 / 4), ts(5 / 4, 2), 30),
-      ]);
-    });
-    it('Can shift a hap earlier, into negative time', () => {
-      expect(pure(30)._late(0.25).query(st(0, 1))).toStrictEqual([
-        hap(ts(-3 / 4, 1 / 4), ts(0, 1 / 4), 30),
-        hap(ts(1 / 4, 5 / 4), ts(1 / 4, 1), 30),
-      ]);
-    });
+  it('Can shift a hap earlier, into negative time', () => {
+    expect(pure(30)._late(0.25).query(st(0, 1))).toStrictEqual([
+      hap(ts(-3 / 4, 1 / 4), ts(0, 1 / 4), 30),
+      hap(ts(1 / 4, 5 / 4), ts(1 / 4, 1), 30),
+    ]);
   });
-  describe('off', () => {
-    it('Can offset a transformed pattern from the original', () => {
-      expect(pure(30).off(0.25, add(2)).firstCycle()).toStrictEqual(
-        stack(pure(30), pure(30).late(0.25).add(2)).firstCycle(),
-      );
-    });
+});
+describe('off', () => {
+  it('Can offset a transformed pattern from the original', () => {
+    expect(pure(30).off(0.25, add(2)).firstCycle()).toStrictEqual(
+      stack(pure(30), pure(30).late(0.25).add(2)).firstCycle(),
+    );
   });
-  describe('_squeezeJoin', () => {
-    it('Can squeeze', () => {
-      expect(
-        sequence('a', ['a', 'a'])
-          .fmap((a) => fastcat('b', 'c'))
-          .squeezeJoin()
-          .firstCycle(),
-      ).toStrictEqual(
-        sequence(
+});
+describe('_squeezeJoin', () => {
+  it('Can squeeze', () => {
+    expect(
+      sequence('a', ['a', 'a'])
+        .fmap((a) => fastcat('b', 'c'))
+        .squeezeJoin()
+        .firstCycle(),
+    ).toStrictEqual(
+      sequence(
+        ['b', 'c'],
+        [
           ['b', 'c'],
-          [
-            ['b', 'c'],
-            ['b', 'c'],
-          ],
-        ).firstCycle(),
-      );
-    });
-    it('Squeezes to the correct cycle', () => {
-      expect(
-        pure(time.struct(true))
-          .squeezeJoin()
-          .queryArc(3, 4)
-          .map((x) => x.value),
-      ).toStrictEqual([Fraction(3)]);
-    });
+          ['b', 'c'],
+        ],
+      ).firstCycle(),
+    );
   });
-  describe('ply', () => {
-    it('Can ply(3)', () => {
-      expect(sequence('a', ['b', 'c']).ply(3).firstCycle()).toStrictEqual(
-        sequence(pure('a').fast(3), [pure('b').fast(3), pure('c').fast(3)]).firstCycle(),
-      );
-    });
-    it('Doesnt drop haps in the 9th cycle', () => {
-      // fixed with https://codeberg.org/uzu/strudel/commit/72eeaf446e3d5e186d63cc0d2276f0723cde017a
-      expect(sequence(1, 2, 3).ply(2).early(8).firstCycle().length).toBe(6);
-    });
+  it('Squeezes to the correct cycle', () => {
+    expect(
+      pure(time.struct(true))
+        .squeezeJoin()
+        .queryArc(3, 4)
+        .map((x) => x.value),
+    ).toStrictEqual([Fraction(3)]);
   });
-  describe('range', () => {
-    it('Can be patterned', () => {
-      expect(sequence(0, 0).range(sequence(0, 0.5), 1).firstCycle()).toStrictEqual(sequence(0, 0.5).firstCycle());
-    });
+});
+describe('ply', () => {
+  it('Can ply(3)', () => {
+    expect(sequence('a', ['b', 'c']).ply(3).firstCycle()).toStrictEqual(
+      sequence(pure('a').fast(3), [pure('b').fast(3), pure('c').fast(3)]).firstCycle(),
+    );
   });
-  describe('range2', () => {
-    it('Can change the range of a bipolar pattern', () => {
-      expect(sequence(-1, -0.5, 0, 0.5).range2(1000, 1100).firstCycle()).toStrictEqual(
-        sequence(1000, 1025, 1050, 1075).firstCycle(),
-      );
-    });
+  it('Doesnt drop haps in the 9th cycle', () => {
+    // fixed with https://codeberg.org/uzu/strudel/commit/72eeaf446e3d5e186d63cc0d2276f0723cde017a
+    expect(sequence(1, 2, 3).ply(2).early(8).firstCycle().length).toBe(6);
   });
-  describe('run', () => {
-    it('Can run', () => {
-      expect(run(4).firstCycle()).toStrictEqual(sequence(0, 1, 2, 3).firstCycle());
-    });
-    it('Can go into negative time', () => {
-      expect(run(4).late(1).firstCycle()).toStrictEqual(sequence(0, 1, 2, 3).firstCycle());
-    });
+});
+describe('range', () => {
+  it('Can be patterned', () => {
+    expect(sequence(0, 0).range(sequence(0, 0.5), 1).firstCycle()).toStrictEqual(sequence(0, 0.5).firstCycle());
   });
-  describe('randrun', () => {
-    it('Can randrun', () => {
-      expect(randrun(4).firstCycle()).toStrictEqual(sequence(2, 1, 3, 0).firstCycle());
-    });
-    it('Can go into negative time', () => {
-      expect(randrun(4).late(1).firstCycle()).toStrictEqual(sequence(1, 2, 0, 3).firstCycle());
-    });
+});
+describe('range2', () => {
+  it('Can change the range of a bipolar pattern', () => {
+    expect(sequence(-1, -0.5, 0, 0.5).range2(1000, 1100).firstCycle()).toStrictEqual(
+      sequence(1000, 1025, 1050, 1075).firstCycle(),
+    );
   });
-  describe('binaryN', () => {
-    it('Can make a binary pattern from a decimal', () => {
-      expect(binaryN(55532).firstCycle()).toStrictEqual(
-        sequence(1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0).firstCycle(),
-      );
-    });
-    it('Can make a binary pattern from patterned inputs', () => {
-      expect(binaryN(pure(0x1337), pure(14)).firstCycle()).toStrictEqual(
-        sequence(0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1).firstCycle(),
-      );
-    });
+});
+describe('run', () => {
+  it('Can run', () => {
+    expect(run(4).firstCycle()).toStrictEqual(sequence(0, 1, 2, 3).firstCycle());
   });
-  describe('ribbon', () => {
-    it('Can ribbon', () => {
-      expect(cat(0, 1, 2, 3, 4, 5, 6, 7).ribbon(2, 4).fast(4).firstCycle()).toStrictEqual(
-        sequence(2, 3, 4, 5).firstCycle(),
-      );
-    });
+  it('Can go into negative time', () => {
+    expect(run(4).late(1).firstCycle()).toStrictEqual(sequence(0, 1, 2, 3).firstCycle());
   });
-  describe('linger', () => {
-    it('Can linger on the first quarter of a cycle', () => {
-      expect(sequence(0, 1, 2, 3, 4, 5, 6, 7).linger(0.25).firstCycle()).toStrictEqual(
-        sequence(0, 1, 0, 1, 0, 1, 0, 1).firstCycle(),
-      );
-    });
+});
+describe('randrun', () => {
+  it('Can randrun', () => {
+    expect(randrun(4).firstCycle()).toStrictEqual(sequence(2, 1, 3, 0).firstCycle());
   });
-  describe('alignments', () => {
-    it('Can squeeze arguments', () => {
-      expect(sequence(1, 2).add.squeeze(4, 5).firstCycle()).toStrictEqual(sequence(5, 6, 6, 7).firstCycle());
-    });
+  it('Can go into negative time', () => {
+    expect(randrun(4).late(1).firstCycle()).toStrictEqual(sequence(1, 2, 0, 3).firstCycle());
   });
-  describe('defragmentHaps', () => {
-    it('Can merge two touching haps with same whole and value', () => {
-      expect(stack(pure('a').mask(1, 0), pure('a').mask(0, 1)).defragmentHaps().firstCycle().length).toStrictEqual(1);
-    });
-    it('Doesnt merge two overlapping haps', () => {
-      expect(
-        stack(pure('a').mask(1, 1, 0), pure('a').mask(0, 1))
-          .defragmentHaps()
-          .firstCycle().length,
-      ).toStrictEqual(2);
-    });
-    it('Doesnt merge two touching haps with different values', () => {
-      expect(stack(pure('a').mask(1, 0), pure('b').mask(0, 1)).defragmentHaps().firstCycle().length).toStrictEqual(2);
-    });
-    it('Doesnt merge two touching haps with different wholes', () => {
-      expect(stack(sequence('a', silence), pure('a').mask(0, 1)).defragmentHaps().firstCycle().length).toStrictEqual(2);
-    });
+});
+describe('binaryN', () => {
+  it('Can make a binary pattern from a decimal', () => {
+    expect(binaryN(55532).firstCycle()).toStrictEqual(
+      sequence(1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0).firstCycle(),
+    );
   });
-  describe('press', () => {
-    it('Can syncopate events', () => {
-      sameFirst(sequence('a', 'b', 'c', 'd').press(), sequence(silence, 'a', silence, 'b', silence, 'c', silence, 'd'));
-    });
+  it('Can make a binary pattern from patterned inputs', () => {
+    expect(binaryN(pure(0x1337), pure(14)).firstCycle()).toStrictEqual(
+      sequence(0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1).firstCycle(),
+    );
   });
-  /*describe('composable functions', () => {
-    it('Can compose functions', () => {
-      sameFirst(sequence(3, 4).fast(2).rev().fast(2), fast(2).rev().fast(2)(sequence(3, 4)));
-    });
-    it('Can compose by method chaining operators with controls', () => {
-      sameFirst(s('bd').apply(set.n(3).fast(2)), s('bd').set.n(3).fast(2));
-    });
-    it('Can compose by method chaining operators and alignments with controls', () => {
-      sameFirst(s('bd').apply(set.in.n(3).fast(2)), s('bd').set.n(3).fast(2));
-      //      sameFirst(s('bd').apply(set.squeeze.n(3).fast(2)), s('bd').set.squeeze.n(3).fast(2));
-    });
+});
+describe('ribbon', () => {
+  it('Can ribbon', () => {
+    expect(cat(0, 1, 2, 3, 4, 5, 6, 7).ribbon(2, 4).fast(4).firstCycle()).toStrictEqual(
+      sequence(2, 3, 4, 5).firstCycle(),
+    );
   });
-  describe('weave', () => {
-    it('Can distribute patterns along a pattern', () => {
-      sameFirst(n(0, 1).weave(2, s('bd', silence), s(silence, 'sd')), sequence(s('bd').n(0), s('sd').n(1)));
-    });
+});
+describe('linger', () => {
+  it('Can linger on the first quarter of a cycle', () => {
+    expect(sequence(0, 1, 2, 3, 4, 5, 6, 7).linger(0.25).firstCycle()).toStrictEqual(
+      sequence(0, 1, 0, 1, 0, 1, 0, 1).firstCycle(),
+    );
   });
-  */
-  describe('chunk', () => {
-    it('Processes each cycle of the source pattern multiple times, once for each chunk', () => {
-      expect(sequence(0, 1, 2, 3).slow(2).chunk(2, add(10)).fast(4).firstCycleValues).toStrictEqual([
-        10, 1, 0, 11, 12, 3, 2, 13,
-      ]);
-    });
+});
+describe('alignments', () => {
+  it('Can squeeze arguments', () => {
+    expect(sequence(1, 2).add.squeeze(4, 5).firstCycle()).toStrictEqual(sequence(5, 6, 6, 7).firstCycle());
   });
-  describe('fastChunk', () => {
-    it('Unlike chunk, cycles of the source pattern proceed cycle-by-cycle', () => {
-      expect(sequence(0, 1, 2, 3).slow(2).fastChunk(2, add(10)).fast(4).firstCycleValues).toStrictEqual([
-        10, 1, 2, 13, 10, 1, 2, 13,
-      ]);
-    });
+});
+describe('defragmentHaps', () => {
+  it('Can merge two touching haps with same whole and value', () => {
+    expect(stack(pure('a').mask(1, 0), pure('a').mask(0, 1)).defragmentHaps().firstCycle().length).toStrictEqual(1);
   });
-  describe('repeatCycles', () => {
-    it('Repeats each cycle of the source pattern the given number of times', () => {
-      expect(slowcat(0, 1).repeatCycles(2).fast(6).firstCycleValues).toStrictEqual([0, 0, 1, 1, 0, 0]);
-    });
+  it('Doesnt merge two overlapping haps', () => {
+    expect(
+      stack(pure('a').mask(1, 1, 0), pure('a').mask(0, 1))
+        .defragmentHaps()
+        .firstCycle().length,
+    ).toStrictEqual(2);
   });
-  describe('inhabit', () => {
-    it('Can pattern named patterns', () => {
-      expect(
-        sameFirst(
-          sequence('a', 'b', stack('a', 'b')).inhabit({ a: sequence(1, 2), b: sequence(10, 20, 30) }),
-          sequence([1, 2], [10, 20, 30], stack([1, 2], [10, 20, 30])),
-        ),
-      );
-    });
-    it('Can pattern indexed patterns', () => {
-      expect(
-        sameFirst(
-          sequence('0', '1', stack('0', '1')).inhabit([sequence(1, 2), sequence(10, 20, 30)]),
-          sequence([1, 2], [10, 20, 30], stack([1, 2], [10, 20, 30])),
-        ),
-      );
-    });
+  it('Doesnt merge two touching haps with different values', () => {
+    expect(stack(pure('a').mask(1, 0), pure('b').mask(0, 1)).defragmentHaps().firstCycle().length).toStrictEqual(2);
   });
-  describe('pick', () => {
-    it('Can pattern named patterns', () => {
-      expect(
-        sameFirst(
-          sequence('a', 'b', 'a', stack('a', 'b')).pick({ a: sequence(1, 2, 3, 4), b: sequence(10, 20, 30, 40) }),
-          sequence(1, 20, 3, stack(4, 40)),
-        ),
-      );
-    });
-    it('Can pattern indexed patterns', () => {
-      expect(
-        sameFirst(
-          sequence(0, 1, 0, stack(0, 1)).pick([sequence(1, 2, 3, 4), sequence(10, 20, 30, 40)]),
-          sequence(1, 20, 3, stack(4, 40)),
-        ),
-      );
-    });
-    it('Clamps indexes', () => {
-      expect(
-        sameFirst(sequence(0, 1, 2, 3).pick([sequence(1, 2, 3, 4), sequence(10, 20, 30, 40)]), sequence(1, 20, 30, 40)),
-      );
-    });
-    it('Is backwards compatible', () => {
-      expect(
-        sameFirst(
-          pick([sequence('a', 'b'), sequence('c', 'd')], sequence(0, 1)),
-          pick(sequence(0, 1), [sequence('a', 'b'), sequence('c', 'd')]),
-        ),
-      );
-    });
-    it('Can pick values from a pattern of objects', () => {
-      const pat = slowcat({ s: 'bd', speed: 2 }, { s: 'cp', speed: 3 });
-      expect(
-        pure('speed')
-          .pick(pat)
-          .queryArc(0, 2)
-          .map((hap) => hap.value),
-      ).toStrictEqual([2, 3]);
-    });
+  it('Doesnt merge two touching haps with different wholes', () => {
+    expect(stack(sequence('a', silence), pure('a').mask(0, 1)).defragmentHaps().firstCycle().length).toStrictEqual(2);
   });
-  describe('pickmod', () => {
-    it('Wraps indexes', () => {
-      expect(
-        sameFirst(
-          sequence(0, 1, 2, 3).pickmod([sequence(1, 2, 3, 4), sequence(10, 20, 30, 40)]),
-          sequence(1, 20, 3, 40),
-        ),
-      );
-    });
+});
+describe('press', () => {
+  it('Can syncopate events', () => {
+    sameFirst(sequence('a', 'b', 'c', 'd').press(), sequence(silence, 'a', silence, 'b', silence, 'c', silence, 'd'));
   });
+});
+/*describe('composable functions', () => {
+  it('Can compose functions', () => {
+    sameFirst(sequence(3, 4).fast(2).rev().fast(2), fast(2).rev().fast(2)(sequence(3, 4)));
+  });
+  it('Can compose by method chaining operators with controls', () => {
+    sameFirst(s('bd').apply(set.n(3).fast(2)), s('bd').set.n(3).fast(2));
+  });
+  it('Can compose by method chaining operators and alignments with controls', () => {
+    sameFirst(s('bd').apply(set.in.n(3).fast(2)), s('bd').set.n(3).fast(2));
+    //      sameFirst(s('bd').apply(set.squeeze.n(3).fast(2)), s('bd').set.squeeze.n(3).fast(2));
+  });
+});
+describe('weave', () => {
+  it('Can distribute patterns along a pattern', () => {
+    sameFirst(n(0, 1).weave(2, s('bd', silence), s(silence, 'sd')), sequence(s('bd').n(0), s('sd').n(1)));
+  });
+});
+*/
+describe('chunk', () => {
+  it('Processes each cycle of the source pattern multiple times, once for each chunk', () => {
+    expect(sequence(0, 1, 2, 3).slow(2).chunk(2, add(10)).fast(4).firstCycleValues).toStrictEqual([
+      10, 1, 0, 11, 12, 3, 2, 13,
+    ]);
+  });
+});
+describe('fastChunk', () => {
+  it('Unlike chunk, cycles of the source pattern proceed cycle-by-cycle', () => {
+    expect(sequence(0, 1, 2, 3).slow(2).fastChunk(2, add(10)).fast(4).firstCycleValues).toStrictEqual([
+      10, 1, 2, 13, 10, 1, 2, 13,
+    ]);
+  });
+});
+describe('repeatCycles', () => {
+  it('Repeats each cycle of the source pattern the given number of times', () => {
+    expect(slowcat(0, 1).repeatCycles(2).fast(6).firstCycleValues).toStrictEqual([0, 0, 1, 1, 0, 0]);
+  });
+});
+describe('inhabit', () => {
+  it('Can pattern named patterns', () => {
+    expect(
+      sameFirst(
+        sequence('a', 'b', stack('a', 'b')).inhabit({ a: sequence(1, 2), b: sequence(10, 20, 30) }),
+        sequence([1, 2], [10, 20, 30], stack([1, 2], [10, 20, 30])),
+      ),
+    );
+  });
+  it('Can pattern indexed patterns', () => {
+    expect(
+      sameFirst(
+        sequence('0', '1', stack('0', '1')).inhabit([sequence(1, 2), sequence(10, 20, 30)]),
+        sequence([1, 2], [10, 20, 30], stack([1, 2], [10, 20, 30])),
+      ),
+    );
+  });
+});
+describe('pick', () => {
+  it('Can pattern named patterns', () => {
+    expect(
+      sameFirst(
+        sequence('a', 'b', 'a', stack('a', 'b')).pick({ a: sequence(1, 2, 3, 4), b: sequence(10, 20, 30, 40) }),
+        sequence(1, 20, 3, stack(4, 40)),
+      ),
+    );
+  });
+  it('Can pattern indexed patterns', () => {
+    expect(
+      sameFirst(
+        sequence(0, 1, 0, stack(0, 1)).pick([sequence(1, 2, 3, 4), sequence(10, 20, 30, 40)]),
+        sequence(1, 20, 3, stack(4, 40)),
+      ),
+    );
+  });
+  it('Clamps indexes', () => {
+    expect(
+      sameFirst(sequence(0, 1, 2, 3).pick([sequence(1, 2, 3, 4), sequence(10, 20, 30, 40)]), sequence(1, 20, 30, 40)),
+    );
+  });
+  it('Is backwards compatible', () => {
+    expect(
+      sameFirst(
+        pick([sequence('a', 'b'), sequence('c', 'd')], sequence(0, 1)),
+        pick(sequence(0, 1), [sequence('a', 'b'), sequence('c', 'd')]),
+      ),
+    );
+  });
+  it('Can pick values from a pattern of objects', () => {
+    const pat = slowcat({ s: 'bd', speed: 2 }, { s: 'cp', speed: 3 });
+    expect(
+      pure('speed')
+        .pick(pat)
+        .queryArc(0, 2)
+        .map((hap) => hap.value),
+    ).toStrictEqual([2, 3]);
+  });
+});
+describe('pickmod', () => {
+  it('Wraps indexes', () => {
+    expect(
+      sameFirst(
+        sequence(0, 1, 2, 3).pickmod([sequence(1, 2, 3, 4), sequence(10, 20, 30, 40)]),
+        sequence(1, 20, 3, 40),
+      ),
+    );
+  });
+});
 
-  describe('_steps', () => {
-    it('Is correctly preserved/calculated through transformations', () => {
-      expect(sequence(0, 1, 2, 3).linger(4)._steps).toStrictEqual(Fraction(4));
-      expect(sequence(0, 1, 2, 3).iter(4)._steps).toStrictEqual(Fraction(4));
-      expect(sequence(0, 1, 2, 3).fast(4)._steps).toStrictEqual(Fraction(4));
-      expect(sequence(0, 1, 2, 3).rev()._steps).toStrictEqual(Fraction(4));
-      expect(sequence(1).segment(10)._steps).toStrictEqual(Fraction(10));
-      expect(sequence(1, 0, 1).invert()._steps).toStrictEqual(Fraction(3));
-      expect(
-        pure((x) => x + 1)
-          .setSteps(3)
-          .appBoth(pure(1).setSteps(2))._steps,
-      ).toStrictEqual(Fraction(6));
-      expect(
-        pure((x) => x + 1)
-          .setSteps(undefined)
-          .appBoth(pure(1).setSteps(2))._steps,
-      ).toStrictEqual(Fraction(2));
-      expect(
-        pure((x) => x + 1)
-          .setSteps(3)
-          .appBoth(pure(1).setSteps(undefined))._steps,
-      ).toStrictEqual(Fraction(3));
-      expect(stack(fastcat(0, 1, 2), fastcat(3, 4))._steps).toStrictEqual(Fraction(6));
-      expect(stack(fastcat(0, 1, 2), fastcat(3, 4).setSteps(undefined))._steps).toStrictEqual(Fraction(3));
-      expect(stackLeft(fastcat(0, 1, 2, 3), fastcat(3, 4))._steps).toStrictEqual(Fraction(4));
-      expect(stackRight(fastcat(0, 1, 2), fastcat(3, 4))._steps).toStrictEqual(Fraction(3));
-      // maybe this should double when they are either all even or all odd
-      expect(stackCentre(fastcat(0, 1, 2), fastcat(3, 4))._steps).toStrictEqual(Fraction(3));
-      expect(stackCenter(fastcat(0, 1, 2), fastcat(3, 4))._steps).toStrictEqual(Fraction(3));
-      expect(fastcat(0, 1).ply(3)._steps).toStrictEqual(Fraction(6));
-      expect(fastcat(0, 1).setSteps(undefined).ply(3)._steps).toStrictEqual(undefined);
-      expect(fastcat(0, 1).fast(3)._steps).toStrictEqual(Fraction(2));
-      expect(fastcat(0, 1).setSteps(undefined).fast(3)._steps).toStrictEqual(undefined);
-    });
+describe('_steps', () => {
+  it('Is correctly preserved/calculated through transformations', () => {
+    expect(sequence(0, 1, 2, 3).linger(4)._steps).toStrictEqual(Fraction(4));
+    expect(sequence(0, 1, 2, 3).iter(4)._steps).toStrictEqual(Fraction(4));
+    expect(sequence(0, 1, 2, 3).fast(4)._steps).toStrictEqual(Fraction(4));
+    expect(sequence(0, 1, 2, 3).rev()._steps).toStrictEqual(Fraction(4));
+    expect(sequence(1).segment(10)._steps).toStrictEqual(Fraction(10));
+    expect(sequence(1, 0, 1).invert()._steps).toStrictEqual(Fraction(3));
+    expect(
+      pure((x) => x + 1)
+        .setSteps(3)
+        .appBoth(pure(1).setSteps(2))._steps,
+    ).toStrictEqual(Fraction(6));
+    expect(
+      pure((x) => x + 1)
+        .setSteps(undefined)
+        .appBoth(pure(1).setSteps(2))._steps,
+    ).toStrictEqual(Fraction(2));
+    expect(
+      pure((x) => x + 1)
+        .setSteps(3)
+        .appBoth(pure(1).setSteps(undefined))._steps,
+    ).toStrictEqual(Fraction(3));
+    expect(stack(fastcat(0, 1, 2), fastcat(3, 4))._steps).toStrictEqual(Fraction(6));
+    expect(stack(fastcat(0, 1, 2), fastcat(3, 4).setSteps(undefined))._steps).toStrictEqual(Fraction(3));
+    expect(stackLeft(fastcat(0, 1, 2, 3), fastcat(3, 4))._steps).toStrictEqual(Fraction(4));
+    expect(stackRight(fastcat(0, 1, 2), fastcat(3, 4))._steps).toStrictEqual(Fraction(3));
+    // maybe this should double when they are either all even or all odd
+    expect(stackCentre(fastcat(0, 1, 2), fastcat(3, 4))._steps).toStrictEqual(Fraction(3));
+    expect(stackCenter(fastcat(0, 1, 2), fastcat(3, 4))._steps).toStrictEqual(Fraction(3));
+    expect(fastcat(0, 1).ply(3)._steps).toStrictEqual(Fraction(6));
+    expect(fastcat(0, 1).setSteps(undefined).ply(3)._steps).toStrictEqual(undefined);
+    expect(fastcat(0, 1).fast(3)._steps).toStrictEqual(Fraction(2));
+    expect(fastcat(0, 1).setSteps(undefined).fast(3)._steps).toStrictEqual(undefined);
   });
-  describe('stepcat', () => {
-    it('can cat', () => {
-      expect(sameFirst(stepcat(fastcat(0, 1, 2, 3), fastcat(4, 5)), fastcat(0, 1, 2, 3, 4, 5)));
-      expect(sameFirst(stepcat(pure(1), pure(2), pure(3)), fastcat(1, 2, 3)));
-    });
-    it('calculates undefined steps as the average', () => {
-      expect(sameFirst(stepcat(pure(1), pure(2), pure(3).setSteps(undefined)), fastcat(1, 2, 3)));
-    });
-    it('works with auto-reified values', () => {
-      expect(sameFirst(stepcat(expand(3, 'bd'), 'rim'), stepcat(expand(3, 'bd'), pure('rim'))));
-    });
+});
+describe('stepcat', () => {
+  it('can cat', () => {
+    expect(sameFirst(stepcat(fastcat(0, 1, 2, 3), fastcat(4, 5)), fastcat(0, 1, 2, 3, 4, 5)));
+    expect(sameFirst(stepcat(pure(1), pure(2), pure(3)), fastcat(1, 2, 3)));
   });
-  describe('shrink', () => {
-    it('can shrink', () => {
-      expect(sameFirst(sequence(0, 1, 2, 3, 4).shrink(1), sequence(0, 1, 2, 3, 4, 1, 2, 3, 4, 2, 3, 4, 3, 4, 4)));
-    });
-    it('can shrink backwards', () => {
-      expect(sameFirst(sequence(0, 1, 2, 3, 4).shrink(-1), sequence(0, 1, 2, 3, 4, 0, 1, 2, 3, 0, 1, 2, 0, 1, 0)));
-    });
+  it('calculates undefined steps as the average', () => {
+    expect(sameFirst(stepcat(pure(1), pure(2), pure(3).setSteps(undefined)), fastcat(1, 2, 3)));
   });
-  describe('grow', () => {
-    it('can grow', () => {
-      expect(sameFirst(sequence(0, 1, 2, 3, 4).grow(1), sequence(0, 0, 1, 0, 1, 2, 0, 1, 2, 3, 0, 1, 2, 3, 4)));
-    });
-    it('can grow backwards', () => {
-      expect(sameFirst(sequence(0, 1, 2, 3, 4).grow(-1), sequence(4, 3, 4, 2, 3, 4, 1, 2, 3, 4, 0, 1, 2, 3, 4)));
-    });
+  it('works with auto-reified values', () => {
+    expect(sameFirst(stepcat(expand(3, 'bd'), 'rim'), stepcat(expand(3, 'bd'), pure('rim'))));
   });
-  describe('take and drop', () => {
-    it('can take from the left', () => {
-      expect(sameFirst(sequence(0, 1, 2, 3, 4).take(2), sequence(0, 1)));
-    });
-    it('can drop from the left', () => {
-      expect(sameFirst(sequence(0, 1, 2, 3, 4).drop(2), sequence(2, 3, 4)));
-    });
-    it('can take from the right', () => {
-      expect(sameFirst(sequence(0, 1, 2, 3, 4).take(-2), sequence(3, 4)));
-    });
-    it('can drop from the right', () => {
-      expect(sameFirst(sequence(0, 1, 2, 3, 4).drop(-2), sequence(0, 1, 2)));
-    });
-    it('can drop nothing', () => {
-      expect(sameFirst(pure('a').drop(0), pure('a')));
-    });
-    it('can drop nothing, repeatedly', () => {
-      expect(sameFirst(pure('a').drop(0, 0), fastcat('a', 'a')));
-      for (let i = 0; i < 100; ++i) {
-        expect(sameFirst(pure('a').drop(...Array(i).fill(0)), fastcat(...Array(i).fill('a'))));
-      }
-    });
+});
+describe('shrink', () => {
+  it('can shrink', () => {
+    expect(sameFirst(sequence(0, 1, 2, 3, 4).shrink(1), sequence(0, 1, 2, 3, 4, 1, 2, 3, 4, 2, 3, 4, 3, 4, 4)));
   });
-  describe('expand', () => {
-    it('can expand four things in half', () => {
-      expect(
-        sameFirst(sequence(0, 1, 2, 3).expand(1, 0.5), stepcat(sequence(0, 1, 2, 3), sequence(0, 1, 2, 3).expand(0.5))),
-      );
-    });
-    it('can expand five things in half', () => {
-      expect(
-        sameFirst(
-          sequence(0, 1, 2, 3, 4).expand(1, 0.5),
-          stepcat(sequence(0, 1, 2, 3, 4), sequence(0, 1, 2, 3, 4).expand(0.5)),
-        ),
-      );
-    });
+  it('can shrink backwards', () => {
+    expect(sameFirst(sequence(0, 1, 2, 3, 4).shrink(-1), sequence(0, 1, 2, 3, 4, 0, 1, 2, 3, 0, 1, 2, 0, 1, 0)));
   });
-  describe('stepJoin', () => {
-    it('can join a pattern with steps of 2', () => {
-      expect(
-        sameFirst(
-          sequence(pure(pure('a')), pure(pure('b').setSteps(2))).stepJoin(),
-          stepcat(pure('a'), pure('b').setSteps(2)),
-        ),
-      );
-    });
-    it('can join a pattern with steps of 0.5', () => {
-      expect(
-        sameFirst(
-          sequence(pure(pure('a')), pure(pure('b').setSteps(0.5))).stepJoin(),
-          stepcat(pure('a'), pure('b').setSteps(0.5)),
-        ),
-      );
-    });
+});
+describe('grow', () => {
+  it('can grow', () => {
+    expect(sameFirst(sequence(0, 1, 2, 3, 4).grow(1), sequence(0, 0, 1, 0, 1, 2, 0, 1, 2, 3, 0, 1, 2, 3, 4)));
   });
-  describe('bite', () => {
-    it('works with uneven patterns', () => {
+  it('can grow backwards', () => {
+    expect(sameFirst(sequence(0, 1, 2, 3, 4).grow(-1), sequence(4, 3, 4, 2, 3, 4, 1, 2, 3, 4, 0, 1, 2, 3, 4)));
+  });
+});
+describe('take and drop', () => {
+  it('can take from the left', () => {
+    expect(sameFirst(sequence(0, 1, 2, 3, 4).take(2), sequence(0, 1)));
+  });
+  it('can drop from the left', () => {
+    expect(sameFirst(sequence(0, 1, 2, 3, 4).drop(2), sequence(2, 3, 4)));
+  });
+  it('can take from the right', () => {
+    expect(sameFirst(sequence(0, 1, 2, 3, 4).take(-2), sequence(3, 4)));
+  });
+  it('can drop from the right', () => {
+    expect(sameFirst(sequence(0, 1, 2, 3, 4).drop(-2), sequence(0, 1, 2)));
+  });
+  it('can drop nothing', () => {
+    expect(sameFirst(pure('a').drop(0), pure('a')));
+  });
+  it('can drop nothing, repeatedly', () => {
+    expect(sameFirst(pure('a').drop(0, 0), fastcat('a', 'a')));
+    for (let i = 0; i < 100; ++i) {
+      expect(sameFirst(pure('a').drop(...Array(i).fill(0)), fastcat(...Array(i).fill('a'))));
+    }
+  });
+});
+describe('expand', () => {
+  it('can expand four things in half', () => {
+    expect(
+      sameFirst(sequence(0, 1, 2, 3).expand(1, 0.5), stepcat(sequence(0, 1, 2, 3), sequence(0, 1, 2, 3).expand(0.5))),
+    );
+  });
+  it('can expand five things in half', () => {
+    expect(
       sameFirst(
-        fastcat(slowcat('a', 'b', 'c', 'd', 'e'), slowcat(1, 2, 3, 4, 5))
-          .bite(2, stepcat(pure(0), pure(1).expand(2)))
-          .fast(5),
-        stepcat(slowcat('a', 'b', 'c', 'd', 'e'), slowcat(1, 2, 3, 4, 5).expand(2)).fast(5),
-      );
-    });
+        sequence(0, 1, 2, 3, 4).expand(1, 0.5),
+        stepcat(sequence(0, 1, 2, 3, 4), sequence(0, 1, 2, 3, 4).expand(0.5)),
+      ),
+    );
   });
-  describe('isobite', () => {
-    it('can play a melody with a structure', () => {
+});
+describe('stepJoin', () => {
+  it('can join a pattern with steps of 2', () => {
+    expect(
       sameFirst(
-        slowcat(0, 1, 2, 3, 4, 5).isobite(fastcat(true, silence, [true, true]).fast(2)),
-        fastcat(0, silence, [1, 2], 3, silence, [4, 5]),
-      );
-    });
-    it('syncopates over multiple cycles if the number of haps in the patterns differ', () => {
-      sameFirstX(
-        4,
-        slowcat(0, 1, 2, 3).isobite(fastcat(true, [true, true])),
-        slowcat(0, [1, 2], 3, [0, 1], 2, [3, 0], 1, [2, 3]).fast(2),
-      );
-    });
+        sequence(pure(pure('a')), pure(pure('b').setSteps(2))).stepJoin(),
+        stepcat(pure('a'), pure('b').setSteps(2)),
+      ),
+    );
   });
-  describe('unjoin', () => {
-    it('destructures a pattern into subcycles', () => {
+  it('can join a pattern with steps of 0.5', () => {
+    expect(
       sameFirst(
-        fastcat('a', 'b', 'c', 'd')
-          .unjoin(fastcat(true, fastcat(true, true)))
-          .fmap(fast(2))
-          .join(),
-        fastcat('a', 'b', 'a', 'b', 'c', 'c', 'd', 'd'),
-      );
-    });
+        sequence(pure(pure('a')), pure(pure('b').setSteps(0.5))).stepJoin(),
+        stepcat(pure('a'), pure('b').setSteps(0.5)),
+      ),
+    );
   });
-  describe('into', () => {
-    it('applies a function to subcycles of a pattern', () => {
-      sameFirst(
-        fastcat('a', 'b', 'c', 'd').into(fastcat(fastcat('true', 'true'), 'true'), fast(2)),
-        fastcat('a', 'a', 'b', 'b', 'c', 'd', 'c', 'd'),
-      );
-    });
+});
+describe('bite', () => {
+  it('works with uneven patterns', () => {
+    sameFirst(
+      fastcat(slowcat('a', 'b', 'c', 'd', 'e'), slowcat(1, 2, 3, 4, 5))
+        .bite(2, stepcat(pure(0), pure(1).expand(2)))
+        .fast(5),
+      stepcat(slowcat('a', 'b', 'c', 'd', 'e'), slowcat(1, 2, 3, 4, 5).expand(2)).fast(5),
+    );
   });
-  describe('chunkinto', () => {
-    it('chunks into subcycles', () => {
-      sameFirst(
-        fastcat('a', 'b', 'c').chunkInto(3, fast(2)).fast(3),
-        fastcat(fastcat('a', 'a'), 'b', 'c', 'a', fastcat('b', 'b'), 'c', 'a', 'b', fastcat('c', 'c')),
-      );
-    });
+});
+describe('isobite', () => {
+  it('can play a melody with a structure', () => {
+    sameFirst(
+      slowcat(0, 1, 2, 3, 4, 5).isobite(fastcat(true, silence, [true, true]).fast(2)),
+      fastcat(0, silence, [1, 2], 3, silence, [4, 5]),
+    );
   });
-  describe('chunkbackinto', () => {
-    it('chunks into subcycles backwards', () => {
-      sameFirst(
-        fastcat('a', 'b', 'c').chunkBackInto(3, fast(2)).fast(3),
-        fastcat('a', 'b', fastcat('c', 'c'), 'a', fastcat('b', 'b'), 'c', fastcat('a', 'a'), 'b', 'c'),
-      );
-    });
+  it('syncopates over multiple cycles if the number of haps in the patterns differ', () => {
+    sameFirstX(
+      4,
+      slowcat(0, 1, 2, 3).isobite(fastcat(true, [true, true])),
+      slowcat(0, [1, 2], 3, [0, 1], 2, [3, 0], 1, [2, 3]).fast(2),
+    );
   });
-  describe('log', () => {
-    it('logs to console', () => {
-      const mockConsoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
-      const pattern = pure('a').log();
-      const haps = pattern.queryArc(0, 1);
+});
+describe('unjoin', () => {
+  it('destructures a pattern into subcycles', () => {
+    sameFirst(
+      fastcat('a', 'b', 'c', 'd')
+        .unjoin(fastcat(true, fastcat(true, true)))
+        .fmap(fast(2))
+        .join(),
+      fastcat('a', 'b', 'a', 'b', 'c', 'c', 'd', 'd'),
+    );
+  });
+});
+describe('into', () => {
+  it('applies a function to subcycles of a pattern', () => {
+    sameFirst(
+      fastcat('a', 'b', 'c', 'd').into(fastcat(fastcat('true', 'true'), 'true'), fast(2)),
+      fastcat('a', 'a', 'b', 'b', 'c', 'd', 'c', 'd'),
+    );
+  });
+});
+describe('chunkinto', () => {
+  it('chunks into subcycles', () => {
+    sameFirst(
+      fastcat('a', 'b', 'c').chunkInto(3, fast(2)).fast(3),
+      fastcat(fastcat('a', 'a'), 'b', 'c', 'a', fastcat('b', 'b'), 'c', 'a', 'b', fastcat('c', 'c')),
+    );
+  });
+});
+describe('chunkbackinto', () => {
+  it('chunks into subcycles backwards', () => {
+    sameFirst(
+      fastcat('a', 'b', 'c').chunkBackInto(3, fast(2)).fast(3),
+      fastcat('a', 'b', fastcat('c', 'c'), 'a', fastcat('b', 'b'), 'c', fastcat('a', 'a'), 'b', 'c'),
+    );
+  });
+});
+describe('log', () => {
+  it('logs to console', () => {
+    const mockConsoleLog = vi.spyOn(console, 'log').mockImplementation(() => { });
+    const pattern = pure('a').log();
+    const haps = pattern.queryArc(0, 1);
 
-      // Force a trigger
-      haps.forEach((hap) => {
-        hap.context?.onSchedule?.(hap);
-      });
-
-      expect(mockConsoleLog).toHaveBeenCalledWith(
-        '%c[hap] 0/1 → 1/1: a',
-        'background-color: black;color:white;border-radius:15px',
-      );
-      mockConsoleLog.mockRestore();
+    // Force a trigger
+    haps.forEach((hap) => {
+      hap.context?.onSchedule?.(hap);
     });
+
+    expect(mockConsoleLog).toHaveBeenCalledWith(
+      '%c[hap] 0/1 → 1/1: a',
+      'background-color: black;color:white;border-radius:15px',
+    );
+    mockConsoleLog.mockRestore();
   });
-  describe('logValues', () => {
-    it('logs values to console', () => {
-      const mockConsoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
-      const pattern = pure({ s: 'bd', speed: 2 }).logValues();
-      const haps = pattern.queryArc(0, 1);
+});
+describe('logValues', () => {
+  it('logs values to console', () => {
+    const mockConsoleLog = vi.spyOn(console, 'log').mockImplementation(() => { });
+    const pattern = pure({ s: 'bd', speed: 2 }).logValues();
+    const haps = pattern.queryArc(0, 1);
 
-      // Force a trigger
-      haps.forEach((hap) => {
-        hap.context?.onSchedule?.(hap);
-      });
-
-      expect(mockConsoleLog).toHaveBeenCalledWith(
-        '%c[hap] s:bd speed:2',
-        'background-color: black;color:white;border-radius:15px',
-      );
-      mockConsoleLog.mockRestore();
+    // Force a trigger
+    haps.forEach((hap) => {
+      hap.context?.onSchedule?.(hap);
     });
+
+    expect(mockConsoleLog).toHaveBeenCalledWith(
+      '%c[hap] s:bd speed:2',
+      'background-color: black;color:white;border-radius:15px',
+    );
+    mockConsoleLog.mockRestore();
   });
+});
 });

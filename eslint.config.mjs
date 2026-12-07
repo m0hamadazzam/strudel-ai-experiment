@@ -1,19 +1,7 @@
-import _import from 'eslint-plugin-import';
-import { fixupPluginRules } from '@eslint/compat';
+import importPlugin from 'eslint-plugin-import';
 import globals from 'globals';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
-import { FlatCompat } from '@eslint/eslintrc';
 import { jsdoc } from 'eslint-plugin-jsdoc';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all,
-});
 
 export default [
   {
@@ -46,15 +34,12 @@ export default [
       '**/samples',
     ],
   },
-  ...compat.extends('eslint:recommended').map((config) => ({
-    ...config,
-    files: ['**/*.mjs', '**/*.js'],
-  })),
   {
+    ...js.configs.recommended,
     files: ['**/*.mjs', '**/*.js'],
 
     plugins: {
-      import: fixupPluginRules(_import),
+      import: importPlugin,
     },
 
     languageOptions: {
