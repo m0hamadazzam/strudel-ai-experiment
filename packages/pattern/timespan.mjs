@@ -14,7 +14,7 @@ export class TimeSpan {
 
   get spanCycles() {
     const spans = [];
-    var begin = this.begin;
+    let begin = this.begin;
     const end = this.end;
     const end_sam = end.sam();
 

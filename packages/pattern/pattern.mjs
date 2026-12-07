@@ -688,14 +688,14 @@ export class Pattern {
 
     return pat.withHaps((haps) => {
       const result = [];
-      for (var i = 0; i < haps.length; ++i) {
-        var searching = true;
-        var a = haps[i];
+      for (let i = 0; i < haps.length; ++i) {
+        let searching = true;
+        let a = haps[i];
         while (searching) {
           const a_value = JSON.stringify(haps[i].value);
-          var found = false;
+          let found = false;
 
-          for (var j = i + 1; j < haps.length; j++) {
+          for (let j = i + 1; j < haps.length; j++) {
             const b = haps[j];
 
             if (a.whole.equals(b.whole)) {
@@ -739,7 +739,7 @@ export class Pattern {
    * @noAutocomplete
    */
   firstCycle(with_context = false) {
-    var self = this;
+    let self = this;
     if (!with_context) {
       self = self.stripContext();
     }

@@ -64,12 +64,12 @@ async function getPayload(url, label, frameLen = 2048) {
 }
 
 function humanFileSize(bytes, si) {
-  var thresh = si ? 1000 : 1024;
+  let thresh = si ? 1000 : 1024;
   if (bytes < thresh) return bytes + ' B';
-  var units = si
+  let units = si
     ? ['kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
     : ['KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'];
-  var u = -1;
+  let u = -1;
   do {
     bytes /= thresh;
     ++u;

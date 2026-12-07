@@ -110,7 +110,7 @@ async function getBuffer(zone, audioContext) {
     zone.buffer = audioContext.createBuffer(1, decoded.length / 2, zone.sampleRate);
     const float32Array = zone.buffer.getChannelData(0);
     let b1, b2, n;
-    for (var i = 0; i < decoded.length / 2; i++) {
+    for (let i = 0; i < decoded.length / 2; i++) {
       b1 = decoded.charCodeAt(i * 2);
       b2 = decoded.charCodeAt(i * 2 + 1);
       if (b1 < 0) {

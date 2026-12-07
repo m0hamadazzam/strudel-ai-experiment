@@ -29,7 +29,7 @@ const initCache = JSON.stringify({
 let toggleOrig;
 
 function stackTrace() {
-  var err = new Error();
+  let err = new Error();
   const stacktrace = err.stack;
   const lines = stacktrace.split('\n');
   let lineIndex = lines.findIndex((line) => line !== 'Error' && !line.includes('audiograph.mjs'));
@@ -375,7 +375,7 @@ const svgExport = async () => {
   }
 
   // trigger download
-  var blob = new Blob([content], { type: 'image/svg+xml' }),
+  let blob = new Blob([content], { type: 'image/svg+xml' }),
     url = window.URL.createObjectURL(blob);
   a.href = url;
   a.download = 'audiograph.svg';
