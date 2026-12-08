@@ -1,105 +1,73 @@
 # Strudel AI Copilot
 
-A fork of [Strudel](https://strudel.cc), the browser-based live-coding music environment, with an integrated AI copilot. Describe what you want in plain language, and the copilot generates or edits Strudel code, checks it against the Strudel function library, and presents the changes for review in the editor.
+A fork of [Strudel](https://strudel.cc), the browser-based live-coding music environment, with an integrated AI copilot. Describe what you want in plain language, and the copilot generates or edits Strudel code, checks its own work with the real Strudel parser, and shows the changes as a diff you accept or reject.
 
 ![Strudel REPL with AI Copilot sidebar](./website/public/img/strudel-AI.png)
 
 ## How it works
 
-- **Generate → validate → repair → patch:** generated code is checked for unknown functions, unknown sound presets and wrong argument counts. Validation failures trigger a targeted repair pass.
-- **Retrieval over the Strudel knowledge base:** SQLite stores functions, sound presets and example recipes; ChromaDB provides semantic search to ground generation in documented Strudel APIs.
-- **Diff-based edits:** proposed changes arrive as patches you accept or reject per hunk, with a guard against applying stale diffs.
-- **Streaming FastAPI backend:** handles retrieval, generation and validation, with optional tracing via Langfuse.
+The copilot is a small **coding agent**, built the way modern coding agents like Cursor work: the model runs in a loop and uses tools, instead of writing the whole song in one shot.
 
-**Stack:** Python · FastAPI · React · OpenAI API · ChromaDB · SQLite
+- **Tools, not one-shot generation.** The model can `edit_code` (exact find-and-replace), `write_code` (full rewrite), `check_code`, `list_sounds`, `lookup_functions` and `search_docs`. It keeps calling tools until it is done.
+- **It checks and fixes its own work.** Every edit is checked with the real Strudel transpiler (JavaScript + mini-notation). Problems go back to the model, which fixes them before it finishes.
+- **Docs straight from the code.** Function docs come from `doc.json`, which is generated from the JSDoc in `packages/` on every build, so they never drift from what exists. Sound names come from the sounds actually loaded in your browser.
+- **You stay in control.** Edits land in a working copy, not in your song. When the agent finishes, you see a diff in the sidebar and in the editor, can play a preview, and accept or reject each change. Follow-up requests build on changes you have not reviewed yet.
+- **Any model.** Uses the [Vercel AI SDK](https://ai-sdk.dev), so OpenAI and Anthropic models both work (set `AI_MODEL`).
+
+Code map:
+
+- `website/src/pages/api/agent.ts` – the API route (one per agent round).
+- `website/src/agent/` – model choice, system instructions, tools, docs index.
+- `website/src/repl/components/copilot/agent/` – the browser side: tool runner, working copy, diff, `useCopilotAgent` hook.
+
+**Stack:** TypeScript · Astro (with Node adapter) · React · Vercel AI SDK
 
 ## Getting started
 
-> ⚠️ This setup is for **development and learning only**.
-
 ### Prerequisites
 
-- **Node.js** 18+
-- **pnpm** (or npm)
-- **Python** 3.9+
-- **OpenAI API key** (for the copilot)
+- **Node.js** 18+ and **pnpm**
+- An **OpenAI** or **Anthropic** API key
 
-### One-time setup
-
-From the **project root**:
-
-**1. Backend (Python)**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r backend/requirements.txt
-```
-
-Create `backend/.env` with your API key:
-
-```
-OPENAI_API_KEY=sk-...
-```
-
-**2. Frontend (Node)**
+### Setup
 
 ```bash
 pnpm install
 ```
 
-**3. Optional – RAG and knowledge base (recommended)**
+Create `website/.env` (see `website/.env.example`):
 
-So the copilot can use the Strudel function reference and validation:
-
-```bash
-# With .venv activated, from project root
-python -m backend.db.init_db
-python -m backend.scripts.import_data
-python -m backend.scripts.indexing
+```
+OPENAI_API_KEY=sk-...
+# optional:
+# AI_MODEL=openai/gpt-5.1-codex-mini      (default)
+# AI_MODEL=anthropic/claude-sonnet-5-5    (needs ANTHROPIC_API_KEY)
+# AI_REASONING=low                        (low | medium | high)
 ```
 
-- `backend.db.init_db` creates the SQLite DB and tables.
-- `backend.scripts.import_data` imports functions from `doc.json` (must exist at project root; generate with `pnpm run jsdoc-json`).
-- `backend.scripts.indexing` builds the vector store for RAG (requires `OPENAI_API_KEY`).
-
-Details and troubleshooting: [backend/README.md](backend/README.md).
-
-### Run the app
-
-From the project root (macOS/Linux):
+### Run
 
 ```bash
-./start.sh
+pnpm dev
 ```
 
-- Backend: http://localhost:8000  
-- Frontend: http://localhost:4321  
-- Press **Ctrl+C** to stop both.
+Open **http://localhost:4321** and use the copilot sidebar. The agent API runs inside the same app, so there is no second server to start.
 
-Open **http://localhost:4321** and use the copilot sidebar.
-
-**Without the script (e.g. Windows):**
-
-- **Terminal 1 – backend:** `source .venv/bin/activate` then `python -m uvicorn backend.main:app --reload --port 8000`
-- **Terminal 2 – frontend:** `pnpm run start`
+Production build: `pnpm build`, then `node website/dist/server/entry.mjs` (set `HOST` and `PORT` as needed). Pages stay static; only `/api/agent` runs on the server.
 
 ### Testing
 
-Backend tests (venv activated, from project root):
-
 ```bash
-python -m pytest backend/tests -v
+pnpm vitest run website/src/agent website/src/repl/components/copilot
 ```
 
 ### Troubleshooting
 
-- **Backend / copilot does nothing** – Backend may have failed (e.g. missing `OPENAI_API_KEY`). Run it in a separate terminal: `source .venv/bin/activate && python -m uvicorn backend.main:app --reload --port 8000`. In the browser, DevTools (F12) → Network: check for failed requests to `http://localhost:8000/api/copilot/chat`.
-- **"OPENAI_API_KEY not set"** – Add it to `backend/.env`.
-- **Port 8000 or 4321 in use** – Stop the other process or change the port in `start.sh` / uvicorn / Astro.
-- **Copilot returns errors** – Ensure the backend is running and the frontend uses `http://localhost:8000`.
-- **RAG / "not in the knowledge base"** – Run the optional RAG setup (init_db, import_data, indexing). See [backend/README.md](backend/README.md).
-- **Import or indexing fails** – Ensure `doc.json` exists at project root (`pnpm run jsdoc-json`).
+- **"OPENAI_API_KEY is not set on the server"** – add it to `website/.env` and restart `pnpm dev`.
+- **The copilot answers but changes nothing** – it only proposes changes; accept them in the sidebar or the editor.
+- **"The code in the editor changed while the copilot was working"** – you typed while it was editing. Ask again.
+
+> The old Python backend in `backend/` is no longer used by the app and will be removed.
 
 ---
 

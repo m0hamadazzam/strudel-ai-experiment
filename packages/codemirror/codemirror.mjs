@@ -430,6 +430,10 @@ export class StrudelMirror {
   getPatchReviewHunks() {
     return getPatchReviewHunks(this.editor);
   }
+  /** Editor code with all still-pending review hunks applied (what "play" previews). */
+  getCodeWithPendingChanges() {
+    return getPreviewCodeWithPendingHunks(this.editor) ?? this.code;
+  }
   acceptPatchHunk(hunkId) {
     return acceptPatchReviewHunk(this.editor, hunkId);
   }

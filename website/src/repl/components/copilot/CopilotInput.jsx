@@ -14,6 +14,7 @@ import React from 'react';
  * @param {(event: React.ChangeEvent<HTMLTextAreaElement>) => void} props.onChange - Change handler for the textarea.
  * @param {(event: React.KeyboardEvent<HTMLTextAreaElement>) => void} props.onKeyDown - Key handler, typically to submit on Enter.
  * @param {() => void} props.onSend - Callback invoked when the user presses the send button.
+ * @param {() => void} props.onStop - Callback that stops the running answer.
  */
 export default function CopilotInput({
     input,
@@ -23,6 +24,7 @@ export default function CopilotInput({
     onChange,
     onKeyDown,
     onSend,
+    onStop,
 }) {
     return (
         <div className="relative">
@@ -41,29 +43,29 @@ export default function CopilotInput({
                 placeholder={placeholder}
             />
 
-            <button
-                onClick={onSend}
-                disabled={!input.trim() || isLoading}
-                className="
-                absolute right-2 bottom-3 h-8 w-8 rounded-full
-                bg-white text-black disabled:opacity-40
-                disabled:cursor-not-allowed flex items-center
-                justify-center
-            "
-                aria-label="Send"
-                title="Send"
-            >
-                <svg
-                    viewBox="0 0 24 24"
-                    className="h-4 w-4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
+            {isLoading ? (
+                <button
+                    onClick={onStop}
+                    className="absolute right-2 bottom-3 h-8 w-8 rounded-full bg-white text-black flex items-center justify-center"
+                    aria-label="Stop"
+                    title="Stop"
                 >
-                    <path d="M12 19V5" />
-                    <path d="M5 12l7-7 7 7" />
-                </svg>
-            </button>
+                    <span className="h-3 w-3 rounded-sm bg-black" />
+                </button>
+            ) : (
+                <button
+                    onClick={onSend}
+                    disabled={!input.trim()}
+                    className="absolute right-2 bottom-3 h-8 w-8 rounded-full bg-white text-black disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center"
+                    aria-label="Send"
+                    title="Send"
+                >
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M12 19V5" />
+                        <path d="M5 12l7-7 7 7" />
+                    </svg>
+                </button>
+            )}
         </div>
     );
 }

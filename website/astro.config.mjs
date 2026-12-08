@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import node from '@astrojs/node';
 import mdx from '@astrojs/mdx';
 import remarkToc from 'remark-toc';
 import rehypeSlug from 'rehype-slug';
@@ -134,6 +135,9 @@ export default defineConfig({
   ],
   site,
   base,
+  // Pages stay static; only routes with `prerender = false` (the AI agent
+  // endpoint in src/pages/api/agent.ts) run on the Node server.
+  adapter: node({ mode: 'standalone' }),
   vite: {
     plugins: [bundleAudioWorkletPlugin()],
     ssr: {

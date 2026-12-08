@@ -29,22 +29,6 @@ export function formatTokens(n) {
 }
 
 /**
- * Formats an estimated cost in USD into a short human‑readable label.
- *
- * Values lower than $0.01 are shown with higher precision; invalid or negative
- * values return `null` so callers can omit the label entirely.
- *
- * @param {number | null | undefined} cost - Estimated dollar cost for a call.
- * @returns {string | null} Formatted cost label like `~$0.0123`, or `null`.
- */
-export function formatCost(cost) {
-    if (cost == null || typeof cost !== 'number' || Number.isNaN(cost) || cost < 0) return null;
-    if (cost >= 0.01) return `~$${cost.toFixed(2)}`;
-    if (cost > 0) return `~$${cost.toFixed(4)}`;
-    return '~$0.00';
-}
-
-/**
  * Hunk status used while a proposed change is waiting for user review.
  * @type {'pending'}
  */
