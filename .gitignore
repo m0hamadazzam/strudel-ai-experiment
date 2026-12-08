@@ -137,3 +137,5 @@ samples/*
 
 .vscode
 !settings.json
+test-results/
+playwright-report/

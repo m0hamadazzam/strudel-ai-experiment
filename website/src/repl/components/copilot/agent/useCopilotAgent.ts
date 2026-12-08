@@ -65,3 +65,5 @@ export function useCopilotAgent(editorRef: EditorRef) {
     sessionUsage,
   };
 }
+
+export type CopilotAgent = ReturnType<typeof useCopilotAgent>;

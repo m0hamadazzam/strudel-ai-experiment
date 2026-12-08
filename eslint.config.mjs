@@ -177,10 +177,6 @@ export default [
       'import/no-extraneous-dependencies': 'off',
     },
   },
-  {
-    files: ['website/src/repl/components/copilot/ui/*.jsx'],
-    rules: { 'max-lines-per-function': 'warn', complexity: 'warn' },
-  },
   jsdoc({
     files: ['packages/**/*.{js,mjs}'],
     config: 'flat/recommended-error',

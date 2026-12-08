@@ -19,16 +19,23 @@ The hooks path turns on the pre-push hook, which runs `pnpm check`.
 pnpm check
 ```
 
-Runs formatting, lint, typecheck and tests in about 10 seconds. CI runs the same command plus `pnpm build` on every push.
+Runs formatting, lint, typecheck and tests in about 10 seconds. A browser smoke test of the copilot runs separately:
+
+```bash
+pnpm exec playwright install chromium   # once
+pnpm check:e2e
+```
+
+CI runs both, plus `pnpm build`, on every push.
 
 ## Where things live
 
-| Path                                   | What                                                             |
+| Path | What |
 | -------------------------------------- | ---------------------------------------------------------------- |
 | `website/src/pages/api/agent.ts`       | The agent API route                                              |
 | `website/src/agent/`                   | Server side: model, instructions, tools, docs index, rate limits |
-| `website/src/repl/components/copilot/` | Browser side: sidebar UI, agent loop, code checker               |
-| `packages/codemirror/patchReview*`     | Inline diff review in the editor                                 |
+| `website/src/repl/components/copilot/` | Browser side: `ui/` sidebar, `agent/` loop, `check/` code checker |
+| `packages/codemirror/patchReview/`     | Inline diff review in the editor                                 |
 
 ## Code style
 

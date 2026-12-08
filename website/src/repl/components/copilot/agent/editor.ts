@@ -3,6 +3,7 @@ import type { Hunk } from './diff';
 // The parts of StrudelMirror the copilot uses.
 export interface CopilotEditor {
   code: string;
+  editor?: { focus: () => void };
   evaluate?: () => void;
   setPatchReview?: (hunks: Hunk[]) => void;
   clearPatchReview?: () => void;

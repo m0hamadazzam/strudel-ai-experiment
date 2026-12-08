@@ -3,7 +3,7 @@ import Loader from '@src/repl/components/Loader';
 import { BottomPanel, MainPanel, RightPanel } from '@src/repl/components/panel/Panel';
 import UserFacingErrorMessage from '@src/repl/components/UserFacingErrorMessage';
 import { useSettings } from '@src/settings.mjs';
-import AICopilotSidebar from './copilot/ui/AICopilotSidebar';
+import CopilotSidebar from './copilot/ui/Sidebar';
 
 // type Props = {
 //  context: replcontext,
@@ -25,7 +25,7 @@ export default function ReplEditor(Props) {
         <div className="flex overflow-hidden h-full">
           <Code containerRef={containerRef} editorRef={editorRef} init={init} />
           {!isZen && panelPosition === 'right' && <RightPanel context={context} docs={docs} />}
-          {!isZen && <AICopilotSidebar context={context} />}
+          {!isZen && <CopilotSidebar context={context} />}
         </div>
       </div>
       <UserFacingErrorMessage error={error} />
