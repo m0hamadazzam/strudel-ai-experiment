@@ -18,7 +18,8 @@ import {
   initAudio,
 } from '@strudel/webaudio';
 import { setVersionDefaultsFrom } from './util.mjs';
-import { StrudelMirror, defaultSettings } from '@strudel/codemirror';
+import { defaultSettings } from '@strudel/codemirror';
+import { Mirror } from './mirror.mjs';
 import { clearHydra } from '@strudel/hydra';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { parseBoolean, settingsMap, useSettings } from '../settings.mjs';
@@ -74,7 +75,7 @@ export function useReplContext() {
     setActivePattern(getViewingPatternData().id);
     const drawTime = [-2, 2];
     const drawContext = getDrawContext();
-    const editor = new StrudelMirror({
+    const editor = new Mirror({
       sync: isSyncEnabled,
       onSchedule,
       getTime,

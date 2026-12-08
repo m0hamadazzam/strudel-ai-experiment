@@ -19,15 +19,6 @@ import { isAutoCompletionEnabled } from './autocomplete.mjs';
 import { basicSetup } from './basicSetup.mjs';
 import { flash, isFlashEnabled } from './flash.mjs';
 import { highlightMiniLocations, isPatternHighlightingEnabled, updateMiniLocations } from './highlight.mjs';
-import {
-  acceptPatchReviewHunk,
-  clearPatchReviewHunks,
-  getPatchReviewHunks,
-  getPreviewCodeWithPendingHunks,
-  patchReviewExtension,
-  rejectPatchReviewHunk,
-  setPatchReviewHunks,
-} from './patchReview/index.mjs';
 import { editorActions, keybindings } from './keybindings.mjs';
 import { sliderPlugin, updateSliderWidgets } from './slider.mjs';
 import { activateTheme, initTheme, theme } from './themes.mjs';
@@ -110,7 +101,6 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
       syntaxHighlighting(defaultHighlightStyle),
       EditorView.updateListener.of((v) => onChange(v)),
       drawSelection({ cursorBlinkRate: 0 }),
-      patchReviewExtension,
       editorActions.of({ onEvaluate, onStop }),
       Prec.highest(
         keymap.of([
@@ -283,8 +273,7 @@ export class StrudelMirror {
     // draw first frame instantly
     await this.prebaked;
     try {
-      const codeToRun = getPreviewCodeWithPendingHunks(this.editor) ?? this.code;
-      await this.repl.evaluate(codeToRun, false);
+      await this.repl.evaluate(this.code, false);
       this.drawer.invalidate(this.repl.scheduler, -0.001);
       // draw at -0.001 to avoid haps at 0 to be visualized as active
       this.onDraw?.(this.drawer.visibleHaps, -0.001, this.drawer.painters);
@@ -294,8 +283,7 @@ export class StrudelMirror {
   }
   async evaluate(autostart = true) {
     this.flash();
-    const codeToRun = getPreviewCodeWithPendingHunks(this.editor) ?? this.code;
-    await this.repl.evaluate(codeToRun, autostart);
+    await this.repl.evaluate(this.code, autostart);
   }
   async stop() {
     this.repl.scheduler.stop();
@@ -398,25 +386,6 @@ export class StrudelMirror {
     const cursor = this.getCursorLocation();
     this.setCode(this.code + code);
     this.setCursorLocation(cursor);
-  }
-  setPatchReview(hunks) {
-    setPatchReviewHunks(this.editor, hunks);
-  }
-  clearPatchReview() {
-    clearPatchReviewHunks(this.editor);
-  }
-  getPatchReviewHunks() {
-    return getPatchReviewHunks(this.editor);
-  }
-  // Editor code with pending review hunks applied, which is what "play" previews.
-  getCodeWithPendingChanges() {
-    return getPreviewCodeWithPendingHunks(this.editor) ?? this.code;
-  }
-  acceptPatchHunk(hunkId) {
-    return acceptPatchReviewHunk(this.editor, hunkId);
-  }
-  rejectPatchHunk(hunkId) {
-    return rejectPatchReviewHunk(this.editor, hunkId);
   }
 }
 

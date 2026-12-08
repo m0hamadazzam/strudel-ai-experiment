@@ -26,3 +26,14 @@ Tracks: `default` (the starter pattern), `demo` (the 5-layer song in `tools/perf
 
 With a 4x CPU throttle all four tracks also played with 0 long tasks, 0 underruns and 0 late ticks.
 (CDP reports CPU time unscaled under throttling, so only the unthrottled CPU column is comparable.)
+
+## After moving our code out of `packages/` (SM1)
+
+| Track    | CPU   | Long tasks | Underruns | Late ticks |
+| -------- | ----- | ---------- | --------- | ---------- |
+| default  | 7.2%  | 0          | 0         | 0          |
+| demo     | 12.4% | 0          | 0         | 0          |
+| caverave | 14.0% | 0          | 0         | 0          |
+| flatrave | 16.2% | 0          | 0         | 0          |
+
+Load: 89 / 107 / 130 ms, 4392 KB. Same as baseline within noise (repeat runs vary by about ±1 point of CPU).

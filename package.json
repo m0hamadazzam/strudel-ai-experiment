@@ -11,6 +11,7 @@
     "preview": "pnpm --filter @strudel/website preview",
     "smoke": "node tools/smoke.mjs",
     "perf": "node tools/perf/run.mjs",
+    "strudel:npm": "node tools/strudel-npm.mjs",
     "test": "pnpm jsdoc-json && vitest run",
     "test-ui": "pnpm jsdoc-json && vitest --ui",
     "test-coverage": "pnpm jsdoc-json && vitest --coverage",
