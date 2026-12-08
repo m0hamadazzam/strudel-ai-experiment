@@ -57,6 +57,7 @@ All settings live in `website/.env`. See [`website/.env.example`](website/.env.e
 | `RATE_LIMIT_PER_DAY`         | `300`                        | Calls per day for the whole server      |
 | `ALLOWED_ORIGINS`            | same site                    | Extra sites allowed to call the API     |
 | `TRUSTED_PROXY_HOPS`         | `0`                          | Set to `1` behind a host's proxy        |
+| `SENTRY_DSN`                 | off                          | Send server errors to Sentry            |
 
 ## Docker
 

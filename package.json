@@ -9,6 +9,7 @@
     "start": "pnpm dev",
     "build": "pnpm jsdoc-json && pnpm --filter @strudel/website build",
     "preview": "pnpm --filter @strudel/website preview",
+    "smoke": "node tools/smoke.mjs",
     "test": "pnpm jsdoc-json && vitest run",
     "test-ui": "pnpm jsdoc-json && vitest --ui",
     "test-coverage": "pnpm jsdoc-json && vitest --coverage",

@@ -1,4 +1,4 @@
-import { PlusIcon, XMarkIcon } from '@heroicons/react/16/solid';
+import { CodeBracketIcon, PlusIcon, XMarkIcon } from '@heroicons/react/16/solid';
 import { formatTokens } from './format';
 
 interface Props {
@@ -7,6 +7,8 @@ interface Props {
   onNewChat: () => void;
   onClose: () => void;
 }
+
+const SOURCE_URL = 'https://github.com/m0hamadazzam/strudel-ai-experiment';
 
 const iconButton =
   'grid h-7 w-7 place-items-center rounded-md text-foreground/70 hover:bg-lineHighlight hover:text-foreground';
@@ -23,6 +25,16 @@ export default function Header({ totalTokens, canReset, onNewChat, onClose }: Pr
         )}
       </div>
       <div className="flex items-center gap-1">
+        <a
+          href={SOURCE_URL}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Source code (AGPL-3.0)"
+          title="Source code (AGPL-3.0)"
+          className={iconButton}
+        >
+          <CodeBracketIcon className="h-4 w-4" />
+        </a>
         {canReset && (
           <button onClick={onNewChat} aria-label="New chat" title="New chat" className={iconButton}>
             <PlusIcon className="h-4 w-4" />
