@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { guardRequest, RateLimiter, readGuardConfig } from '../../agent/guard';
+import { costOf, readDailyBudget, SpendMeter } from '../../agent/budget';
+import { guardRequest, RateLimiter, readGuardConfig, secondsToMidnightUtc } from '../../agent/guard';
 import { createAgentResponse } from '../../agent/handler';
 import { getModel, MissingKeyError } from '../../agent/model';
 import { parseAgentRequest, parseReasoning } from '../../agent/request';
@@ -9,6 +10,8 @@ export const prerender = false;
 const env = { ...import.meta.env, ...process.env } as Record<string, string | undefined>;
 const guardConfig = readGuardConfig(env);
 const limiter = new RateLimiter();
+const dailyBudget = readDailyBudget(env);
+const spend = new SpendMeter();
 
 const json = (status: number, error: string, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify({ error }), { status, headers: { 'content-type': 'application/json', ...headers } });
@@ -17,6 +20,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const verdict = guardRequest(limiter, request, clientAddress, guardConfig);
   if (!verdict.ok) {
     return json(verdict.status, verdict.error, verdict.retryAfter ? { 'retry-after': String(verdict.retryAfter) } : {});
+  }
+
+  if (spend.exhausted(dailyBudget)) {
+    return json(429, "The copilot has used today's budget. Please try again tomorrow.", {
+      'retry-after': String(secondsToMidnightUtc(Date.now())),
+    });
   }
 
   const input = await parseAgentRequest(request);
@@ -36,5 +45,6 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     modelSpec: selected.spec,
     reasoning: parseReasoning(env.AI_REASONING),
     signal: request.signal,
+    onUsage: (usage) => spend.record(costOf(selected.spec, usage)),
   });
 };

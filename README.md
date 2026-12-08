@@ -45,16 +45,18 @@ flowchart LR
 
 All settings live in `website/.env`. See [`website/.env.example`](website/.env.example) for the full list.
 
-| Variable                | Default                     | What it does                          |
-| ----------------------- | --------------------------- | ------------------------------------- |
-| `OPENAI_API_KEY`        |                             | Key for OpenAI models                 |
-| `ANTHROPIC_API_KEY`     |                             | Key for Anthropic models              |
-| `AI_MODEL`              | `openai/gpt-5.1-codex-mini` | Model as `provider/model-id`          |
-| `AI_REASONING`          | `low`                       | `low`, `medium` or `high`             |
-| `RATE_LIMIT_PER_MINUTE` | `30`                        | Calls per minute from one visitor     |
-| `RATE_LIMIT_PER_DAY`    | `2000`                      | Calls per day for the whole server    |
-| `ALLOWED_ORIGINS`       | same site                   | Extra sites allowed to call the API   |
-| `TRUSTED_PROXY_HOPS`    | `0`                         | Set to `1` behind a host's proxy      |
+| Variable                     | Default                      | What it does                            |
+| ---------------------------- | ---------------------------- | --------------------------------------- |
+| `ANTHROPIC_API_KEY`          |                              | Key for Anthropic models                |
+| `OPENAI_API_KEY`             |                              | Key for OpenAI models                   |
+| `AI_MODEL`                   | `anthropic/claude-haiku-5-5` | Model as `provider/model-id`            |
+| `AI_REASONING`               | `low`                        | `low`, `medium` or `high`               |
+| `DAILY_BUDGET_USD`           | `0.50`                       | AI spend per day before the copilot pauses |
+| `RATE_LIMIT_PER_MINUTE`      | `10`                         | Calls per minute from one visitor       |
+| `RATE_LIMIT_PER_VISITOR_DAY` | `60`                         | Calls per day from one visitor          |
+| `RATE_LIMIT_PER_DAY`         | `300`                        | Calls per day for the whole server      |
+| `ALLOWED_ORIGINS`            | same site                    | Extra sites allowed to call the API     |
+| `TRUSTED_PROXY_HOPS`         | `0`                          | Set to `1` behind a host's proxy        |
 
 ## Docker
 
@@ -62,10 +64,12 @@ The app is one small Node server: static pages plus the `/api/agent` route.
 
 ```bash
 docker build -t strudel-ai .
-docker run -p 8080:8080 -e OPENAI_API_KEY=sk-... strudel-ai
+docker run -p 8080:8080 -e ANTHROPIC_API_KEY=sk-ant-... strudel-ai
 ```
 
-There is no login, so the rate limits are what protect your key. Also set a spending limit with your AI provider. Limits are kept in memory, so run one instance.
+There is no login, so the daily budget and rate limits protect your key. Also set a spending limit with your AI provider: the in-app limits are kept in memory, so they reset on restart. Run one instance.
+
+`render.yaml` deploys the same image to Render. Set the API key in the Render dashboard, never in the repo.
 
 ## Development
 
