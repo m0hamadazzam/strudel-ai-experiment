@@ -4,9 +4,25 @@ packages:
   - tools/dbpatch
   - website/
 
-onlyBuiltDependencies:
-  - esbuild
-  - nx
-  - sharp
-  - tree-sitter
-  - tree-sitter-haskell
+catalog:
+  '@codemirror/autocomplete': ^6.20.4
+  '@codemirror/commands': ^6.11.2
+  '@codemirror/lang-javascript': ^6.2.5
+  '@codemirror/language': ^6.13.1
+  '@codemirror/search': ^6.7.3
+  '@codemirror/state': ^6.7.6
+  '@codemirror/view': ^6.44.2
+
+allowBuilds:
+  '@serialport/bindings-cpp': false
+  esbuild: false
+  nx: false
+  sharp: false
+  tree-sitter: false
+  tree-sitter-haskell: false
+
+minimumReleaseAgeExclude:
+  - eslint-plugin-jsdoc@65.7.4
+
+overrides:
+  'ws@>=8 <8.23.0': ^8.23.1

@@ -1,0 +1,17 @@
+**/node_modules
+**/dist
+!docs/dist
+.git
+src-tauri
+*.log
+.env
+**/.env
+**/.angular
+.astro/
+.forgejo/
+.idea/
+.vscode/
+test/
+.gitignore
+Dockerfile
+.dockerignore

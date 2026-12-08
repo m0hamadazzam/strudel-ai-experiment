@@ -1,108 +1,83 @@
-# Strudel AI Copilot
+# Strudel AI
 
-A fork of [Strudel](https://strudel.cc), the browser-based live-coding music environment, with an integrated AI copilot. Describe what you want in plain language, and the copilot generates or edits Strudel code, checks it against the Strudel function library, and presents the changes for review in the editor.
+[![CI](https://github.com/m0hamadazzam/strudel-ai-experiment/actions/workflows/ci.yml/badge.svg)](https://github.com/m0hamadazzam/strudel-ai-experiment/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+![Node 22](https://img.shields.io/badge/node-22-green.svg)
+[![Built on Strudel](https://img.shields.io/badge/built%20on-Strudel-ff69b4.svg)](https://strudel.cc)
 
-![Strudel REPL with AI Copilot sidebar](./website/public/img/strudel-AI.png)
+Live-code music in the browser and describe changes in plain words. A coding agent edits your [Strudel](https://strudel.cc) pattern, checks its own code with the real Strudel parser, and shows every change as a diff you accept or reject.
 
-## How it works
+![Asking the copilot for a techno groove and accepting the change](.github/media/demo.gif)
 
-- **Generate → validate → repair → patch:** generated code is checked for unknown functions, unknown sound presets and wrong argument counts. Validation failures trigger a targeted repair pass.
-- **Retrieval over the Strudel knowledge base:** SQLite stores functions, sound presets and example recipes; ChromaDB provides semantic search to ground generation in documented Strudel APIs.
-- **Diff-based edits:** proposed changes arrive as patches you accept or reject per hunk, with a guard against applying stale diffs.
-- **Streaming FastAPI backend:** handles retrieval, generation and validation, with optional tracing via Langfuse.
+## Quick start
 
-**Stack:** Python · FastAPI · React · OpenAI API · ChromaDB · SQLite
-
-## Getting started
-
-> ⚠️ This setup is for **development and learning only**.
-
-### Prerequisites
-
-- **Node.js** 18+
-- **pnpm** (or npm)
-- **Python** 3.9+
-- **OpenAI API key** (for the copilot)
-
-### One-time setup
-
-From the **project root**:
-
-**1. Backend (Python)**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r backend/requirements.txt
-```
-
-Create `backend/.env` with your API key:
-
-```
-OPENAI_API_KEY=sk-...
-```
-
-**2. Frontend (Node)**
+You need Node 22 with Corepack enabled (`corepack enable`) and an OpenAI or Anthropic API key.
 
 ```bash
 pnpm install
+cp website/.env.example website/.env   # then add your API key
+pnpm dev
 ```
 
-**3. Optional – RAG and knowledge base (recommended)**
+Open http://localhost:4321 and press <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>I</kbd> to talk to the copilot.
 
-So the copilot can use the Strudel function reference and validation:
+## How it works
+
+The copilot is an agent loop, not a one-shot generator. The model calls tools until the code is right, and nothing reaches your song until you accept it.
+
+```mermaid
+flowchart LR
+  you([You]) -->|prompt + code| api["/api/agent"]
+  api <-->|docs tools| docs[(Strudel docs)]
+  api -->|tool calls| browser[Browser]
+  browser -->|edit · check · list sounds| copy[Working copy]
+  copy -->|results| api
+  copy -->|diff| review{Review}
+  review -->|accept| editor[Editor]
+```
+
+- **Tools.** `edit_code`, `write_code`, `check_code` and `list_sounds` run in your browser, so they see your real code and loaded sounds. `lookup_functions` and `search_docs` run on the server.
+- **Self-checking.** Every edit goes through the Strudel transpiler and mini-notation parser. Errors go back to the model, which fixes them before it answers.
+- **Docs from source.** Function docs come from the JSDoc in `packages/`, so they always match the code you run.
+- **You decide.** Changes appear inline in the editor and in the sidebar. Play a preview, then accept or reject each change. Follow-ups build on changes you have not reviewed yet.
+
+## Configuration
+
+All settings live in `website/.env`. See [`website/.env.example`](website/.env.example) for the full list.
+
+| Variable                | Default                     | What it does                          |
+| ----------------------- | --------------------------- | ------------------------------------- |
+| `OPENAI_API_KEY`        |                             | Key for OpenAI models                 |
+| `ANTHROPIC_API_KEY`     |                             | Key for Anthropic models              |
+| `AI_MODEL`              | `openai/gpt-5.1-codex-mini` | Model as `provider/model-id`          |
+| `AI_REASONING`          | `low`                       | `low`, `medium` or `high`             |
+| `RATE_LIMIT_PER_MINUTE` | `30`                        | Calls per minute from one visitor     |
+| `RATE_LIMIT_PER_DAY`    | `2000`                      | Calls per day for the whole server    |
+| `ALLOWED_ORIGINS`       | same site                   | Extra sites allowed to call the API   |
+| `TRUSTED_PROXY_HOPS`    | `0`                         | Set to `1` behind a host's proxy      |
+
+## Docker
+
+The app is one small Node server: static pages plus the `/api/agent` route.
 
 ```bash
-# With .venv activated, from project root
-python -m backend.db.init_db
-python -m backend.scripts.import_data
-python -m backend.scripts.indexing
+docker build -t strudel-ai .
+docker run -p 8080:8080 -e OPENAI_API_KEY=sk-... strudel-ai
 ```
 
-- `backend.db.init_db` creates the SQLite DB and tables.
-- `backend.scripts.import_data` imports functions from `doc.json` (must exist at project root; generate with `pnpm run jsdoc-json`).
-- `backend.scripts.indexing` builds the vector store for RAG (requires `OPENAI_API_KEY`).
+There is no login, so the rate limits are what protect your key. Also set a spending limit with your AI provider. Limits are kept in memory, so run one instance.
 
-Details and troubleshooting: [backend/README.md](backend/README.md).
-
-### Run the app
-
-From the project root (macOS/Linux):
+## Development
 
 ```bash
-./start.sh
+pnpm check       # format, lint, typecheck and unit tests
+pnpm check:e2e   # browser smoke test of the copilot
 ```
 
-- Backend: http://localhost:8000  
-- Frontend: http://localhost:4321  
-- Press **Ctrl+C** to stop both.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the project layout and code style.
 
-Open **http://localhost:4321** and use the copilot sidebar.
+## Credits
 
-**Without the script (e.g. Windows):**
+Built on [Strudel](https://codeberg.org/uzu/strudel) by uzu and contributors, a JavaScript port of [TidalCycles](https://tidalcycles.org). This fork is not affiliated with the Strudel project. Built as my graduation project at Masterschool (Software & AI Engineering).
 
-- **Terminal 1 – backend:** `source .venv/bin/activate` then `python -m uvicorn backend.main:app --reload --port 8000`
-- **Terminal 2 – frontend:** `pnpm run start`
-
-### Testing
-
-Backend tests (venv activated, from project root):
-
-```bash
-python -m pytest backend/tests -v
-```
-
-### Troubleshooting
-
-- **Backend / copilot does nothing** – Backend may have failed (e.g. missing `OPENAI_API_KEY`). Run it in a separate terminal: `source .venv/bin/activate && python -m uvicorn backend.main:app --reload --port 8000`. In the browser, DevTools (F12) → Network: check for failed requests to `http://localhost:8000/api/copilot/chat`.
-- **"OPENAI_API_KEY not set"** – Add it to `backend/.env`.
-- **Port 8000 or 4321 in use** – Stop the other process or change the port in `start.sh` / uvicorn / Astro.
-- **Copilot returns errors** – Ensure the backend is running and the frontend uses `http://localhost:8000`.
-- **RAG / "not in the knowledge base"** – Run the optional RAG setup (init_db, import_data, indexing). See [backend/README.md](backend/README.md).
-- **Import or indexing fails** – Ensure `doc.json` exists at project root (`pnpm run jsdoc-json`).
-
----
-
-Built as my graduation project at Masterschool (Software & AI Engineering).
-
-Based on Strudel by uzu and contributors. Not affiliated with the Strudel project. Licensed under AGPL-3.0.
+Licensed under [AGPL-3.0](LICENSE), like Strudel.

@@ -1,0 +1,30 @@
+@keyframes copilot-slide-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+
+@keyframes copilot-scan {
+  0% {
+    transform: translateX(-140%);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}
+
+.copilot-enter {
+  animation: copilot-slide-in 180ms ease-out;
+}
+
+.copilot-scan {
+  animation: copilot-scan 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copilot-enter,
+  .copilot-scan {
+    animation: none;
+  }
+}
