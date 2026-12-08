@@ -63,6 +63,7 @@
     "diff": "^9.0.0",
     "estree-walker": "^3.0.3",
     "hs2js": "0.1.0",
+    "html-escaper": "^3.0.3",
     "nanoid": "^5.0.9",
     "nanostores": "^0.11.3",
     "react": "^19.0.0",
@@ -79,7 +80,6 @@
   },
   "devDependencies": {
     "@vite-pwa/astro": "^0.5.0",
-    "html-escaper": "^3.0.3",
     "sharp": "^0.33.5",
     "vite-plugin-bundle-audioworklet": "workspace:*",
     "vitest": "^3.0.4",

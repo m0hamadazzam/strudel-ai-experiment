@@ -11,6 +11,7 @@ import type { APIRoute } from 'astro';
 import type { UIMessage } from 'ai';
 import { createAgentResponse } from '../../agent/handler';
 import { getModel, MissingKeyError } from '../../agent/model';
+import { guardRequest, RateLimiter, readGuardConfig } from '../../agent/guard';
 
 export const prerender = false;
 
@@ -20,10 +21,18 @@ const MAX_CODE_CHARS = 60_000;
 
 const env = { ...import.meta.env, ...process.env } as Record<string, string | undefined>;
 
-const json = (status: number, error: string) =>
-  new Response(JSON.stringify({ error }), { status, headers: { 'content-type': 'application/json' } });
+const guardConfig = readGuardConfig(env);
+const limiter = new RateLimiter();
 
-export const POST: APIRoute = async ({ request }) => {
+const json = (status: number, error: string, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify({ error }), { status, headers: { 'content-type': 'application/json', ...headers } });
+
+export const POST: APIRoute = async ({ request, clientAddress }) => {
+  const verdict = guardRequest(limiter, request, clientAddress, guardConfig);
+  if (!verdict.ok) {
+    return json(verdict.status, verdict.error, verdict.retryAfter ? { 'retry-after': String(verdict.retryAfter) } : {});
+  }
+
   const raw = await request.text();
   if (raw.length > MAX_BODY_BYTES) return json(413, 'This chat is too long. Start a new chat.');
 

@@ -55,6 +55,22 @@ Open **http://localhost:4321** and use the copilot sidebar. The agent API runs i
 
 Production build: `pnpm build`, then `node website/dist/server/entry.mjs` (set `HOST` and `PORT` as needed). Pages stay static; only `/api/agent` runs on the server.
 
+### Deploy
+
+The app is one Node server, so it runs anywhere Docker runs:
+
+```bash
+docker build -t strudel-ai .
+docker run -p 8080:8080 -e OPENAI_API_KEY=sk-... -e TRUSTED_PROXY_HOPS=1 strudel-ai
+```
+
+Set the same variables as in `website/.env.example` on your host. Before you put it online:
+
+- **Rate limits are on by default**: 30 calls per minute per visitor and 2,000 calls per day in total (`RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_PER_DAY`). There is no login, so these are what protect your API key. Also set a monthly spending limit in your OpenAI or Anthropic account.
+- **Behind a host's proxy** (Render, Fly.io, a load balancer), set `TRUSTED_PROXY_HOPS=1` so limits count real visitors, not the proxy.
+- **Other sites can't call the API** from a browser. To allow extra domains, list them in `ALLOWED_ORIGINS`.
+- Limits are kept in memory, so run **one instance**. For several instances, move the counters to Redis.
+
 ### Testing
 
 ```bash
