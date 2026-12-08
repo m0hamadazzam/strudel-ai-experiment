@@ -1,90 +1,83 @@
-# Strudel AI Copilot
+# Strudel AI
 
-A fork of [Strudel](https://strudel.cc), the browser-based live-coding music environment, with an integrated AI copilot. Describe what you want in plain language, and the copilot generates or edits Strudel code, checks its own work with the real Strudel parser, and shows the changes as a diff you accept or reject.
+[![CI](https://github.com/m0hamadazzam/strudel-ai-experiment/actions/workflows/ci.yml/badge.svg)](https://github.com/m0hamadazzam/strudel-ai-experiment/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+![Node 22](https://img.shields.io/badge/node-22-green.svg)
+[![Built on Strudel](https://img.shields.io/badge/built%20on-Strudel-ff69b4.svg)](https://strudel.cc)
 
-![Strudel REPL with AI Copilot sidebar](./website/public/img/strudel-AI.png)
+Live-code music in the browser and describe changes in plain words. A coding agent edits your [Strudel](https://strudel.cc) pattern, checks its own code with the real Strudel parser, and shows every change as a diff you accept or reject.
 
-## How it works
+![Asking the copilot for a techno groove and accepting the change](.github/media/demo.gif)
 
-The copilot is a small **coding agent**, built the way modern coding agents like Cursor work: the model runs in a loop and uses tools, instead of writing the whole song in one shot.
+## Quick start
 
-- **Tools, not one-shot generation.** The model can `edit_code` (exact find-and-replace), `write_code` (full rewrite), `check_code`, `list_sounds`, `lookup_functions` and `search_docs`. It keeps calling tools until it is done.
-- **It checks and fixes its own work.** Every edit is checked with the real Strudel transpiler (JavaScript + mini-notation). Problems go back to the model, which fixes them before it finishes.
-- **Docs straight from the code.** Function docs come from `doc.json`, which is generated from the JSDoc in `packages/` on every build, so they never drift from what exists. Sound names come from the sounds actually loaded in your browser.
-- **You stay in control.** Edits land in a working copy, not in your song. When the agent finishes, you see a diff in the sidebar and in the editor, can play a preview, and accept or reject each change. Follow-up requests build on changes you have not reviewed yet.
-- **Any model.** Uses the [Vercel AI SDK](https://ai-sdk.dev), so OpenAI and Anthropic models both work (set `AI_MODEL`).
-
-Code map:
-
-- `website/src/pages/api/agent.ts` – the API route (one per agent round).
-- `website/src/agent/` – model choice, system instructions, tools, docs index.
-- `website/src/repl/components/copilot/agent/` – the browser side: tool runner, working copy, diff, `useCopilotAgent` hook.
-
-**Stack:** TypeScript · Astro (with Node adapter) · React · Vercel AI SDK
-
-## Getting started
-
-### Prerequisites
-
-- **Node.js** 18+ and **pnpm**
-- An **OpenAI** or **Anthropic** API key
-
-### Setup
+You need Node 22 with Corepack enabled (`corepack enable`) and an OpenAI or Anthropic API key.
 
 ```bash
 pnpm install
-```
-
-Create `website/.env` (see `website/.env.example`):
-
-```
-OPENAI_API_KEY=sk-...
-# optional:
-# AI_MODEL=openai/gpt-5.1-codex-mini      (default)
-# AI_MODEL=anthropic/claude-sonnet-5-5    (needs ANTHROPIC_API_KEY)
-# AI_REASONING=low                        (low | medium | high)
-```
-
-### Run
-
-```bash
+cp website/.env.example website/.env   # then add your API key
 pnpm dev
 ```
 
-Open **http://localhost:4321** and use the copilot sidebar. The agent API runs inside the same app, so there is no second server to start.
+Open http://localhost:4321 and press <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>I</kbd> to talk to the copilot.
 
-Production build: `pnpm build`, then `node website/dist/server/entry.mjs` (set `HOST` and `PORT` as needed). Pages stay static; only `/api/agent` runs on the server.
+## How it works
 
-### Deploy
+The copilot is an agent loop, not a one-shot generator. The model calls tools until the code is right, and nothing reaches your song until you accept it.
 
-The app is one Node server, so it runs anywhere Docker runs:
+```mermaid
+flowchart LR
+  you([You]) -->|prompt + code| api["/api/agent"]
+  api <-->|docs tools| docs[(Strudel docs)]
+  api -->|tool calls| browser[Browser]
+  browser -->|edit · check · list sounds| copy[Working copy]
+  copy -->|results| api
+  copy -->|diff| review{Review}
+  review -->|accept| editor[Editor]
+```
+
+- **Tools.** `edit_code`, `write_code`, `check_code` and `list_sounds` run in your browser, so they see your real code and loaded sounds. `lookup_functions` and `search_docs` run on the server.
+- **Self-checking.** Every edit goes through the Strudel transpiler and mini-notation parser. Errors go back to the model, which fixes them before it answers.
+- **Docs from source.** Function docs come from the JSDoc in `packages/`, so they always match the code you run.
+- **You decide.** Changes appear inline in the editor and in the sidebar. Play a preview, then accept or reject each change. Follow-ups build on changes you have not reviewed yet.
+
+## Configuration
+
+All settings live in `website/.env`. See [`website/.env.example`](website/.env.example) for the full list.
+
+| Variable                | Default                     | What it does                          |
+| ----------------------- | --------------------------- | ------------------------------------- |
+| `OPENAI_API_KEY`        |                             | Key for OpenAI models                 |
+| `ANTHROPIC_API_KEY`     |                             | Key for Anthropic models              |
+| `AI_MODEL`              | `openai/gpt-5.1-codex-mini` | Model as `provider/model-id`          |
+| `AI_REASONING`          | `low`                       | `low`, `medium` or `high`             |
+| `RATE_LIMIT_PER_MINUTE` | `30`                        | Calls per minute from one visitor     |
+| `RATE_LIMIT_PER_DAY`    | `2000`                      | Calls per day for the whole server    |
+| `ALLOWED_ORIGINS`       | same site                   | Extra sites allowed to call the API   |
+| `TRUSTED_PROXY_HOPS`    | `0`                         | Set to `1` behind a host's proxy      |
+
+## Docker
+
+The app is one small Node server: static pages plus the `/api/agent` route.
 
 ```bash
 docker build -t strudel-ai .
-docker run -p 8080:8080 -e OPENAI_API_KEY=sk-... -e TRUSTED_PROXY_HOPS=1 strudel-ai
+docker run -p 8080:8080 -e OPENAI_API_KEY=sk-... strudel-ai
 ```
 
-Set the same variables as in `website/.env.example` on your host. Before you put it online:
+There is no login, so the rate limits are what protect your key. Also set a spending limit with your AI provider. Limits are kept in memory, so run one instance.
 
-- **Rate limits are on by default**: 30 calls per minute per visitor and 2,000 calls per day in total (`RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_PER_DAY`). There is no login, so these are what protect your API key. Also set a monthly spending limit in your OpenAI or Anthropic account.
-- **Behind a host's proxy** (Render, Fly.io, a load balancer), set `TRUSTED_PROXY_HOPS=1` so limits count real visitors, not the proxy.
-- **Other sites can't call the API** from a browser. To allow extra domains, list them in `ALLOWED_ORIGINS`.
-- Limits are kept in memory, so run **one instance**. For several instances, move the counters to Redis.
-
-### Testing
+## Development
 
 ```bash
-pnpm vitest run website/src/agent website/src/repl/components/copilot
+pnpm check       # format, lint, typecheck and unit tests
+pnpm check:e2e   # browser smoke test of the copilot
 ```
 
-### Troubleshooting
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the project layout and code style.
 
-- **"OPENAI_API_KEY is not set on the server"** – add it to `website/.env` and restart `pnpm dev`.
-- **The copilot answers but changes nothing** – it only proposes changes; accept them in the sidebar or the editor.
-- **"The code in the editor changed while the copilot was working"** – you typed while it was editing. Ask again.
+## Credits
 
----
+Built on [Strudel](https://codeberg.org/uzu/strudel) by uzu and contributors, a JavaScript port of [TidalCycles](https://tidalcycles.org). This fork is not affiliated with the Strudel project. Built as my graduation project at Masterschool (Software & AI Engineering).
 
-Built as my graduation project at Masterschool (Software & AI Engineering).
-
-Based on Strudel by uzu and contributors. Not affiliated with the Strudel project. Licensed under AGPL-3.0.
+Licensed under [AGPL-3.0](LICENSE), like Strudel.
