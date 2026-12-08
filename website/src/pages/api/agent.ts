@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { costOf, readDailyBudget, SpendMeter } from '../../agent/budget';
 import { guardRequest, RateLimiter, readGuardConfig, secondsToMidnightUtc } from '../../agent/guard';
+import { initErrorTracking, reportError } from '../../agent/errors';
 import { createAgentResponse } from '../../agent/handler';
 import { getModel, MissingKeyError } from '../../agent/model';
 import { parseAgentRequest, parseReasoning } from '../../agent/request';
@@ -8,6 +9,7 @@ import { parseAgentRequest, parseReasoning } from '../../agent/request';
 export const prerender = false;
 
 const env = { ...import.meta.env, ...process.env } as Record<string, string | undefined>;
+await initErrorTracking(env);
 const guardConfig = readGuardConfig(env);
 const limiter = new RateLimiter();
 const dailyBudget = readDailyBudget(env);
@@ -35,6 +37,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   try {
     selected = getModel(env);
   } catch (err) {
+    if (!(err instanceof MissingKeyError)) reportError(err);
     return json(err instanceof MissingKeyError ? 503 : 500, (err as Error).message);
   }
 

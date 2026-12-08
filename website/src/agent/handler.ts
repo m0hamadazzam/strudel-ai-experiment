@@ -11,6 +11,7 @@ import {
   type UIMessage,
 } from 'ai';
 import type { MessageMetadata } from './contract';
+import { reportError } from './errors';
 import { instructions } from './instructions';
 import type { Reasoning } from './request';
 import { tools } from './tools';
@@ -92,6 +93,7 @@ export async function createAgentResponse({
       },
       onError: (error) => {
         console.error('[agent]', error);
+        reportError(error, { model: modelSpec });
         if (APICallError.isInstance(error))
           return `The AI provider returned an error (${error.statusCode ?? 'unknown'}).`;
         return 'The copilot hit an error. Please try again.';
