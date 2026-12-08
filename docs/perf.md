@@ -51,3 +51,7 @@ Load: 90 / 115 / 138 ms; JS grows by 19 KB. With the map closed nothing is compu
 With it open, the map is filled in idle slices of at most 6 ms, and the playhead only repaints when it moves a whole pixel
 (a first version that repainted every frame cost about 5 points of CPU).
 The engine maps 256 cycles of the 5-layer demo in 84 ms in total (`website/src/songmap/songmap.test.ts`).
+
+## Two-way editing (SM6)
+
+Map open: default 8.3%, demo 13.7%, caverave 14.8%, flatrave 16.4% CPU; 0 long tasks, underruns or late ticks. JS +5 KB.

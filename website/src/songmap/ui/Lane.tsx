@@ -1,6 +1,8 @@
 import { memo, useEffect, useRef, type MouseEvent } from 'react';
 import type { Layer } from '../types';
 import { drawLane } from './drawLane';
+import MaskArea from './MaskArea';
+import type { LaneMask } from './useLaneMasks';
 
 type Props = {
   layer: Layer;
@@ -12,6 +14,7 @@ type Props = {
   active: boolean;
   onSelect: (id: string) => void;
   onSeek?: (cycle: number) => void;
+  mask?: LaneMask;
 };
 
 const describe = (layer: Layer, cycle: number) => {
@@ -21,7 +24,7 @@ const describe = (layer: Layer, cycle: number) => {
   return `${layer.name} · cycle ${cycle} · ${notes}${cell.maybe ? ' · random, may differ' : ''}`;
 };
 
-function Lane({ layer, color, cellWidth, height, nameWidth, selected, active, onSelect, onSeek }: Props) {
+function Lane({ layer, color, cellWidth, height, nameWidth, selected, active, onSelect, onSeek, mask }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     drawLane(canvas.current!, layer.cells, { color, cellWidth, height, muted: layer.muted });
@@ -40,12 +43,14 @@ function Lane({ layer, color, cellWidth, height, nameWidth, selected, active, on
         {layer.name}
         {layer.muted && <span className="songmap-muted">muted</span>}
       </button>
-      <canvas
-        ref={canvas}
-        onClick={(e) => onSeek?.(cycleAt(e))}
-        onMouseMove={(e) => (e.currentTarget.title = describe(layer, cycleAt(e)))}
-        style={{ cursor: onSeek ? 'pointer' : 'default' }}
-      />
+      <MaskArea layer={layer} color={color} cellWidth={cellWidth} mask={mask}>
+        <canvas
+          ref={canvas}
+          onClick={(e) => !e.shiftKey && onSeek?.(cycleAt(e))}
+          onMouseMove={(e) => (e.currentTarget.title = describe(layer, cycleAt(e)))}
+          style={{ cursor: onSeek ? 'pointer' : 'default' }}
+        />
+      </MaskArea>
     </div>
   );
 }

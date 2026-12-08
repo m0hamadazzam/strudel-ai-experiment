@@ -4,6 +4,7 @@ import { useCallback, useEffect, type MouseEvent } from 'react';
 import { blockForLayer, highlightBlock } from '../editor';
 import { setSongMapVisible, songMapState } from '../session';
 import { laneColor } from './colors';
+import EditPopover from './EditPopover';
 import Empty from './Empty';
 import Header from './Header';
 import HeightHandle from './HeightHandle';
@@ -56,6 +57,7 @@ function Panel({ editor }: { editor: () => MapEditor | undefined }) {
           <Empty editor={editor} />
         )}
       </div>
+      <EditPopover editor={editor} />
     </section>
   );
 }

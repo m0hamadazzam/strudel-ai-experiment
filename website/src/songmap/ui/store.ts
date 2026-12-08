@@ -12,3 +12,15 @@ export const MIN_HEIGHT = 120;
 export const clampHeight = (height: number) =>
   Math.round(Math.max(MIN_HEIGHT, Math.min(window.innerHeight * 0.7, height)));
 export const clampZoom = (zoom: number) => Math.max(0.25, Math.min(4, zoom));
+
+export type PendingEdit = {
+  layer: string;
+  name: string;
+  color: string;
+  bits: boolean[];
+  edit: import('../rewrite').MaskEdit;
+  code: string;
+  x: number;
+};
+
+export const pendingEdit = atom<PendingEdit | null>(null);

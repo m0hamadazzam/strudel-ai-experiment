@@ -8,6 +8,7 @@ import Playhead from './Playhead';
 import Ruler from './Ruler';
 import { canSeek, seek, type MapEditor } from './scheduler';
 import { clampZoom, songMapZoom } from './store';
+import { useLaneMasks } from './useLaneMasks';
 
 const NAME_WIDTH = 116;
 const MIN_CELL = 3;
@@ -27,6 +28,7 @@ export default function Timeline({ snapshot, editor, selected, active, onSelect 
   const { length, layers } = snapshot;
   const cellWidth = Math.max(MIN_CELL, ((width - NAME_WIDTH - 12) / length) * zoom);
   const laneHeight = layers.length >= 15 ? 26 : 40;
+  const masks = useLaneMasks(layers, length);
   const scheduler = useCallback(() => editor()?.repl.scheduler, [editor]);
   const clock = scheduler();
   const onSeek = clock && canSeek(clock) ? (cycle: number) => seek(clock, cycle) : undefined;
@@ -53,6 +55,7 @@ export default function Timeline({ snapshot, editor, selected, active, onSelect 
             active={active === layer.id}
             onSelect={onSelect}
             onSeek={onSeek}
+            mask={masks.get(layer.id)}
           />
         ))}
         <Playhead

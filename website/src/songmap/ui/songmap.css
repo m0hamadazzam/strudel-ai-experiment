@@ -296,3 +296,139 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.songmap-area {
+  position: relative;
+  touch-action: none;
+}
+
+.songmap-area canvas {
+  display: block;
+}
+
+.songmap-handle {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 9px;
+  margin-left: -4px;
+  cursor: ew-resize;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.songmap-handle::after {
+  content: '';
+  position: absolute;
+  inset: 25% 3px;
+  border-radius: 2px;
+  background: #fff;
+}
+
+.songmap-lane:hover .songmap-handle,
+.songmap-area[data-dragging] .songmap-handle {
+  opacity: 0.8;
+}
+
+.songmap-ghost {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border: 1px dashed;
+  border-radius: 3px;
+  background: #ffffff0d;
+  pointer-events: none;
+}
+
+.songmap-locked {
+  position: sticky;
+  float: right;
+  right: 8px;
+  margin-top: -28px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  color: #8a9199;
+  background: #1e1e1ecc;
+  opacity: 0;
+  pointer-events: auto;
+}
+
+.songmap-lane:hover .songmap-locked {
+  opacity: 1;
+}
+
+.songmap-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  z-index: 40;
+  width: min(460px, calc(100% - 16px));
+  padding: 10px 12px;
+  border: 1px solid #ffffff1f;
+  border-radius: 8px;
+  background: #262626;
+  box-shadow: 0 12px 32px #0009;
+  animation: songmap-rise 120ms ease-out;
+}
+
+.songmap-popover-title {
+  margin-bottom: 8px;
+  color: #8a9199;
+}
+
+.songmap-diff-line {
+  overflow: hidden;
+  padding: 2px 6px;
+  border-radius: 3px;
+  white-space: pre;
+  text-overflow: ellipsis;
+  color: #d4d4d4;
+}
+
+.songmap-diff-sign {
+  display: inline-block;
+  width: 14px;
+  opacity: 0.6;
+}
+
+.songmap-diff-old {
+  background: #f0717814;
+}
+
+.songmap-diff-old mark {
+  background: #f0717840;
+  color: inherit;
+  text-decoration: line-through;
+}
+
+.songmap-diff-new {
+  margin-top: 2px;
+  background: #c3e88d14;
+}
+
+.songmap-diff-new mark {
+  background: #c3e88d40;
+  color: inherit;
+}
+
+.songmap-popover-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.songmap-popover-actions button {
+  padding: 3px 10px;
+  border: 1px solid #ffffff1f;
+  border-radius: 4px;
+}
+
+.songmap-popover-actions button:hover {
+  background: #ffffff0f;
+}
+
+.songmap-popover-actions .songmap-apply {
+  border-color: #ffcc0066;
+  color: #ffcc00;
+}
