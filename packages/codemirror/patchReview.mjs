@@ -256,10 +256,7 @@ export function getPatchReviewHunks(view) {
   return field?.hunks || [];
 }
 
-/**
- * Returns the document with all PENDING hunks applied (preview code), or null if none.
- * Used so Play/Update can run the proposed changes before the user accepts.
- */
+// The document with pending hunks applied, so Play can run proposed changes before they are accepted.
 export function getPreviewCodeWithPendingHunks(view) {
   const field = view.state.field(patchReviewField, false);
   const pending = (field?.hunks || []).filter((h) => h.status === PENDING);

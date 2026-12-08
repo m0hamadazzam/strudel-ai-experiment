@@ -45,20 +45,7 @@ Dirt-Samples
 tidal-drum-machines
 webaudiofontdata
 src-tauri/target
-
-
-
-### BEGIN Visual Studio Code ###
-# Blanket, recursive exclude for .vscode directory and files
-.vscode/**/*
-# Unexclude specific files and directories within .vscode
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-### END Visual Studio Code ###
-
-
+mise.local.toml
 
 # BEGIN JetBrains -> END JetBrains
 
@@ -147,3 +134,6 @@ samples/*
 !samples/README.md
 .idea/
 .eslintcache
+
+.vscode
+!settings.json

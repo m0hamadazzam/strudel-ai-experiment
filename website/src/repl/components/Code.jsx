@@ -8,8 +8,8 @@ export function Code(Props) {
 
   return (
     <section
-      className={'text-gray-100 cursor-text pb-0 overflow-auto flex-1 min-h-0'}
       id="code"
+      className={'code-container text-gray-100 cursor-text pb-0 overflow-auto grow min-w-0 z-10'}
       ref={(el) => {
         containerRef.current = el;
         if (!editorRef.current) {

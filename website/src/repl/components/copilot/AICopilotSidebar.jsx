@@ -79,7 +79,7 @@ export default function AICopilotSidebar({ context }) {
 
   return (
     <nav
-      className="bg-lineHighlight group overflow-x-auto h-full border-l border-white/10 relative"
+      className="bg-lineHighlight group overflow-x-auto h-full border-l border-white/10 relative shrink-0"
       style={{ width: `${aiCopilotSidebarWidth}px` }}
     >
       <style>{`
