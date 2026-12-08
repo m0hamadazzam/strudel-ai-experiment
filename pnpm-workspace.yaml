@@ -4,9 +4,10 @@ packages:
   - tools/dbpatch
   - website/
 
-onlyBuiltDependencies:
-  - esbuild
-  - nx
-  - sharp
-  - tree-sitter
-  - tree-sitter-haskell
+allowBuilds:
+  '@serialport/bindings-cpp': false
+  esbuild: true
+  nx: true
+  sharp: true
+  tree-sitter: true
+  tree-sitter-haskell: true
