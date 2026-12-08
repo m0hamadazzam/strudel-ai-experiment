@@ -15,6 +15,7 @@
     "src/pages/api",
     "src/repl/components/copilot/**/*.ts",
     "src/repl/components/copilot/**/*.tsx",
-    "src/songmap"
+    "src/songmap",
+    "src/score"
   ]
 }

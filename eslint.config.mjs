@@ -16,6 +16,7 @@ const app = [
   'website/src/pages/api/**/*.ts',
   'website/src/repl/components/copilot/**/*.{js,jsx,mjs,ts,tsx}',
   'website/src/songmap/**/*.{js,jsx,mjs,ts,tsx}',
+  'website/src/score/**/*.{js,mjs,ts}',
   'website/src/repl/mirror.mjs',
 ];
 const appTests = ['**/*.test.*', '**/test/**'];

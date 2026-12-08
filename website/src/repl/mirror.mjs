@@ -9,6 +9,7 @@ import {
   rejectPatchReviewHunk,
   setPatchReviewHunks,
 } from './components/copilot/review/index.mjs';
+import '../score/autobuild';
 import { songMapEditorExtension } from '../songmap/editor';
 import { songMapHooks } from '../songmap/session';
 
