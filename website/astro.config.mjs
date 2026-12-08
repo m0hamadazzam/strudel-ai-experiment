@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, passthroughImageService } from 'astro/config';
 import react from '@astrojs/react';
 import node from '@astrojs/node';
 import mdx from '@astrojs/mdx';
@@ -60,6 +60,7 @@ const options = {
 
 // https://astro.build/config
 export default defineConfig({
+  image: { service: passthroughImageService() },
   integrations: [
     react(),
     mdx(options),
