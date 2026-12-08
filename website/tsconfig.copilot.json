@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "noImplicitAny": true,
+    "resolveJsonModule": true,
+    "ignoreDeprecations": "6.0",
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "types",
+    "src/agent",
+    "src/pages/api",
+    "src/repl/components/copilot/**/*.ts",
+    "src/repl/components/copilot/**/*.tsx"
+  ]
+}

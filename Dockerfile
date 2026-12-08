@@ -5,7 +5,7 @@
 
 # ---- Build stage: install everything, build the site, keep only what runs ----
 FROM node:22-slim AS build
-RUN npm install --global pnpm@10
+RUN corepack enable
 WORKDIR /app
 
 # Install dependencies first so this layer is cached when only source changes.

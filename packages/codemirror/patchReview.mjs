@@ -183,7 +183,6 @@ function buildPatchReviewDecorations(hunks) {
   }
 
   for (const hunk of ordered) {
-
     if (hunk.end > hunk.start) {
       marks.push(
         Decoration.mark({

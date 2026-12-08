@@ -4,30 +4,25 @@
   "private": true,
   "description": "Port of tidalcycles to javascript",
   "scripts": {
-    "setup": "pnpm i",
-    "pretest": "npm run jsdoc-json",
-    "prebuild": "npm run jsdoc-json",
-    "prestart": "npm run jsdoc-json",
-    "test": "npm run pretest && vitest run --version",
-    "test-ui": "npm run pretest && vitest --ui",
-    "test-coverage": "npm run pretest && vitest --coverage",
-    "bench": "npm run pretest && vitest bench",
-    "snapshot": "npm run pretest && vitest run -u --silent",
-    "repl": "npm run prestart && cd website && npm run dev",
-    "start": "npm run prestart && cd website && npm run dev",
-    "dev": "npm run prestart && cd website && npm run dev",
-    "build": "npm run prebuild && cd website && npm run build",
-    "preview": "cd website && npm run preview",
-    "osc": "cd packages/osc && npm run server",
+    "dev": "pnpm jsdoc-json && pnpm --filter @strudel/website dev",
+    "start": "pnpm dev",
+    "build": "pnpm jsdoc-json && pnpm --filter @strudel/website build",
+    "preview": "pnpm --filter @strudel/website preview",
+    "test": "pnpm jsdoc-json && vitest run",
+    "test-ui": "pnpm jsdoc-json && vitest --ui",
+    "test-coverage": "pnpm jsdoc-json && vitest --coverage",
+    "bench": "pnpm jsdoc-json && vitest bench",
+    "snapshot": "pnpm jsdoc-json && vitest run -u --silent",
+    "lint": "eslint . --cache --quiet",
+    "typecheck": "tsc -p website/tsconfig.copilot.json",
+    "format": "prettier --write --cache .",
+    "format-check": "prettier --check --cache .",
+    "check": "pnpm format-check && pnpm lint && pnpm typecheck && pnpm test",
     "jsdoc": "jsdoc packages/ -c jsdoc/jsdoc.config.json",
     "jsdoc-json": "jsdoc packages/ --template ./node_modules/jsdoc-json --destination doc.json -c jsdoc/jsdoc.config.json",
-    "lint": "eslint . --quiet",
-    "codeformat": "prettier --write .",
-    "format-check": "prettier --check .",
-    "report-undocumented": "npm run jsdoc-json && node jsdoc/undocumented.mjs > undocumented.json",
-    "check": "npm run format-check && npm run lint && npm run test",
-    "sampler": "cd samples && node ../packages/sampler/sample-server.mjs",
-    "iclc": "cd paper && pandoc --template=pandoc/iclc.html --citeproc  --number-sections iclc2023.md -o iclc2023.html && pandoc --template=pandoc/iclc.latex --citeproc --number-sections iclc2023.md -o iclc2023.pdf"
+    "report-undocumented": "pnpm jsdoc-json && node jsdoc/undocumented.mjs > undocumented.json",
+    "osc": "pnpm --filter @strudel/osc server",
+    "sampler": "cd samples && node ../packages/sampler/sample-server.mjs"
   },
   "repository": {
     "type": "git",
@@ -65,16 +60,20 @@
     "dependency-tree": "^11.0.1",
     "eslint": "^9.19.0",
     "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "events": "^3.3.0",
     "globals": "^15.14.0",
     "jsdoc": "^4.0.4",
     "jsdoc-json": "^2.0.2",
     "lerna": "^8.1.9",
     "prettier": "^3.4.2",
-    "vitest": "^3.0.4",
-    "vite-plugin-bundle-audioworklet": "workspace:*"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite-plugin-bundle-audioworklet": "workspace:*",
+    "vitest": "^3.0.4"
   },
   "engines": {
-    "node": ">=18.0.0"
-  }
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.23.0"
 }

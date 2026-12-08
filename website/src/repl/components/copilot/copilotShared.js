@@ -11,8 +11,8 @@ export const MAX_PREVIEW_LINES_PER_HUNK = 40;
  * @returns {string} Reasoning text with markdown bold markers stripped out.
  */
 export function sanitizeReasoningText(text) {
-    if (!text) return '';
-    return text.replace(/\*\*/g, '');
+  if (!text) return '';
+  return text.replace(/\*\*/g, '');
 }
 
 /**
@@ -22,10 +22,10 @@ export function sanitizeReasoningText(text) {
  * @returns {string} String representation suitable for display in the UI.
  */
 export function formatTokens(n) {
-    if (n == null || typeof n !== 'number' || Number.isNaN(n)) return '0';
-    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-    if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
-    return String(n);
+  if (n == null || typeof n !== 'number' || Number.isNaN(n)) return '0';
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
+  return String(n);
 }
 
 /**
@@ -54,13 +54,13 @@ export const HUNK_REJECTED = 'rejected';
  * @returns {string[]} Array of individual logical lines.
  */
 export function splitDiffLines(text) {
-    if (!text) return [];
-    const normalized = text.replace(/\r\n/g, '\n');
-    const lines = normalized.split('\n');
-    if (lines[lines.length - 1] === '') {
-        lines.pop();
-    }
-    return lines;
+  if (!text) return [];
+  const normalized = text.replace(/\r\n/g, '\n');
+  const lines = normalized.split('\n');
+  if (lines[lines.length - 1] === '') {
+    lines.pop();
+  }
+  return lines;
 }
 
 /**
@@ -70,13 +70,13 @@ export function splitDiffLines(text) {
  * @returns {{pending: number, accepted: number, rejected: number}} Aggregate counts by status.
  */
 export function summarizeHunks(hunks) {
-    const summary = { pending: 0, accepted: 0, rejected: 0 };
-    for (const hunk of hunks || []) {
-        if (hunk.status === HUNK_ACCEPTED) summary.accepted += 1;
-        else if (hunk.status === HUNK_REJECTED) summary.rejected += 1;
-        else summary.pending += 1;
-    }
-    return summary;
+  const summary = { pending: 0, accepted: 0, rejected: 0 };
+  for (const hunk of hunks || []) {
+    if (hunk.status === HUNK_ACCEPTED) summary.accepted += 1;
+    else if (hunk.status === HUNK_REJECTED) summary.rejected += 1;
+    else summary.pending += 1;
+  }
+  return summary;
 }
 
 /**
@@ -88,17 +88,17 @@ export function summarizeHunks(hunks) {
  * Preview lines and a flag indicating if additional lines were omitted.
  */
 export function buildHunkPreview(hunk) {
-    const removed = splitDiffLines(hunk.oldText || '');
-    const added = splitDiffLines(hunk.newText || '');
+  const removed = splitDiffLines(hunk.oldText || '');
+  const added = splitDiffLines(hunk.newText || '');
 
-    const removedPreview = removed.slice(0, MAX_PREVIEW_LINES_PER_HUNK);
-    const addedPreview = added.slice(0, MAX_PREVIEW_LINES_PER_HUNK);
+  const removedPreview = removed.slice(0, MAX_PREVIEW_LINES_PER_HUNK);
+  const addedPreview = added.slice(0, MAX_PREVIEW_LINES_PER_HUNK);
 
-    const lines = [
-        ...removedPreview.map((text) => ({ type: 'remove', text })),
-        ...addedPreview.map((text) => ({ type: 'add', text })),
-    ];
+  const lines = [
+    ...removedPreview.map((text) => ({ type: 'remove', text })),
+    ...addedPreview.map((text) => ({ type: 'add', text })),
+  ];
 
-    const truncated = removed.length > removedPreview.length || added.length > addedPreview.length;
-    return { lines, truncated };
+  const truncated = removed.length > removedPreview.length || added.length > addedPreview.length;
+  return { lines, truncated };
 }

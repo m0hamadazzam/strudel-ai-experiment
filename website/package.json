@@ -79,8 +79,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@vite-pwa/astro": "^0.5.0",
     "sharp": "^0.33.5",
+    "typescript": "^6.0.3",
     "vite-plugin-bundle-audioworklet": "workspace:*",
     "vitest": "^3.0.4",
     "workbox-window": "^7.3.0"
