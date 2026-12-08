@@ -1,0 +1,28 @@
+# Performance
+
+Measured with `pnpm build && pnpm perf` on a production build in headless Chromium (M-series Mac, Node 22).
+Load numbers are medians of 5 cold loads. Each track plays for 6 s to warm up, then 20 s are measured.
+
+- **CPU**: main-thread busy time while playing, as a share of one core.
+- **Underruns**: audio render underruns reported by `AudioContext.playbackStats` (real dropouts).
+- **Late ticks**: scheduler ticks Strudel skipped because they came too late.
+- **Long tasks**: main-thread tasks over 50 ms.
+
+Tracks: `default` (the starter pattern), `demo` (the 5-layer song in `tools/perf/tracks.mjs`), `caverave` and `flatrave` from `website/src/repl/tunes.mjs`.
+
+## Baseline (main, 44a857bc)
+
+| Load            | DOMContentLoaded | load   | editor ready | JS transferred |
+| --------------- | ---------------- | ------ | ------------ | -------------- |
+| no throttling   | 87 ms            | 105 ms | 128 ms       | 4392 KB        |
+| 4x CPU throttle | 244 ms           | 305 ms | 454 ms       | 4392 KB        |
+
+| Track    | CPU   | Script | Long tasks | Underruns | Late ticks |
+| -------- | ----- | ------ | ---------- | --------- | ---------- |
+| default  | 7.3%  | 1.6%   | 0          | 0         | 0          |
+| demo     | 12.5% | 5.3%   | 0          | 0         | 0          |
+| caverave | 13.6% | 6.4%   | 0          | 0         | 0          |
+| flatrave | 15.6% | 7.8%   | 0          | 0         | 0          |
+
+With a 4x CPU throttle all four tracks also played with 0 long tasks, 0 underruns and 0 late ticks.
+(CDP reports CPU time unscaled under throttling, so only the unthrottled CPU column is comparable.)
