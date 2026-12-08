@@ -58,6 +58,7 @@ describe('createAgentResponse', () => {
     // The model saw the instructions and the current code at the end of the prompt.
     const prompt = model.doStreamCalls[0].prompt;
     expect(prompt[0].role).toBe('system');
+    expect(model.doStreamCalls[0].maxOutputTokens).toBe(8192);
     expect(JSON.stringify(prompt.at(-1))).toContain('1| s(\\"bd\\")');
   });
 });

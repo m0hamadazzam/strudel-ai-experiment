@@ -10,10 +10,12 @@ import {
   type UIMessage,
 } from 'ai';
 import { instructions } from './instructions';
+import type { Reasoning } from './request';
 import { tools } from './tools';
 
-/** Server tools (docs) loop inside one request; a browser tool call ends it. */
+// Server tools loop inside one request; a browser tool call ends it.
 const MAX_SERVER_STEPS = 8;
+const MAX_OUTPUT_TOKENS = 8192;
 
 /** Prefix each line with its number, like `cat -n`, so the model can cite lines. */
 export const withLineNumbers = (code: string) =>
@@ -27,7 +29,7 @@ export interface AgentRequest {
   code: string;
   model: LanguageModel;
   modelSpec: string;
-  reasoning?: 'low' | 'medium' | 'high';
+  reasoning?: Reasoning;
   signal?: AbortSignal;
 }
 
@@ -63,6 +65,7 @@ export async function createAgentResponse({
     tools,
     stopWhen: isStepCount(MAX_SERVER_STEPS),
     reasoning,
+    maxOutputTokens: MAX_OUTPUT_TOKENS,
     abortSignal: signal,
   });
 
