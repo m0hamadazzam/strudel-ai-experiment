@@ -1,2 +1,0 @@
-# Strudel AI Copilot Backend
-

@@ -83,8 +83,6 @@ pnpm vitest run website/src/agent website/src/repl/components/copilot
 - **The copilot answers but changes nothing** – it only proposes changes; accept them in the sidebar or the editor.
 - **"The code in the editor changed while the copilot was working"** – you typed while it was editing. Ask again.
 
-> The old Python backend in `backend/` is no longer used by the app and will be removed.
-
 ---
 
 Built as my graduation project at Masterschool (Software & AI Engineering).

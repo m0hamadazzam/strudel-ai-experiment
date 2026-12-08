@@ -50,7 +50,7 @@ export const HUNK_REJECTED = 'rejected';
  * Normalizes a diff text block into an array of non‑empty lines, trimming any
  * trailing empty line and handling Windows line endings.
  *
- * @param {string} text - Raw hunk text from the backend.
+ * @param {string} text - Raw hunk text.
  * @returns {string[]} Array of individual logical lines.
  */
 export function splitDiffLines(text) {

@@ -2,16 +2,11 @@ import { createAnthropic } from '@ai-sdk/anthropic';
 import { createOpenAI } from '@ai-sdk/openai';
 import type { LanguageModel } from 'ai';
 
-/**
- * Picks the model from the AI_MODEL env var, written as "provider/model-id",
- * e.g. "openai/gpt-5.1-codex-mini" or "anthropic/claude-sonnet-5-5".
- * Defaults to the model the old Python backend used, so existing setups with
- * only OPENAI_API_KEY keep working.
- */
+// AI_MODEL is "provider/model-id", e.g. "anthropic/claude-sonnet-5-5".
 export const DEFAULT_MODEL = 'openai/gpt-5.1-codex-mini';
 
 export function getModelSpec(env: Record<string, string | undefined>) {
-  const spec = env.AI_MODEL || (env.OPENAI_MODEL ? `openai/${env.OPENAI_MODEL}` : DEFAULT_MODEL);
+  const spec = env.AI_MODEL || DEFAULT_MODEL;
   const slash = spec.indexOf('/');
   const provider = slash === -1 ? 'openai' : spec.slice(0, slash);
   const modelId = slash === -1 ? spec : spec.slice(slash + 1);

@@ -2,8 +2,6 @@
 **/dist
 !docs/dist
 .git
-.venv
-backend
 src-tauri
 *.log
 .env
