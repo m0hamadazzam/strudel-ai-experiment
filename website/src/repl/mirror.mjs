@@ -9,12 +9,29 @@ import {
   rejectPatchReviewHunk,
   setPatchReviewHunks,
 } from './components/copilot/review/index.mjs';
+import { songMapEditorExtension } from '../songmap/editor';
+import { songMapHooks } from '../songmap/session';
 
 // StrudelMirror plus our editor features, so the Strudel packages stay untouched.
 export class Mirror extends StrudelMirror {
   constructor(options) {
-    super(options);
-    this.addExtension(patchReviewExtension);
+    super({
+      ...options,
+      beforeEval: async (bag) => {
+        const result = await options.beforeEval?.(bag);
+        songMapHooks.beforeEval();
+        return result;
+      },
+      afterEval: (bag) => {
+        options.afterEval?.(bag);
+        songMapHooks.afterEval(bag.code, bag.pattern);
+      },
+      onEvalError: (error) => {
+        options.onEvalError?.(error);
+        songMapHooks.onEvalError(error);
+      },
+    });
+    this.addExtension([patchReviewExtension, songMapEditorExtension]);
   }
   addExtension(extension) {
     this.editor.dispatch({ effects: StateEffect.appendConfig.of(extension) });

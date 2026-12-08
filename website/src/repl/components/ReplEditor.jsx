@@ -4,6 +4,7 @@ import { BottomPanel, MainPanel, RightPanel } from '@src/repl/components/panel/P
 import UserFacingErrorMessage from '@src/repl/components/UserFacingErrorMessage';
 import { useSettings } from '@src/settings.mjs';
 import CopilotSidebar from './copilot/ui/Sidebar';
+import SongMap from '@src/songmap/ui/SongMap';
 
 // type Props = {
 //  context: replcontext,
@@ -23,7 +24,10 @@ export default function ReplEditor(Props) {
         {/* <MainPanel context={context} isEmbedded={isEmbedded} className="hidden sm:block" /> */}
         <MainPanel context={context} isEmbedded={isEmbedded} />
         <div className="flex overflow-hidden h-full">
-          <Code containerRef={containerRef} editorRef={editorRef} init={init} />
+          <div className="flex flex-col grow min-w-0 overflow-hidden">
+            <Code containerRef={containerRef} editorRef={editorRef} init={init} />
+            {!isEmbedded && <SongMap context={context} />}
+          </div>
           {!isZen && panelPosition === 'right' && <RightPanel context={context} docs={docs} />}
           {!isZen && <CopilotSidebar context={context} />}
         </div>

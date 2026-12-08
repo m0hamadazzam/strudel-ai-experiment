@@ -33,6 +33,7 @@ function readToken(raw: string, steps: Step[]): boolean {
   if (!parts) return false;
   const [, token, op, count] = parts;
   const n = count ? Number(count) : 1;
+  if (n < 1) return false;
   if (op === '!') for (let i = 0; i < n; i++) steps.push({ token, weight: 1 });
   else steps.push({ token, weight: n });
   return true;

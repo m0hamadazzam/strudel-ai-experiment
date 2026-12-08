@@ -37,3 +37,17 @@ With a 4x CPU throttle all four tracks also played with 0 long tasks, 0 underrun
 | flatrave | 16.2% | 0          | 0         | 0          |
 
 Load: 89 / 107 / 130 ms, 4392 KB. Same as baseline within noise (repeat runs vary by about ±1 point of CPU).
+
+## Song map panel (SM4)
+
+| Track    | CPU, map closed | CPU, map open | Long tasks | Underruns | Late ticks |
+| -------- | --------------- | ------------- | ---------- | --------- | ---------- |
+| default  | 7.9%            | 8.1%          | 0          | 0         | 0          |
+| demo     | 12.9%           | 13.5%         | 0          | 0         | 0          |
+| caverave | 14.0%           | 14.5%         | 0          | 0         | 0          |
+| flatrave | 15.8%           | 16.6%         | 0          | 0         | 0          |
+
+Load: 90 / 115 / 138 ms; JS grows by 19 KB. With the map closed nothing is computed.
+With it open, the map is filled in idle slices of at most 6 ms, and the playhead only repaints when it moves a whole pixel
+(a first version that repainted every frame cost about 5 points of CPU).
+The engine maps 256 cycles of the 5-layer demo in 84 ms in total (`website/src/songmap/songmap.test.ts`).

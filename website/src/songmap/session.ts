@@ -22,19 +22,23 @@ mapper.setPaused(true);
 
 let captured: Captured[] = [];
 
+/** Stable across edits: the label plus how many blocks before it share that label. */
+export const layerId = (blocks: Block[], block: Block) =>
+  `${block.label}#${blocks.filter((other) => other.label === block.label).indexOf(block)}`;
+
 export function layerSources(code: string, calls: Captured[], whole?: QueryablePattern): LayerSource[] {
   const program = parseProgram(code);
   const blocks = findBlocks(code, program);
   const prelude = blocks.reduceRight((rest, block) => rest.slice(0, block.start) + rest.slice(block.end), code);
   const used = new Set<Block>();
-  const sources = calls.flatMap(({ label, pattern }, index) => {
+  const sources = calls.flatMap(({ label, pattern }) => {
     const block = blocks.find((candidate) => candidate.label === label && !used.has(candidate));
     if (!block) return [];
     used.add(block);
     const text = code.slice(block.start, block.end);
     return [
       {
-        id: `${label}#${index}`,
+        id: layerId(blocks, block),
         name: block.name,
         key: `${prelude}\u0000${text}`,
         pattern,
