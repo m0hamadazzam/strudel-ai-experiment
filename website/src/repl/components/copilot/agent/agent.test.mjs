@@ -80,3 +80,24 @@ describe('checkCode', () => {
     expect(errors[0]).toMatchObject({ kind: 'syntax', line: 2 });
   });
 });
+
+describe('endsTurn', () => {
+  const clean = { ok: true, check: { ok: true, problems: [] } };
+  it('ends the turn on a final edit that checks clean', async () => {
+    const { endsTurn } = await import('./browserTools.js');
+    expect(endsTurn('edit_code', { final_reply: 'Added a pad.' }, clean)).toBe(true);
+    expect(endsTurn('write_code', { final_reply: 'Added a pad.' }, clean)).toBe(true);
+  });
+  it('keeps going when the edit is not final, fails, or has unknown sounds', async () => {
+    const { endsTurn } = await import('./browserTools.js');
+    expect(endsTurn('edit_code', {}, clean)).toBe(false);
+    expect(endsTurn('edit_code', { final_reply: 'Added a pad.' }, { ok: false, error: 'not found' })).toBe(false);
+    expect(
+      endsTurn('edit_code', { final_reply: 'Added a pad.' }, { ok: true, check: { ok: false, problems: [{}] } }),
+    ).toBe(false);
+    expect(
+      endsTurn('edit_code', { final_reply: 'Added a pad.' }, { ok: true, check: { ok: true, soundWarnings: [{}] } }),
+    ).toBe(false);
+    expect(endsTurn('check_code', { final_reply: 'Added a pad.' }, clean)).toBe(false);
+  });
+});

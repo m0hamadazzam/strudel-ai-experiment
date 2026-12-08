@@ -1,7 +1,7 @@
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls } from 'ai';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BROWSER_TOOLS, runBrowserTool } from './browserTools';
+import { BROWSER_TOOLS, endsTurn, runBrowserTool } from './browserTools';
 import { buildHunks } from './diff';
 import { createWorkspace } from './workspace';
 
@@ -17,6 +17,20 @@ const addUsage = (a, b) => ({
   outputTokens: a.outputTokens + (b?.outputTokens || 0),
   cachedInputTokens: a.cachedInputTokens + (b?.cachedInputTokens || 0),
 });
+
+/**
+ * True when the message's last step ends on a final, clean edit (see endsTurn)
+ * and none of its browser tool calls failed, so no further round trip is needed.
+ */
+const lastStepIsFinal = (message, outcomes) => {
+  if (message?.role !== 'assistant') return false;
+  const parts = message.parts || [];
+  const lastStep = parts.slice(parts.map((p) => p.type).lastIndexOf('step-start') + 1);
+  const calls = lastStep.filter((p) => p.type.startsWith('tool-') && BROWSER_TOOLS.has(p.type.slice(5)));
+  if (calls.length === 0) return false;
+  if (calls.some((p) => outcomes.get(p.toolCallId) === 'failed')) return false;
+  return outcomes.get(calls[calls.length - 1].toolCallId) === 'final';
+};
 
 const setHunkStatus = (review, hunkId, status) =>
   review && {
@@ -40,6 +54,7 @@ const setHunkStatus = (review, hunkId, status) =>
 export function useCopilotAgent(editorRef) {
   const workspaceRef = useRef(null);
   const roundsRef = useRef(0);
+  const toolOutcomesRef = useRef(new Map()); // toolCallId -> 'final' | 'failed' | 'ok'
   const turnUsageRef = useRef(EMPTY_USAGE);
   const [reviews, setReviews] = useState({}); // assistant message id -> { hunks, note?, superseded? }
   const [activeReviewId, setActiveReviewId] = useState(null);
@@ -91,6 +106,7 @@ export function useCopilotAgent(editorRef) {
     transport,
     sendAutomaticallyWhen: ({ messages }) => {
       if (!lastAssistantMessageIsCompleteWithToolCalls({ messages })) return false;
+      if (lastStepIsFinal(messages[messages.length - 1], toolOutcomesRef.current)) return false;
       roundsRef.current += 1;
       return roundsRef.current <= MAX_ROUNDS_PER_TURN;
     },
@@ -99,9 +115,16 @@ export function useCopilotAgent(editorRef) {
       if (!workspaceRef.current) workspaceRef.current = createWorkspace(editor()?.code ?? '');
       try {
         const output = runBrowserTool(toolCall.toolName, toolCall.input, workspaceRef.current);
+        const outcome = endsTurn(toolCall.toolName, toolCall.input, output)
+          ? 'final'
+          : output?.ok === false
+            ? 'failed'
+            : 'ok';
+        toolOutcomesRef.current.set(toolCall.toolCallId, outcome);
         // No await: awaiting inside onToolCall can deadlock the chat's job queue.
         chat.addToolOutput({ tool: toolCall.toolName, toolCallId: toolCall.toolCallId, output });
       } catch (err) {
+        toolOutcomesRef.current.set(toolCall.toolCallId, 'failed');
         chat.addToolOutput({
           tool: toolCall.toolName,
           toolCallId: toolCall.toolCallId,
@@ -119,7 +142,11 @@ export function useCopilotAgent(editorRef) {
       // A request that ended on tool calls is followed by another round trip,
       // unless it was stopped or hit the round limit.
       const continues =
-        finishReason === 'tool-calls' && !isAbort && !isError && roundsRef.current < MAX_ROUNDS_PER_TURN;
+        finishReason === 'tool-calls' &&
+        !isAbort &&
+        !isError &&
+        roundsRef.current < MAX_ROUNDS_PER_TURN &&
+        !lastStepIsFinal(message, toolOutcomesRef.current);
       if (!continues) finishTurn(message);
     },
   });

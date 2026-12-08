@@ -2,6 +2,15 @@ import { tool } from 'ai';
 import { z } from 'zod';
 import { lookupFunctions, searchDocs, summarize } from './docsIndex';
 
+// On the model's last edit it puts its reply here, so a clean check ends the turn
+// without another round trip (see endsTurn in browserTools.js).
+const finalReply = z
+  .string()
+  .optional()
+  .describe(
+    'Only on your last edit of the turn: your reply to the user (1-3 short sentences). If the check passes, the turn ends and this is shown as your answer.',
+  );
+
 /**
  * The agent's tools.
  *
@@ -35,12 +44,16 @@ export const tools = {
       old_string: z.string().min(1).describe('Exact text to replace'),
       new_string: z.string().describe('Replacement text (can be empty to delete)'),
       replace_all: z.boolean().optional().describe('Replace every occurrence'),
+      final_reply: finalReply,
     }),
   }),
   write_code: tool({
     description:
       'Replace the whole editor code. Only for a brand-new song or when the user asks for a full rewrite. Returns the check result.',
-    inputSchema: z.object({ code: z.string().min(1) }),
+    inputSchema: z.object({
+      code: z.string().min(1),
+      final_reply: finalReply,
+    }),
   }),
   check_code: tool({
     description:

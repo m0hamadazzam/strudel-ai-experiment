@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import CopilotThinkingIndicator from './CopilotThinkingIndicator';
 import ReviewCard from './ReviewCard';
 import ToolActivity from './ToolActivity';
+import { endsTurn } from './agent/browserTools';
 
 const EMPTY_HINTS = ['Add a simple drum pattern', 'Create a dancy techno beat', 'Do something experimental'];
 
@@ -93,7 +94,19 @@ export default function CopilotMessageList({ agent, onPickHint }) {
                     </div>
                   );
                 }
-                if (part.type.startsWith('tool-')) return <ToolActivity key={part.toolCallId || i} part={part} />;
+                if (part.type.startsWith('tool-')) {
+                  const tool = part.type.slice(5);
+                  const finalReply =
+                    part.state === 'output-available' && endsTurn(tool, part.input, part.output)
+                      ? part.input.final_reply
+                      : null;
+                  return (
+                    <Fragment key={part.toolCallId || i}>
+                      <ToolActivity part={part} />
+                      {finalReply && <div className="whitespace-pre-wrap">{finalReply}</div>}
+                    </Fragment>
+                  );
+                }
                 return null;
               })}
               {review && (

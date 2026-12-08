@@ -85,6 +85,17 @@ function listSounds(query) {
 }
 
 /**
+ * True when a tool call can end the turn without another model round trip:
+ * the model gave its final reply with the edit and the resulting code checks clean.
+ */
+export function endsTurn(name, input, output) {
+  if (name !== 'edit_code' && name !== 'write_code') return false;
+  return (
+    !!input?.final_reply?.trim() && output?.ok === true && output.check?.ok === true && !output.check.soundWarnings
+  );
+}
+
+/**
  * Runs one browser tool call against the turn's workspace.
  * Returns the tool output (sent back to the model). Throws on unknown tools.
  */
