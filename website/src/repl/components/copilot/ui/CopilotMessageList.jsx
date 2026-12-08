@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef } from 'react';
 import CopilotThinkingIndicator from './CopilotThinkingIndicator';
 import ReviewCard from './ReviewCard';
 import ToolActivity from './ToolActivity';
-import { endsTurn } from './agent/browserTools';
+import { endsTurn } from '../agent/turn';
 
 const EMPTY_HINTS = ['Add a simple drum pattern', 'Create a dancy techno beat', 'Do something experimental'];
 

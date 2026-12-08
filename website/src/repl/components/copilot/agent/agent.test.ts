@@ -1,8 +1,9 @@
 import { evalScope } from '@strudel/core';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { applyHunks, buildHunks } from './diff.js';
-import { applyEdit } from './workspace.js';
-import { checkCode } from './checkCode.js';
+import { applyHunks, buildHunks } from './diff';
+import { applyEdit } from './workspace';
+import { checkCode } from '../check/checkCode';
+import { endsTurn, lastStepIsFinal, type AgentMessage, type Outcome } from './turn';
 
 describe('buildHunks', () => {
   const cases = [
@@ -48,7 +49,9 @@ describe('applyEdit', () => {
     });
   });
   it('does not expand $ patterns in the replacement', () => {
-    expect(applyEdit('x', { old_string: 'x', new_string: "$kick: s('bd') $&" }).code).toBe("$kick: s('bd') $&");
+    expect(applyEdit('x', { old_string: 'x', new_string: "$kick: s('bd') $&" })).toMatchObject({
+      code: "$kick: s('bd') $&",
+    });
   });
 });
 
@@ -83,13 +86,11 @@ describe('checkCode', () => {
 
 describe('endsTurn', () => {
   const clean = { ok: true, check: { ok: true, problems: [] } };
-  it('ends the turn on a final edit that checks clean', async () => {
-    const { endsTurn } = await import('./browserTools.js');
+  it('ends the turn on a final edit that checks clean', () => {
     expect(endsTurn('edit_code', { final_reply: 'Added a pad.' }, clean)).toBe(true);
     expect(endsTurn('write_code', { final_reply: 'Added a pad.' }, clean)).toBe(true);
   });
-  it('keeps going when the edit is not final, fails, or has unknown sounds', async () => {
-    const { endsTurn } = await import('./browserTools.js');
+  it('keeps going when the edit is not final, fails, or has unknown sounds', () => {
     expect(endsTurn('edit_code', {}, clean)).toBe(false);
     expect(endsTurn('edit_code', { final_reply: 'Added a pad.' }, { ok: false, error: 'not found' })).toBe(false);
     expect(
@@ -99,5 +100,38 @@ describe('endsTurn', () => {
       endsTurn('edit_code', { final_reply: 'Added a pad.' }, { ok: true, check: { ok: true, soundWarnings: [{}] } }),
     ).toBe(false);
     expect(endsTurn('check_code', { final_reply: 'Added a pad.' }, clean)).toBe(false);
+  });
+});
+
+describe('lastStepIsFinal', () => {
+  const tool = (id: string) => ({ type: 'tool-edit_code', toolCallId: id, state: 'output-available' });
+  const message = (...parts: object[]) => ({ id: 'a', role: 'assistant', parts }) as unknown as AgentMessage;
+  const outcomes = (entries: [string, Outcome][]) => new Map(entries);
+
+  it('only looks at the last step', () => {
+    const msg = message(tool('1'), { type: 'step-start' }, tool('2'));
+    expect(
+      lastStepIsFinal(
+        msg,
+        outcomes([
+          ['1', 'failed'],
+          ['2', 'final'],
+        ]),
+      ),
+    ).toBe(true);
+  });
+
+  it('is not final when a call in the step failed or the last call was not final', () => {
+    expect(
+      lastStepIsFinal(
+        message(tool('1'), tool('2')),
+        outcomes([
+          ['1', 'failed'],
+          ['2', 'final'],
+        ]),
+      ),
+    ).toBe(false);
+    expect(lastStepIsFinal(message(tool('1')), outcomes([['1', 'ok']]))).toBe(false);
+    expect(lastStepIsFinal(message({ type: 'text', text: 'hi' }), outcomes([]))).toBe(false);
   });
 });

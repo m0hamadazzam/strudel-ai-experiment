@@ -9,6 +9,7 @@ import {
   type ModelMessage,
   type UIMessage,
 } from 'ai';
+import type { MessageMetadata } from './contract';
 import { instructions } from './instructions';
 import type { Reasoning } from './request';
 import { tools } from './tools';
@@ -17,14 +18,14 @@ import { tools } from './tools';
 const MAX_SERVER_STEPS = 8;
 const MAX_OUTPUT_TOKENS = 8192;
 
-/** Prefix each line with its number, like `cat -n`, so the model can cite lines. */
-export const withLineNumbers = (code: string) =>
+// Line numbers let the model cite lines.
+const withLineNumbers = (code: string) =>
   code
     .split('\n')
     .map((line, i) => `${String(i + 1).padStart(4)}| ${line}`)
     .join('\n');
 
-export interface AgentRequest {
+interface AgentRequest {
   messages: UIMessage[];
   code: string;
   model: LanguageModel;
@@ -33,10 +34,7 @@ export interface AgentRequest {
   signal?: AbortSignal;
 }
 
-/**
- * Runs one round of the agent loop and streams it back as a UI message stream
- * (the format useChat reads).
- */
+// One round of the agent loop, streamed in the format useChat reads.
 export async function createAgentResponse({
   messages,
   code,
@@ -47,7 +45,7 @@ export async function createAgentResponse({
 }: AgentRequest) {
   const modelMessages: ModelMessage[] = [
     ...(await convertToModelMessages(messages, { tools })),
-    // Fresh editor state goes last, so the cached prefix (instructions + history) stays stable.
+    // Editor state goes last so the cached prefix stays stable.
     {
       role: 'user',
       content: `<editor_code>\n${code ? withLineNumbers(code) : '(empty)'}\n</editor_code>\n(Automatic context: the current working code. Not a message from the user.)`,
@@ -75,7 +73,7 @@ export async function createAgentResponse({
       tools,
       originalMessages: messages,
       sendReasoning: true,
-      messageMetadata: ({ part }) => {
+      messageMetadata: ({ part }): MessageMetadata | undefined => {
         if (part.type === 'start') return { model: modelSpec };
         if (part.type === 'finish') {
           return {

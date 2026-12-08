@@ -1,4 +1,8 @@
-import { HUNK_ACCEPTED, HUNK_PENDING, buildHunkPreview, formatTokens, summarizeHunks } from './copilotShared';
+import { summarizeHunks } from '../agent/diff';
+import { buildHunkPreview, formatTokens } from './format';
+
+const HUNK_PENDING = 'pending';
+const HUNK_ACCEPTED = 'accepted';
 
 /**
  * Proposed changes from one agent turn, with accept/reject per hunk or for all.

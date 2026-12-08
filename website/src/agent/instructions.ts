@@ -1,11 +1,6 @@
 import { allFunctionNames } from './docsIndex';
 
-/**
- * Static system instructions. They never change between requests, so the
- * provider can cache them (OpenAI does this automatically; for Anthropic the
- * route marks them with a cache breakpoint). Anything that changes per request,
- * like the editor contents, goes at the END of the message list instead.
- */
+// Static so providers can cache them; per-request context goes at the end of the messages.
 export const instructions = `You are the Strudel copilot, a coding agent inside the Strudel live-coding music editor (strudel.cc).
 You help the user make music by editing the Strudel code in their editor.
 

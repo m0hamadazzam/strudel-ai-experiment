@@ -6,8 +6,8 @@ export const LIMITS = { bodyBytes: 512 * 1024, messages: 200, codeChars: 60_000 
 const REASONING_LEVELS = ['low', 'medium', 'high'] as const;
 export type Reasoning = (typeof REASONING_LEVELS)[number];
 
-export type AgentInput = { ok: true; messages: UIMessage[]; code: string };
-export type AgentInputError = { ok: false; status: number; error: string };
+type AgentInput = { ok: true; messages: UIMessage[]; code: string };
+type AgentInputError = { ok: false; status: number; error: string };
 
 const TOO_LONG = 'This chat is too long. Start a new chat.';
 const fail = (status: number, error: string): AgentInputError => ({ ok: false, status, error });

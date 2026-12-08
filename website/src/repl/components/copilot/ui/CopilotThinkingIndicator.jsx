@@ -1,5 +1,5 @@
 import React from 'react';
-import { sanitizeReasoningText } from './copilotShared';
+import { stripBold } from './format';
 
 const THINKING_SCAN_ANIMATION = 'strudelThinkingScan 1.25s ease-in-out infinite';
 
@@ -15,7 +15,7 @@ const THINKING_SCAN_ANIMATION = 'strudelThinkingScan 1.25s ease-in-out infinite'
  */
 export default function CopilotThinkingIndicator({ liveAssistant }) {
   const displayText = liveAssistant?.reasoning?.trim()
-    ? sanitizeReasoningText(liveAssistant.reasoning)
+    ? stripBold(liveAssistant.reasoning)
     : liveAssistant?.phase || 'Thinking through the request.';
 
   return (

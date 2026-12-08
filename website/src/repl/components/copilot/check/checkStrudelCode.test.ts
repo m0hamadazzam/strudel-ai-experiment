@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest';
 import * as core from '@strudel/core';
 import * as mini from '@strudel/mini';
 import * as tonal from '@strudel/tonal';
-import { checkStrudelCode } from './checkStrudelCode.js';
+import { checkStrudelCode, type CheckResult } from './checkStrudelCode';
 
 // A real Strudel scope, like the REPL builds with evalScope (core + mini + tonal is enough here).
 // setcps is added by the running REPL (packages/core/repl.mjs), so stub it here.
 const scope = { ...core, ...mini, ...tonal, setcps: () => {} };
 Object.setPrototypeOf(scope, globalThis);
 const sounds = { bd: {}, sd: {}, hh: {}, oh: {}, sawtooth: {}, piano: {}, rolandtr909_cp: {} };
-const check = (code, options = {}) => checkStrudelCode(code, { scope, sounds, ...options });
-const kinds = (result) => result.errors.map((e) => e.kind);
+const check = (code: unknown, options: { sounds?: Record<string, unknown>; scope?: object } = {}) =>
+  checkStrudelCode(code, { scope, sounds, ...options });
+const kinds = (result: CheckResult) => result.errors.map((e) => e.kind);
 
 describe('checkStrudelCode', () => {
   it('accepts valid Strudel code', () => {

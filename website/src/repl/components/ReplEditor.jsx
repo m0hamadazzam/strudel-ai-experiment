@@ -3,7 +3,7 @@ import Loader from '@src/repl/components/Loader';
 import { BottomPanel, MainPanel, RightPanel } from '@src/repl/components/panel/Panel';
 import UserFacingErrorMessage from '@src/repl/components/UserFacingErrorMessage';
 import { useSettings } from '@src/settings.mjs';
-import AICopilotSidebar from './copilot/AICopilotSidebar';
+import AICopilotSidebar from './copilot/ui/AICopilotSidebar';
 
 // type Props = {
 //  context: replcontext,

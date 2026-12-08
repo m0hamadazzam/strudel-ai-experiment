@@ -1,9 +1,9 @@
-import { tool } from 'ai';
+import { tool, type Tool } from 'ai';
 import { z } from 'zod';
+import type { BrowserTool } from './contract';
 import { lookupFunctions, searchDocs, summarize } from './docsIndex';
 
-// On the model's last edit it puts its reply here, so a clean check ends the turn
-// without another round trip (see endsTurn in browserTools.js).
+// A reply on the last edit lets a clean check end the turn without another round trip.
 const finalReply = z
   .string()
   .optional()
@@ -11,16 +11,7 @@ const finalReply = z
     'Only on your last edit of the turn: your reply to the user (1-3 short sentences). If the check passes, the turn ends and this is shown as your answer.',
   );
 
-/**
- * The agent's tools.
- *
- * Server tools have an `execute` function and run inside the route.
- * Browser tools have none: the model's call is streamed to the browser, which
- * runs it against the live editor and Strudel runtime (see
- * `repl/components/copilot/agent/browserTools.js`) and sends the result back.
- */
-export const tools = {
-  // ---- server tools: Strudel docs, built from the code's own JSDoc ----
+const serverTools = {
   lookup_functions: tool({
     description:
       'Get the full docs (description, parameters, examples) for Strudel functions by exact name or synonym. Use before using a function you are unsure about.',
@@ -35,8 +26,10 @@ export const tools = {
     inputSchema: z.object({ query: z.string().min(1) }),
     execute: async ({ query }) => ({ results: searchDocs(query).map(summarize) }),
   }),
+};
 
-  // ---- browser tools: run against the live editor and runtime ----
+// No execute: these calls stream to the browser, which runs them against the live editor.
+const browserTools = {
   edit_code: tool({
     description:
       'Replace one exact snippet of the editor code. old_string must match the current code exactly (including spaces) and be unique unless replace_all is true. Include enough surrounding text to make it unique. Returns the check result for the new code.',
@@ -65,6 +58,6 @@ export const tools = {
       'List sound names that are loaded in the user\'s browser (samples, drum machines, synths). Optionally filter by a text query, e.g. "909", "piano", "bd".',
     inputSchema: z.object({ query: z.string().optional() }),
   }),
-};
+} satisfies Record<BrowserTool, Tool>;
 
-export type AgentTools = typeof tools;
+export const tools = { ...serverTools, ...browserTools };

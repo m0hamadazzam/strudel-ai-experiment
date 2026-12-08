@@ -1,14 +1,7 @@
-/**
- * Searchable index of Strudel's own function docs.
- *
- * Source of truth is `doc.json`, generated from the JSDoc comments in
- * `packages/` by `npm run jsdoc-json` (runs before every build/dev start).
- * Because it is built from the code, the docs the agent sees can never drift
- * from the functions that actually exist.
- */
+// doc.json is generated from the JSDoc in packages/, so these docs match the functions that exist.
 import jsdocJson from '../../../doc.json';
 
-export interface FunctionDoc {
+interface FunctionDoc {
   name: string;
   synonyms: string[];
   description: string;
@@ -40,7 +33,7 @@ function buildIndex(): Map<string, FunctionDoc> {
   for (const raw of (jsdocJson as { docs: RawDoc[] }).docs) {
     const { name, description } = raw;
     if (!name || name.startsWith('_') || !description) continue;
-    // First definition wins; some names are documented twice (e.g. Pattern.x and x).
+    // Some names are documented twice (Pattern.x and x); the first wins.
     if (index.has(name)) continue;
     index.set(name, {
       name,
@@ -63,10 +56,8 @@ for (const doc of index.values()) {
   for (const s of doc.synonyms) if (!index.has(s) && !bySynonym.has(s)) bySynonym.set(s, doc.name);
 }
 
-/** All documented function names, sorted. Used in the system prompt. */
 export const allFunctionNames = [...index.keys()].sort();
 
-/** Exact lookup by name or synonym. Unknown names come back in `notFound` with close matches. */
 export function lookupFunctions(names: string[]) {
   const found: FunctionDoc[] = [];
   const notFound: { name: string; didYouMean: string[] }[] = [];
@@ -81,11 +72,7 @@ export function lookupFunctions(names: string[]) {
 
 const tokenize = (s: string) => s.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 
-/**
- * Small keyword search over names, synonyms and descriptions.
- * ~550 entries, so a linear scan with simple scoring is fast and needs no
- * embeddings or vector store.
- */
+// About 550 entries, so a linear scan is fast and needs no embeddings.
 export function searchDocs(query: string, limit = 8): FunctionDoc[] {
   const terms = tokenize(query);
   if (terms.length === 0) return [];
@@ -107,7 +94,6 @@ export function searchDocs(query: string, limit = 8): FunctionDoc[] {
     .map((s) => s.doc);
 }
 
-/** Compact form for search results: enough to choose, not the full page. */
 export const summarize = (doc: FunctionDoc) => ({
   name: doc.name,
   synonyms: doc.synonyms,

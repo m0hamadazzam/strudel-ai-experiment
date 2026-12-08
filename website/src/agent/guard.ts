@@ -1,27 +1,11 @@
-/**
- * Abuse protection for POST /api/agent.
- *
- * The route spends the server's AI key on every call, and there is no login,
- * so this file decides who may call it and how often:
- *   1. Origin check: browsers on other websites may not call the route.
- *   2. Per-visitor limit: at most N calls per minute from one IP address.
- *   3. Daily budget: at most M calls per day for the whole server.
- *
- * Counters live in memory. That is correct for one server process (the
- * standalone Node build). If you ever run several instances, move the
- * counters to a shared store such as Redis.
- *
- * Every limit is set by an environment variable; 0 turns a limit off.
- */
+// Origin check, per-visitor and daily limits. Counters are in memory, so they hold for one server process.
 
-export type GuardConfig = {
-  /** Calls per minute per visitor. The agent calls the route once per tool round-trip, so one chat turn can use several. */
+type GuardConfig = {
   perMinute: number;
-  /** Calls per UTC day for the whole server. */
   perDay: number;
-  /** Exact origins allowed to call the route, e.g. "https://strudel.example.com". Empty = same host as the request. */
+  // Empty means the same host as the request.
   allowedOrigins: string[];
-  /** How many proxies sit in front of the server. 0 = use the socket address, 1 = use the last X-Forwarded-For entry, and so on. */
+  // 0 uses the socket address, 1 the last X-Forwarded-For entry, and so on.
   trustedProxyHops: number;
 };
 
@@ -43,7 +27,7 @@ export function readGuardConfig(env: Record<string, string | undefined>): GuardC
   };
 }
 
-/** The visitor's IP. Takes the entry the nearest trusted proxy added, so a client cannot fake it. */
+// Takes the entry the nearest trusted proxy added, so a client cannot fake it.
 export function clientIp(request: Request, socketAddress: string | undefined, hops: number): string {
   if (hops > 0) {
     const forwarded = (request.headers.get('x-forwarded-for') ?? '')
@@ -56,7 +40,6 @@ export function clientIp(request: Request, socketAddress: string | undefined, ho
   return socketAddress || 'unknown';
 }
 
-/** True when the request comes from an allowed site, or from a non-browser client that sends no Origin. */
 export function originAllowed(request: Request, allowedOrigins: string[]): boolean {
   const origin = request.headers.get('origin');
   if (!origin) return true; // curl, server-to-server: not a cross-site browser call. The rate limits still apply.
@@ -69,7 +52,7 @@ export function originAllowed(request: Request, allowedOrigins: string[]): boole
   }
 }
 
-export type GuardResult = { ok: true } | { ok: false; status: number; error: string; retryAfter?: number };
+type GuardResult = { ok: true } | { ok: false; status: number; error: string; retryAfter?: number };
 
 export class RateLimiter {
   private perVisitor = new Map<string, number[]>();
@@ -82,7 +65,6 @@ export class RateLimiter {
   check(ip: string, config: GuardConfig): GuardResult {
     const now = this.now();
 
-    // Daily budget for the whole server (resets at 00:00 UTC).
     const today = new Date(now).toISOString().slice(0, 10);
     if (today !== this.day) {
       this.day = today;
@@ -98,7 +80,6 @@ export class RateLimiter {
       };
     }
 
-    // Per-visitor sliding window of one minute.
     if (config.perMinute > 0) {
       const windowStart = now - 60_000;
       const hits = (this.perVisitor.get(ip) ?? []).filter((t) => t > windowStart);
@@ -120,7 +101,6 @@ export class RateLimiter {
     return { ok: true };
   }
 
-  /** Drop visitors with no calls in the last minute, at most once a minute, so memory stays small. */
   private sweep(now: number) {
     if (now - this.lastSweep < 60_000) return;
     this.lastSweep = now;
@@ -130,7 +110,6 @@ export class RateLimiter {
   }
 }
 
-/** Runs all checks for one request. */
 export function guardRequest(
   limiter: RateLimiter,
   request: Request,

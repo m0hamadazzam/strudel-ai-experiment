@@ -3,9 +3,9 @@ import { createOpenAI } from '@ai-sdk/openai';
 import type { LanguageModel } from 'ai';
 
 // AI_MODEL is "provider/model-id", e.g. "anthropic/claude-sonnet-5-5".
-export const DEFAULT_MODEL = 'openai/gpt-5.1-codex-mini';
+const DEFAULT_MODEL = 'openai/gpt-5.1-codex-mini';
 
-export function getModelSpec(env: Record<string, string | undefined>) {
+function getModelSpec(env: Record<string, string | undefined>) {
   const spec = env.AI_MODEL || DEFAULT_MODEL;
   const slash = spec.indexOf('/');
   const provider = slash === -1 ? 'openai' : spec.slice(0, slash);

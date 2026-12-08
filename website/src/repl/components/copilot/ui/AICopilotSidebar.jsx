@@ -2,10 +2,10 @@ import { ChevronLeftIcon, XMarkIcon } from '@heroicons/react/16/solid';
 import cx from '@src/cx.mjs';
 import { setAICopilotSidebarWidth, setIsAICopilotSidebarOpened, useSettings } from '@src/settings.mjs';
 import { useEffect, useRef, useState } from 'react';
-import { useCopilotAgent } from './agent/useCopilotAgent';
+import { useCopilotAgent } from '../agent/useCopilotAgent';
 import CopilotInput from './CopilotInput';
 import CopilotMessageList from './CopilotMessageList';
-import { formatTokens } from './copilotShared';
+import { formatTokens } from './format';
 
 const MIN_WIDTH = 240;
 const MAX_WIDTH = 800;

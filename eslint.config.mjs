@@ -16,7 +16,6 @@ const app = [
   'website/src/pages/api/**/*.ts',
   'website/src/repl/components/copilot/**/*.{js,jsx,mjs,ts,tsx}',
   'packages/codemirror/patchReview/**/*.mjs',
-  'packages/codemirror/patchReview.mjs',
 ];
 const appTests = ['**/*.test.*', '**/test/**'];
 
@@ -171,22 +170,16 @@ export default [
   },
   {
     files: appTests,
-    rules: { 'max-lines-per-function': 'off', 'max-lines': 'off', '@typescript-eslint/no-explicit-any': 'off' },
+    rules: {
+      'max-lines-per-function': 'off',
+      'max-lines': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
+      'import/no-extraneous-dependencies': 'off',
+    },
   },
   {
-    files: [
-      'packages/codemirror/patchReview.mjs',
-      'website/src/repl/components/copilot/*.jsx',
-      'website/src/repl/components/copilot/checkStrudelCode.js',
-      'website/src/repl/components/copilot/agent/useCopilotAgent.js',
-    ],
-    rules: {
-      'max-lines': 'warn',
-      'max-lines-per-function': 'warn',
-      complexity: 'warn',
-      'react-hooks/refs': 'warn',
-      'react-hooks/set-state-in-effect': 'warn',
-    },
+    files: ['website/src/repl/components/copilot/ui/*.jsx'],
+    rules: { 'max-lines-per-function': 'warn', complexity: 'warn' },
   },
   jsdoc({
     files: ['packages/**/*.{js,mjs}'],

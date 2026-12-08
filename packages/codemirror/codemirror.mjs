@@ -27,7 +27,7 @@ import {
   patchReviewExtension,
   rejectPatchReviewHunk,
   setPatchReviewHunks,
-} from './patchReview.mjs';
+} from './patchReview/index.mjs';
 import { editorActions, keybindings } from './keybindings.mjs';
 import { sliderPlugin, updateSliderWidgets } from './slider.mjs';
 import { activateTheme, initTheme, theme } from './themes.mjs';
