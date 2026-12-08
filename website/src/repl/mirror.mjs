@@ -11,13 +11,17 @@ import {
 } from './components/copilot/review/index.mjs';
 import '../score/autobuild';
 import { songMapEditorExtension } from '../songmap/editor';
+import { createQuantizer } from '../songmap/quantize';
 import { songMapHooks } from '../songmap/session';
 
 // StrudelMirror plus our editor features, so the Strudel packages stay untouched.
 export class Mirror extends StrudelMirror {
   constructor(options) {
+    const self = {};
+    const quantize = createQuantizer(() => self.mirror?.repl.scheduler);
     super({
       ...options,
+      editPattern: (pattern) => quantize(options.editPattern?.(pattern) ?? pattern),
       beforeEval: async (bag) => {
         const result = await options.beforeEval?.(bag);
         songMapHooks.beforeEval();
@@ -32,6 +36,7 @@ export class Mirror extends StrudelMirror {
         songMapHooks.onEvalError(error);
       },
     });
+    self.mirror = this;
     this.addExtension([patchReviewExtension, songMapEditorExtension]);
   }
   addExtension(extension) {

@@ -1,8 +1,11 @@
 import { ExclamationTriangleIcon, MinusIcon, PlusIcon, XMarkIcon } from '@heroicons/react/16/solid';
 import type { SongMapState } from '../session';
+import Quantize from './Quantize';
+import type { MapEditor } from './scheduler';
 import { clampZoom, songMapOpen, songMapZoom } from './store';
 
 type Props = { state: SongMapState; onSelect: (id: string) => void };
+type HeaderProps = Props & { editor: () => MapEditor | undefined };
 
 function Status({ state }: { state: SongMapState }) {
   const { snapshot, stale, error } = state;
@@ -36,7 +39,7 @@ function Warnings({ state, onSelect }: Props) {
   );
 }
 
-export default function Header({ state, onSelect }: Props) {
+export default function Header({ state, onSelect, editor }: HeaderProps) {
   const length = state.snapshot?.length;
   const layers = state.snapshot?.layers.length ?? 0;
   const zoomBy = (factor: number) => songMapZoom.set(clampZoom(songMapZoom.get() * factor));
@@ -51,6 +54,7 @@ export default function Header({ state, onSelect }: Props) {
       <Status state={state} />
       <Warnings state={state} onSelect={onSelect} />
       <div className="songmap-tools">
+        <Quantize editor={editor} />
         <button onClick={() => zoomBy(1 / 1.25)} aria-label="Zoom out" title="Zoom out (Ctrl + wheel)">
           <MinusIcon className="h-3.5 w-3.5" />
         </button>

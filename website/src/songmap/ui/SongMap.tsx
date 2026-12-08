@@ -43,7 +43,7 @@ function Panel({ editor }: { editor: () => MapEditor | undefined }) {
   return (
     <section aria-label="Song map" className="songmap" style={{ height }} onMouseDown={keepEditorFocus}>
       <HeightHandle height={height} />
-      <Header state={state} onSelect={onSelect} />
+      <Header state={state} onSelect={onSelect} editor={editor} />
       <div className="songmap-body" data-stale={state.stale}>
         {layers.length ? (
           <Timeline

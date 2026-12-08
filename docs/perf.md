@@ -55,3 +55,8 @@ The engine maps 256 cycles of the 5-layer demo in 84 ms in total (`website/src/s
 ## Two-way editing (SM6)
 
 Map open: default 8.3%, demo 13.7%, caverave 14.8%, flatrave 16.4% CPU; 0 long tasks, underruns or late ticks. JS +5 KB.
+
+## Score-aware effects and phrase-quantized edits (SA1, SA2, LS1)
+
+Both are opt-in: `.autobuild()` only runs where it is written, and quantized edits are off until chosen in the map header.
+With both off: demo 12.8%, flatrave 16.0% CPU; 0 long tasks, underruns or late ticks. JS 4420 KB.

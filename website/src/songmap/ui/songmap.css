@@ -51,8 +51,9 @@
   font-weight: 400;
 }
 
-@container (max-width: 720px) {
-  .songmap-subtle {
+@container (max-width: 960px) {
+  .songmap-subtle,
+  .songmap-segment span {
     display: none;
   }
 }
@@ -67,7 +68,7 @@
   align-items: center;
   gap: 5px;
   flex-shrink: 1;
-  min-width: 0;
+  min-width: 96px;
   overflow: hidden;
   padding: 2px 8px;
   border-radius: 999px;
@@ -81,6 +82,7 @@
 }
 
 .songmap-chip-stale {
+  flex-shrink: 0;
   color: #f07178;
   background: #f0717814;
   border: 1px solid #f0717833;
@@ -431,4 +433,38 @@
 .songmap-popover-actions .songmap-apply {
   border-color: #ffcc0066;
   color: #ffcc00;
+}
+
+.songmap-tools {
+  align-items: center;
+}
+
+.songmap-segment {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin-right: 8px;
+  font-size: 11px;
+}
+
+.songmap-segment span {
+  margin-right: 4px;
+  color: #8a919988;
+}
+
+.songmap .songmap-segment button {
+  padding: 1px 7px;
+  border-radius: 3px;
+}
+
+.songmap-segment button[aria-checked='true'] {
+  color: #1e1e1e;
+  background: #ffcc00;
+}
+
+.songmap-chip-landing {
+  margin-right: 8px;
+  color: #ffcc00;
+  background: #ffcc0014;
+  border: 1px solid #ffcc0033;
 }
