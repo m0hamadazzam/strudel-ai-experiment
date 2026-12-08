@@ -11,16 +11,24 @@ const config = (over: Partial<ReturnType<typeof readGuardConfig>> = {}) => ({
 
 describe('readGuardConfig', () => {
   it('uses defaults and parses env', () => {
-    expect(readGuardConfig({})).toEqual({ perMinute: 30, perDay: 2000, allowedOrigins: [], trustedProxyHops: 0 });
+    expect(readGuardConfig({})).toEqual({
+      perMinute: 10,
+      perVisitorPerDay: 60,
+      perDay: 300,
+      allowedOrigins: [],
+      trustedProxyHops: 0,
+    });
     expect(
       readGuardConfig({
         RATE_LIMIT_PER_MINUTE: '5',
+        RATE_LIMIT_PER_VISITOR_DAY: '20',
         RATE_LIMIT_PER_DAY: '0',
         ALLOWED_ORIGINS: 'https://a.example/, https://b.example',
         TRUSTED_PROXY_HOPS: '1',
       }),
     ).toEqual({
       perMinute: 5,
+      perVisitorPerDay: 20,
       perDay: 0,
       allowedOrigins: ['https://a.example', 'https://b.example'],
       trustedProxyHops: 1,
@@ -28,8 +36,8 @@ describe('readGuardConfig', () => {
   });
 
   it('ignores invalid numbers', () => {
-    expect(readGuardConfig({ RATE_LIMIT_PER_MINUTE: 'abc', RATE_LIMIT_PER_DAY: '-3' }).perMinute).toBe(30);
-    expect(readGuardConfig({ RATE_LIMIT_PER_DAY: '-3' }).perDay).toBe(2000);
+    expect(readGuardConfig({ RATE_LIMIT_PER_MINUTE: 'abc', RATE_LIMIT_PER_DAY: '-3' }).perMinute).toBe(10);
+    expect(readGuardConfig({ RATE_LIMIT_PER_DAY: '-3' }).perDay).toBe(300);
   });
 });
 
@@ -90,6 +98,18 @@ describe('RateLimiter', () => {
     expect(blocked).toMatchObject({ ok: false, status: 429, retryAfter: 60 });
     now += 60_000;
     expect(limiter.check('c', c).ok).toBe(true);
+  });
+
+  it('caps each visitor per day without blocking others', () => {
+    let now = Date.parse('2026-01-01T12:00:00Z');
+    const limiter = new RateLimiter(() => now);
+    const c = config({ perMinute: 0, perVisitorPerDay: 2, perDay: 0 });
+    expect(limiter.check('a', c).ok).toBe(true);
+    expect(limiter.check('a', c).ok).toBe(true);
+    expect(limiter.check('a', c)).toMatchObject({ ok: false, status: 429, retryAfter: 43_200 });
+    expect(limiter.check('b', c).ok).toBe(true);
+    now += 12 * 3_600_000;
+    expect(limiter.check('a', c).ok).toBe(true);
   });
 
   it('does not count blocked calls toward the daily budget', () => {

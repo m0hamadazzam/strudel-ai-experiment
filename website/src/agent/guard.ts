@@ -2,6 +2,7 @@
 
 type GuardConfig = {
   perMinute: number;
+  perVisitorPerDay: number;
   perDay: number;
   // Empty means the same host as the request.
   allowedOrigins: string[];
@@ -17,8 +18,9 @@ const int = (value: string | undefined, fallback: number) => {
 
 export function readGuardConfig(env: Record<string, string | undefined>): GuardConfig {
   return {
-    perMinute: int(env.RATE_LIMIT_PER_MINUTE, 30),
-    perDay: int(env.RATE_LIMIT_PER_DAY, 2000),
+    perMinute: int(env.RATE_LIMIT_PER_MINUTE, 10),
+    perVisitorPerDay: int(env.RATE_LIMIT_PER_VISITOR_DAY, 60),
+    perDay: int(env.RATE_LIMIT_PER_DAY, 300),
     allowedOrigins: (env.ALLOWED_ORIGINS ?? '')
       .split(',')
       .map((o) => o.trim().replace(/\/$/, ''))
@@ -54,8 +56,14 @@ export function originAllowed(request: Request, allowedOrigins: string[]): boole
 
 type GuardResult = { ok: true } | { ok: false; status: number; error: string; retryAfter?: number };
 
+export const secondsToMidnightUtc = (now: number) => {
+  const midnight = Date.parse(`${new Date(now).toISOString().slice(0, 10)}T00:00:00Z`) + 86_400_000;
+  return Math.max(1, Math.ceil((midnight - now) / 1000));
+};
+
 export class RateLimiter {
   private perVisitor = new Map<string, number[]>();
+  private visitorDay = new Map<string, number>();
   private day = '';
   private dayCount = 0;
   private lastSweep = 0;
@@ -69,14 +77,24 @@ export class RateLimiter {
     if (today !== this.day) {
       this.day = today;
       this.dayCount = 0;
+      this.visitorDay.clear();
     }
     if (config.perDay > 0 && this.dayCount >= config.perDay) {
-      const midnight = Date.parse(`${today}T00:00:00Z`) + 86_400_000;
       return {
         ok: false,
         status: 429,
         error: 'The copilot has reached its daily limit. Please try again tomorrow.',
-        retryAfter: Math.ceil((midnight - now) / 1000),
+        retryAfter: secondsToMidnightUtc(now),
+      };
+    }
+
+    const visitorCount = this.visitorDay.get(ip) ?? 0;
+    if (config.perVisitorPerDay > 0 && visitorCount >= config.perVisitorPerDay) {
+      return {
+        ok: false,
+        status: 429,
+        error: 'You have reached the daily limit for this demo. Please come back tomorrow.',
+        retryAfter: secondsToMidnightUtc(now),
       };
     }
 
@@ -98,6 +116,7 @@ export class RateLimiter {
     }
 
     this.dayCount += 1;
+    this.visitorDay.set(ip, visitorCount + 1);
     return { ok: true };
   }
 

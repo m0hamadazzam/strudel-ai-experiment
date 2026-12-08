@@ -3,7 +3,7 @@ import { createOpenAI } from '@ai-sdk/openai';
 import type { LanguageModel } from 'ai';
 
 // AI_MODEL is "provider/model-id", e.g. "anthropic/claude-sonnet-5-5".
-const DEFAULT_MODEL = 'openai/gpt-5.1-codex-mini';
+const DEFAULT_MODEL = 'anthropic/claude-haiku-5-5';
 
 function getModelSpec(env: Record<string, string | undefined>) {
   const spec = env.AI_MODEL || DEFAULT_MODEL;

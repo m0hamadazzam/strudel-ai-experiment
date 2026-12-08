@@ -40,11 +40,13 @@ describe('createAgentResponse', () => {
       { toolCalls: [{ name: 'lookup_functions', input: { names: ['lpf'] } }] },
       { toolCalls: [{ name: 'edit_code', input: { old_string: 'bd', new_string: 'bd sd' } }] },
     ]);
+    const steps: number[] = [];
     const response = await createAgentResponse({
       messages: [userMessage('add a snare')],
       code: 's("bd")',
       model,
       modelSpec: 'test/scripted',
+      onUsage: (usage) => steps.push(usage.inputTokens ?? 0),
     });
     const message = await lastMessage(response);
     const tools = message.parts.filter((p) => p.type.startsWith('tool-')) as any[];
@@ -54,6 +56,8 @@ describe('createAgentResponse', () => {
     ]);
     expect(tools[0].output.found[0].name).toBe('lpf');
     expect(message.metadata).toMatchObject({ model: 'test/scripted', usage: { inputTokens: 200, outputTokens: 40 } });
+    expect(steps).toHaveLength(2);
+    expect(steps.reduce((a, b) => a + b, 0)).toBe(200);
 
     // The model saw the instructions and the current code at the end of the prompt.
     const prompt = model.doStreamCalls[0].prompt;

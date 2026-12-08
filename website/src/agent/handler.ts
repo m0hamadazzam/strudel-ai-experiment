@@ -6,6 +6,7 @@ import {
   streamText,
   toUIMessageStream,
   type LanguageModel,
+  type LanguageModelUsage,
   type ModelMessage,
   type UIMessage,
 } from 'ai';
@@ -32,6 +33,7 @@ interface AgentRequest {
   modelSpec: string;
   reasoning?: Reasoning;
   signal?: AbortSignal;
+  onUsage?: (usage: LanguageModelUsage) => void;
 }
 
 // One round of the agent loop, streamed in the format useChat reads.
@@ -42,6 +44,7 @@ export async function createAgentResponse({
   modelSpec,
   reasoning = 'low',
   signal,
+  onUsage,
 }: AgentRequest) {
   const modelMessages: ModelMessage[] = [
     ...(await convertToModelMessages(messages, { tools })),
@@ -65,6 +68,7 @@ export async function createAgentResponse({
     reasoning,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     abortSignal: signal,
+    onStepEnd: (step) => onUsage?.(step.usage),
   });
 
   return createUIMessageStreamResponse({
