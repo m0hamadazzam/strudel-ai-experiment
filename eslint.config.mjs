@@ -18,6 +18,7 @@ const app = [
   'website/src/songmap/**/*.{js,jsx,mjs,ts,tsx}',
   'website/src/score/**/*.{js,mjs,ts}',
   'website/src/repl/mirror.mjs',
+  'studio/**/*.{ts,tsx,mjs}',
 ];
 const appTests = ['**/*.test.*', '**/test/**'];
 

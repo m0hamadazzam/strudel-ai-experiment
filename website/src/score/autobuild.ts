@@ -1,4 +1,5 @@
 import { register } from '@strudel/core';
+import { inSections, isSectionList } from '@studio/arrange';
 import { cached, isOn, nextRise, type Queryable } from './lookahead';
 
 type Value = Record<string, unknown>;
@@ -26,7 +27,9 @@ function build(value: Value, progress: number): Value {
   return { ...value, cutoff, gain, resonance: value.resonance ?? 6 * progress };
 }
 
-export function autobuildWith(cycles: number, sections: Queryable, pat: Pattern) {
+// Takes section names ("drop") or a 0/1 pattern ("<0!4 1!12>").
+export function autobuildWith(cycles: number, target: Queryable, pat: Pattern) {
+  const sections = isSectionList(target) ? inSections(target) : target;
   return pat.withHap((hap) => {
     const progress = hap.whole && buildProgress(sections, hap.whole.begin.valueOf(), cycles);
     if (progress === null || progress === undefined || typeof hap.value !== 'object') return hap;

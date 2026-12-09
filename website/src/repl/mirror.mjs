@@ -9,6 +9,7 @@ import {
   rejectPatchReviewHunk,
   setPatchReviewHunks,
 } from './components/copilot/review/index.mjs';
+import { formHooks } from '@studio/arrange';
 import '../score/autobuild';
 import { songMapEditorExtension } from '../songmap/editor';
 import { createQuantizer } from '../songmap/quantize';
@@ -24,15 +25,18 @@ export class Mirror extends StrudelMirror {
       editPattern: (pattern) => quantize(options.editPattern?.(pattern) ?? pattern),
       beforeEval: async (bag) => {
         const result = await options.beforeEval?.(bag);
+        formHooks.beforeEval();
         songMapHooks.beforeEval();
         return result;
       },
       afterEval: (bag) => {
         options.afterEval?.(bag);
+        formHooks.afterEval();
         songMapHooks.afterEval(bag.code, bag.pattern);
       },
       onEvalError: (error) => {
         options.onEvalError?.(error);
+        formHooks.onEvalError();
         songMapHooks.onEvalError(error);
       },
     });

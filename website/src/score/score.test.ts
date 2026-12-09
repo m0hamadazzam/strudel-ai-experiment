@@ -1,5 +1,6 @@
 import * as core from '@strudel/core';
 import { mini } from '@strudel/mini';
+import { form, formHooks } from '@studio/arrange';
 import { describe, expect, it } from 'vitest';
 import { buildProgress } from './autobuild';
 import { nextRise } from './lookahead';
@@ -36,5 +37,16 @@ describe('autobuild', () => {
   it('keeps a lower cutoff the user already set', () => {
     const pat = core.s(mini('hh')).lpf(500).autobuildBy(8, mini('<0!8 1!8>'));
     expect(at(pat, 7).cutoff).toBe(500);
+  });
+
+  it('builds towards named sections of the form', () => {
+    formHooks.beforeEval();
+    form('intro:4 drop:4');
+    formHooks.afterEval();
+    const pat = core.s(mini('hh')).autobuild('drop');
+    expect(at(pat, 3).cutoff).toBeGreaterThan(at(pat, 0).cutoff);
+    expect(at(pat, 5)).toEqual({ s: 'hh' });
+    formHooks.beforeEval();
+    formHooks.afterEval();
   });
 });

@@ -1,0 +1,19 @@
+{
+  "name": "@studio/arrange",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Song form, sections, fills, energy and variations built on Strudel patterns",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@strudel/core": "workspace:*"
+  },
+  "license": "AGPL-3.0-or-later",
+  "devDependencies": {
+    "@strudel/mini": "workspace:*",
+    "@strudel/tonal": "workspace:*",
+    "@strudel/transpiler": "workspace:*"
+  }
+}

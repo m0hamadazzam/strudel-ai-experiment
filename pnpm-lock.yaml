@@ -975,6 +975,22 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/debug@4.1.13)(@types/node@22.20.7)(@vitest/ui@3.2.7)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@7.2.0)(terser@5.51.4)(yaml@2.9.1)
 
+  studio/arrange:
+    dependencies:
+      '@strudel/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+    devDependencies:
+      '@strudel/mini':
+        specifier: workspace:*
+        version: link:../../packages/mini
+      '@strudel/tonal':
+        specifier: workspace:*
+        version: link:../../packages/tonal
+      '@strudel/transpiler':
+        specifier: workspace:*
+        version: link:../../packages/transpiler
+
   tools/dbpatch:
     dependencies:
       csv:
@@ -1121,6 +1137,9 @@ importers:
       '@strudel/xen':
         specifier: workspace:*
         version: link:../packages/xen
+      '@studio/arrange':
+        specifier: workspace:*
+        version: link:../studio/arrange
       '@supabase/supabase-js':
         specifier: ^2.120.0
         version: 2.120.0(@opentelemetry/api@1.10.0)

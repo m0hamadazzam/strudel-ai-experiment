@@ -18,7 +18,7 @@
     "bench": "pnpm jsdoc-json && vitest bench",
     "snapshot": "pnpm jsdoc-json && vitest run -u --silent",
     "lint": "eslint . --cache --quiet",
-    "typecheck": "tsc -p website/tsconfig.copilot.json",
+    "typecheck": "tsc -p website/tsconfig.copilot.json && tsc -p studio/arrange/tsconfig.json",
     "format": "prettier --write --cache .",
     "format-check": "prettier --check --cache .",
     "check": "pnpm format-check && pnpm lint && pnpm jsdoc-json && pnpm typecheck && vitest run",
