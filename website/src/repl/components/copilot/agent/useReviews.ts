@@ -1,4 +1,4 @@
-import { PATCH_ACTION_EVENT } from '@strudel/codemirror';
+import { PATCH_ACTION_EVENT } from '../review/index.mjs';
 import { useEffect, useRef, useState } from 'react';
 import type { Usage } from '../../../../agent/contract';
 import type { Hunk, HunkStatus } from './diff';
