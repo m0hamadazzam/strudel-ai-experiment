@@ -59,7 +59,22 @@ A lane shows "edit in code" when its mask can't be rewritten safely. That happen
 
 - Adding, removing, renaming or reordering layers.
 - Changing notes, sounds or effects.
-- Copying or repeating a section.
+
+## Sections
+
+Name the parts of the song with `form()`, then say where each block plays:
+
+```js
+form("intro:8 build:8 drop:16 break:8 drop:16 outro:8")
+$drums: s("bd*4, hh*8").during("build drop")
+$chords: chord("<Cm7 Ab^7>").voicing().at("break", x => x.lpf(400))
+```
+
+- `.during("drop build")` plays a block only in those sections. `.at("break", fn)` changes it only there.
+- The form loops. `form("...", { loop: false })` stops the song at the end.
+- The map shows the form as a bar above the lanes and hatches cycles where `.during()` hides a block.
+- In the bar: drag a border (or focus it and use `←`/`→`, `Shift` for 4 cycles), `Enter` renames,
+  `⌘D` duplicates, `Delete` removes. Each change rewrites the `form("...")` string and undoes in one step.
 
 ## `.autobuild(sections)`
 
@@ -68,6 +83,7 @@ A lane shows "edit in code" when its mask can't be rewritten safely. That happen
 
 ```js
 $pad: chord("<Cm7 Ab^7>").voicing().s("sawtooth").autobuild("<0!4 1!12>")
+$pad: chord("<Cm7 Ab^7>").voicing().s("sawtooth").autobuild("drop")
 ```
 
 ## Shortcuts

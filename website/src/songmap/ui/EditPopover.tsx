@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { blockForLayer } from '../editor';
 import { maskEdit, readMask } from '../rewrite';
+import { applyEdit } from './applyEdit';
 import type { GetEditor, MapEditor } from './types';
 import { pendingEdit, type PendingEdit } from './store';
 import './popover.css';
@@ -38,11 +39,7 @@ function apply(editor: MapEditor | undefined, pending: PendingEdit) {
   pendingEdit.set(null);
   const edit = editor && editNow(editor.editor, pending);
   if (!editor || !edit) return;
-  editor.editor.dispatch({
-    changes: { from: edit.from, to: edit.to, insert: edit.insert },
-    userEvent: 'input.songmap',
-  });
-  editor.evaluate(editor.repl.scheduler.started);
+  applyEdit(editor, { from: edit.from, to: edit.to, insert: edit.insert });
 }
 
 const Line = ({ sign, parts }: { sign: string; parts: string[] }) => (

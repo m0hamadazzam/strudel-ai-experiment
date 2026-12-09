@@ -15,20 +15,44 @@ type Props = {
   onSelect: (id: string) => void;
   onSeek?: (cycle: number) => void;
   mask?: LaneMask;
+  borders: number[];
 };
 
 const describe = (layer: Layer, cycle: number) => {
   const cell = layer.cells[cycle];
   if (!cell) return `cycle ${cycle} · mapping…`;
-  const notes = cell.count ? `${cell.count} event${cell.count > 1 ? 's' : ''}` : 'silent';
+  const notes = layer.hidden?.[cycle]
+    ? 'hidden by .during()'
+    : cell.count
+      ? `${cell.count} event${cell.count > 1 ? 's' : ''}`
+      : 'silent';
   return `${layer.name} · cycle ${cycle} · ${notes}${cell.maybe ? ' · random, may differ' : ''}`;
 };
 
-function Lane({ layer, color, cellWidth, height, nameWidth, selected, active, onSelect, onSeek, mask }: Props) {
+function Lane({
+  layer,
+  color,
+  cellWidth,
+  height,
+  nameWidth,
+  selected,
+  active,
+  onSelect,
+  onSeek,
+  mask,
+  borders,
+}: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    drawLane(canvas.current!, layer.cells, { color, cellWidth, height, muted: layer.muted });
-  }, [layer.cells, layer.muted, color, cellWidth, height]);
+    drawLane(canvas.current!, layer.cells, {
+      color,
+      cellWidth,
+      height,
+      muted: layer.muted,
+      hidden: layer.hidden,
+      borders,
+    });
+  }, [layer.cells, layer.muted, layer.hidden, borders, color, cellWidth, height]);
 
   const cycleAt = (e: MouseEvent<HTMLCanvasElement>) => Math.floor(e.nativeEvent.offsetX / cellWidth);
   return (

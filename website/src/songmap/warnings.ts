@@ -9,7 +9,8 @@ export function findWarnings(layers: Layer[], length: number, masks: Map<string,
   for (const layer of layers) {
     if (layer.muted || layer.cells.length < length || layer.cells.includes(undefined)) continue;
     const mask = masks.get(layer.id);
-    const expected = layer.cells.flatMap((_, cycle) => (!mask || maskAt(mask, cycle) ? [cycle] : []));
+    const plays = (cycle: number) => (!mask || maskAt(mask, cycle)) && !layer.hidden?.[cycle];
+    const expected = layer.cells.flatMap((_, cycle) => (plays(cycle) ? [cycle] : []));
     const silent = expected.filter((cycle) => layer.cells[cycle]!.count === 0 && !layer.cells[cycle]!.maybe);
     if (!expected.length) continue;
     if (silent.length === expected.length) {

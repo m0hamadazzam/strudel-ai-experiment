@@ -1,11 +1,12 @@
 import { useStore } from '@nanostores/react';
-import { useCallback, useRef, type WheelEvent } from 'react';
+import { useCallback, useMemo, useRef, type WheelEvent } from 'react';
 import type { SongMapSnapshot } from '../types';
 import { laneColor } from './colors';
 import { useElementWidth } from './hooks';
 import Lane from './Lane';
 import Playhead from './Playhead';
 import Ruler from './Ruler';
+import SectionBar from './SectionBar';
 import { canSeek, seek } from '../clock';
 import type { GetEditor } from './types';
 import { clampZoom, DENSE_LAYERS, songMapZoom } from './store';
@@ -14,6 +15,7 @@ import './timeline.css';
 
 const NAME_WIDTH = 116;
 const MIN_CELL = 3;
+const NO_BORDERS: number[] = [];
 
 type Props = {
   snapshot: SongMapSnapshot;
@@ -31,6 +33,7 @@ export default function Timeline({ snapshot, editor, selected, active, onSelect 
   const cellWidth = Math.max(MIN_CELL, ((width - NAME_WIDTH - 12) / length) * zoom);
   const laneHeight = layers.length >= DENSE_LAYERS ? 26 : 40;
   const masks = useLaneMasks(layers, length);
+  const borders = useMemo(() => snapshot.form?.sections.map((section) => section.start) ?? NO_BORDERS, [snapshot.form]);
   const getClock = useCallback(() => editor()?.repl.scheduler, [editor]);
   const clock = getClock();
   const onSeek = clock && canSeek(clock) ? (cycle: number) => seek(clock, cycle) : undefined;
@@ -44,7 +47,18 @@ export default function Timeline({ snapshot, editor, selected, active, onSelect 
   return (
     <div ref={scrollRef} className="songmap-scroll" onWheel={onWheel}>
       <div className="songmap-canvas" style={{ width: NAME_WIDTH + length * cellWidth }}>
-        <Ruler length={length} cellWidth={cellWidth} nameWidth={NAME_WIDTH} onSeek={onSeek} />
+        <div className="songmap-head">
+          {snapshot.form && (
+            <SectionBar
+              form={snapshot.form}
+              cellWidth={cellWidth}
+              nameWidth={NAME_WIDTH}
+              editor={editor}
+              onSeek={onSeek}
+            />
+          )}
+          <Ruler length={length} cellWidth={cellWidth} nameWidth={NAME_WIDTH} onSeek={onSeek} />
+        </div>
         {layers.map((layer, index) => (
           <Lane
             key={layer.id}
@@ -58,6 +72,7 @@ export default function Timeline({ snapshot, editor, selected, active, onSelect 
             onSelect={onSelect}
             onSeek={onSeek}
             mask={masks.get(layer.id)}
+            borders={borders}
           />
         ))}
         <Playhead clock={getClock} length={length} cellWidth={cellWidth} offset={NAME_WIDTH} scrollRef={scrollRef} />

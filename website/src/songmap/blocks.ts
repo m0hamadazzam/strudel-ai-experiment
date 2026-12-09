@@ -3,7 +3,7 @@ import type { CallExpression, Expression, LabeledStatement, Literal, Node, Progr
 import { alternationLength, parseMask } from './mask';
 import type { Block } from './types';
 
-type Located<T> = T & { start: number; end: number; loc: { start: { line: number } } };
+export type Located<T> = T & { start: number; end: number; loc: { start: { line: number } } };
 
 const ACORN_OPTIONS = { ecmaVersion: 2022, allowAwaitOutsideFunction: true, locations: true } as const;
 
@@ -45,7 +45,7 @@ export function findBlocks(code: string, program = parseProgram(code)): Block[] 
     });
 }
 
-function chainOf(expr: Node): Array<Located<CallExpression> & { method: string }> {
+export function chainOf(expr: Node): Array<Located<CallExpression> & { method: string }> {
   const calls = [];
   let node = expr as Node;
   while (node.type === 'CallExpression' && node.callee.type === 'MemberExpression') {
@@ -62,7 +62,7 @@ export type MaskInfo =
   | { kind: 'editable'; bits: boolean[]; argStart: number; argEnd: number; quote: string }
   | { kind: 'locked'; reason: string };
 
-const stringArg = (call: CallExpression) => {
+export const stringArg = (call: CallExpression) => {
   const [arg] = call.arguments as Array<Located<Literal>>;
   return call.arguments.length === 1 && arg.type === 'Literal' && typeof arg.value === 'string' ? arg : null;
 };

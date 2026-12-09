@@ -1,9 +1,11 @@
+import { getForm, type Form } from '@studio/arrange';
 import { Pattern } from '@strudel/core';
 import type { Program } from 'estree';
 import { atom } from 'nanostores';
 import { usesRandomness } from './analyze';
 import { findBlocks, maskInfo, parseProgram, songLength } from './blocks';
 import { SongMapper } from './mapper';
+import { duringOf, hiddenCycles } from './sections';
 import type { Block, LayerSource, QueryablePattern, SongMapSnapshot } from './types';
 
 export type SongMapState = { snapshot: SongMapSnapshot | null; stale: boolean; error: string | null };
@@ -67,18 +69,33 @@ function masksOf(code: string, program: Program | null, sources: LayerSource[]) 
   return masks;
 }
 
-export function songInput(code: string, calls: Captured[], whole?: QueryablePattern) {
+function hideOutsideSections(
+  code: string,
+  program: Program | null,
+  sources: LayerSource[],
+  form: Form,
+  length: number,
+) {
+  for (const source of sources) {
+    const names = source.block && duringOf(code, source.block, program);
+    if (names) source.hidden = hiddenCycles(form, names, length);
+  }
+}
+
+export function songInput(code: string, calls: Captured[], whole?: QueryablePattern, form = getForm()) {
   const program = parseProgram(code);
   const sources = layerSources(code, program, calls, whole);
-  return { sources, length: songLength(code, program), masks: masksOf(code, program, sources) };
+  const length = form ? Math.min(256, Math.ceil(form.length)) : songLength(code, program);
+  if (form) hideOutsideSections(code, program, sources, form, length);
+  return { sources, length, masks: masksOf(code, program, sources), form };
 }
 
 export const songMapHooks = {
   beforeEval: captureLabels,
   afterEval(code: string, pattern: QueryablePattern) {
     songMapState.set({ ...songMapState.get(), stale: false, error: null });
-    const { sources, length, masks } = songInput(code, takeCaptured(), pattern);
-    mapper.update(sources, length, masks);
+    const { sources, length, masks, form } = songInput(code, takeCaptured(), pattern);
+    mapper.update(sources, length, masks, form);
   },
   onEvalError(error: unknown) {
     takeCaptured();

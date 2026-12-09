@@ -1,3 +1,4 @@
+import type { Form } from '@studio/arrange';
 import { analyzeCycles, emptyCell } from './analyze';
 import type { Cell, Layer, LayerSource, SongMapSnapshot, Warning } from './types';
 import { findWarnings } from './warnings';
@@ -23,6 +24,7 @@ export class SongMapper {
   private sources: LayerSource[] = [];
   private masks = new Map<string, boolean[]>();
   private length = 0;
+  private form: Form | null = null;
   private scheduled = false;
   private paused = false;
 
@@ -31,13 +33,14 @@ export class SongMapper {
     private schedule: Schedule = idleSchedule,
   ) {}
 
-  update(sources: LayerSource[], length: number, masks = new Map<string, boolean[]>()) {
+  update(sources: LayerSource[], length: number, masks = new Map<string, boolean[]>(), form: Form | null = null) {
     const keep = new Set(sources.map((source) => source.key));
     for (const key of this.cache.keys()) if (!keep.has(key)) this.cache.delete(key);
     for (const { key } of sources) if (!this.cache.has(key)) this.cache.set(key, []);
     this.sources = sources;
     this.masks = masks;
     this.length = length;
+    this.form = form;
     this.emit();
     this.kick();
   }
@@ -59,7 +62,7 @@ export class SongMapper {
     }));
     const done = layers.reduce((sum, layer) => sum + layer.cells.filter(Boolean).length, 0);
     const warnings: Warning[] = findWarnings(layers, this.length, this.masks);
-    return { layers, length: this.length, done, total: this.length * layers.length, warnings };
+    return { layers, length: this.length, done, total: this.length * layers.length, warnings, form: this.form };
   }
 
   private next() {

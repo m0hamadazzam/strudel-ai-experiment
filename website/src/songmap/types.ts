@@ -35,9 +35,13 @@ export type LayerSource = {
   muted: boolean;
   random: boolean;
   block?: Block;
+  // Cycles where the block's .during() hides it.
+  hidden?: boolean[];
 };
 
 export type Layer = Omit<LayerSource, 'pattern'> & { cells: Array<Cell | undefined> };
+
+import type { Form } from '@studio/arrange';
 
 export type Warning = { layer: string; message: string };
 
@@ -47,4 +51,5 @@ export type SongMapSnapshot = {
   done: number;
   total: number;
   warnings: Warning[];
+  form: Form | null;
 };

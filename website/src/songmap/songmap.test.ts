@@ -2,6 +2,7 @@ import * as core from '@strudel/core';
 import * as mini from '@strudel/mini';
 import * as tonal from '@strudel/tonal';
 import { transpiler } from '@strudel/transpiler';
+import * as arrange from '@studio/arrange';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { findBlocks, songLength } from './blocks';
 import { demoSong } from './demo.mjs';
@@ -14,7 +15,7 @@ type Input = ReturnType<typeof songInput>;
 let evaluate: (code: string) => Promise<Input>;
 
 beforeAll(async () => {
-  await core.evalScope(core, mini, tonal);
+  await core.evalScope(core, mini, tonal, arrange.scope);
   let input: Input;
   const repl = core.repl({
     getTime: () => 0,
@@ -37,7 +38,7 @@ const mapOf = async (code: string, length?: number) => {
     () => {},
   );
   const input = await evaluate(code);
-  mapper.update(input.sources, length ?? input.length, input.masks);
+  mapper.update(input.sources, length ?? input.length, input.masks, input.form);
   mapper.flush();
   return snapshot! as SongMapSnapshot;
 };
@@ -123,5 +124,18 @@ describe('song map', () => {
     const elapsed = performance.now() - started;
     expect(map.done).toBe(256 * 5);
     expect(elapsed).toBeLessThan(500);
+  });
+});
+
+describe('sections', () => {
+  it('sizes the map to the form and does not warn where .during() hides a block', async () => {
+    arrange.formHooks.beforeEval();
+    const map = await mapOf('form("intro:4 drop:12")\n$kick: s("bd*4").during("drop")');
+    arrange.formHooks.beforeEval();
+    arrange.formHooks.afterEval();
+    expect(map.length).toBe(16);
+    expect(map.form?.sections.map((section) => section.name)).toEqual(['intro', 'drop']);
+    expect(map.layers[0].hidden?.slice(0, 5)).toEqual([true, true, true, true, false]);
+    expect(map.warnings).toEqual([]);
   });
 });

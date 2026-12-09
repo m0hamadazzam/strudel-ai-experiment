@@ -1,6 +1,13 @@
 import type { Cell } from '../types';
 
-type LaneStyle = { color: string; cellWidth: number; height: number; muted: boolean };
+type LaneStyle = {
+  color: string;
+  cellWidth: number;
+  height: number;
+  muted: boolean;
+  hidden?: boolean[];
+  borders?: number[];
+};
 
 const GRID = ['#ffffff06', '#ffffff0d', '#ffffff1a'];
 
@@ -42,6 +49,30 @@ function drawRegions(ctx: CanvasRenderingContext2D, cells: Array<Cell | undefine
   }
 }
 
+// Diagonal hatch over the cycles where .during() keeps the block quiet.
+function drawHidden(ctx: CanvasRenderingContext2D, hidden: boolean[], { cellWidth, height }: LaneStyle) {
+  ctx.fillStyle = '#ffffff0f';
+  for (let start = 0; start < hidden.length; start++) {
+    if (!hidden[start]) continue;
+    let end = start;
+    while (hidden[end + 1]) end++;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(start * cellWidth, 0, (end - start + 1) * cellWidth, height);
+    ctx.clip();
+    for (let x = start * cellWidth - height; x < (end + 1) * cellWidth; x += 6) {
+      ctx.beginPath();
+      ctx.moveTo(x, height);
+      ctx.lineTo(x + height, 0);
+      ctx.lineTo(x + height + 2, 0);
+      ctx.lineTo(x + 2, height);
+      ctx.fill();
+    }
+    ctx.restore();
+    start = end;
+  }
+}
+
 export function drawLane(canvas: HTMLCanvasElement, cells: Array<Cell | undefined>, style: LaneStyle) {
   const { cellWidth, height } = style;
   const ratio = window.devicePixelRatio || 1;
@@ -54,6 +85,9 @@ export function drawLane(canvas: HTMLCanvasElement, cells: Array<Cell | undefine
   ctx.scale(ratio, ratio);
   const color = style.muted ? '#8a9199' : style.color;
   drawGrid(ctx, cells.length, style);
+  if (style.hidden) drawHidden(ctx, style.hidden, style);
+  ctx.fillStyle = '#ffffff40';
+  style.borders?.forEach((cycle) => cycle > 0 && ctx.fillRect(cycle * cellWidth, 0, 1, height));
   drawRegions(ctx, cells, style, color);
   const level = scaleOf(cells);
   const gap = cellWidth >= 6 ? 1.5 : 0.5;
