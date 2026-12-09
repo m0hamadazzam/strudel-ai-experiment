@@ -2,7 +2,7 @@ import { useState, type PointerEvent } from 'react';
 import { onRanges } from '../mask';
 import { setRange } from '../rewrite';
 
-export type DragKind = 'start' | 'end' | 'cut';
+type DragKind = 'start' | 'end' | 'cut';
 type Drag = { kind: DragKind; range: [number, number]; anchor: number; cycle: number };
 
 function nextBits(bits: boolean[], drag: Drag): boolean[] {
@@ -19,7 +19,6 @@ function nextBits(bits: boolean[], drag: Drag): boolean[] {
   return setRange(bits, Math.min(drag.anchor, drag.cycle), Math.max(drag.anchor, drag.cycle) + 1, false);
 }
 
-/** Dragging a range edge or shift-dragging a cut, in cycles; calls onDone with the new on/off flags. */
 export function useMaskDrag(bits: boolean[] | null, cellWidth: number, onDone: (bits: boolean[], x: number) => void) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const cycleAt = (e: PointerEvent<HTMLElement>, area: HTMLElement) =>

@@ -1,11 +1,11 @@
 import { ExclamationTriangleIcon, MinusIcon, PlusIcon, XMarkIcon } from '@heroicons/react/16/solid';
 import type { SongMapState } from '../session';
 import Quantize from './Quantize';
-import type { MapEditor } from './scheduler';
-import { clampZoom, songMapOpen, songMapZoom } from './store';
+import type { GetEditor } from './types';
+import { clampZoom, DENSE_LAYERS, songMapOpen, songMapZoom } from './store';
 
 type Props = { state: SongMapState; onSelect: (id: string) => void };
-type HeaderProps = Props & { editor: () => MapEditor | undefined };
+type HeaderProps = Props & { editor: GetEditor };
 
 function Status({ state }: { state: SongMapState }) {
   const { snapshot, stale, error } = state;
@@ -48,7 +48,7 @@ export default function Header({ state, onSelect, editor }: HeaderProps) {
       <h2>
         <span className="text-foreground">Song map</span>
         {length ? ` · ${length} cycles` : ''}
-        {layers >= 15 ? ` · ${layers} layers` : ''}
+        {layers >= DENSE_LAYERS ? ` · ${layers} layers` : ''}
         <span className="songmap-subtle"> · computed from your code</span>
       </h2>
       <Status state={state} />

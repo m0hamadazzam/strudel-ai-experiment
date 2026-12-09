@@ -31,9 +31,7 @@ describe('mask rewrite', () => {
 
   it('keeps the quote style and expands short masks over the song', () => {
     const code = "$a: s('hh').mask('<1 0>')";
-    expect(rewrite(code, 'a', (bits) => setRange(bits, 0, 1, false), 4)).toBe(
-      "$a: s('hh').mask('<0!3 1>')".replace('1>', '1>').replace('<0!3 1>', '<0!2 1 0>'),
-    );
+    expect(rewrite(code, 'a', (bits) => setRange(bits, 0, 1, false), 4)).toBe("$a: s('hh').mask('<0!2 1 0>')");
   });
 
   it('refuses masks it cannot rewrite safely', () => {

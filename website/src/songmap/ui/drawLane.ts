@@ -1,6 +1,6 @@
 import type { Cell } from '../types';
 
-export type LaneStyle = { color: string; cellWidth: number; height: number; muted: boolean };
+type LaneStyle = { color: string; cellWidth: number; height: number; muted: boolean };
 
 const GRID = ['#ffffff06', '#ffffff0d', '#ffffff1a'];
 
@@ -42,7 +42,6 @@ function drawRegions(ctx: CanvasRenderingContext2D, cells: Array<Cell | undefine
   }
 }
 
-/** Paints one lane: the grid, the stretches where the layer plays, and a bar per cycle. */
 export function drawLane(canvas: HTMLCanvasElement, cells: Array<Cell | undefined>, style: LaneStyle) {
   const { cellWidth, height } = style;
   const ratio = window.devicePixelRatio || 1;

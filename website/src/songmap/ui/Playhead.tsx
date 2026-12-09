@@ -1,8 +1,8 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import type { Scheduler } from './scheduler';
+import type { Clock } from '../clock';
 
 type Props = {
-  scheduler: () => Scheduler | undefined;
+  clock: () => Clock | undefined;
   length: number;
   cellWidth: number;
   offset: number;
@@ -15,8 +15,8 @@ function follow(scroller: HTMLDivElement | null, x: number, offset: number) {
   if (x < left || x > scroller.scrollLeft + scroller.clientWidth - 24) scroller.scrollLeft = x - offset - 24;
 }
 
-/** The yellow line that follows Strudel's clock; it moves the DOM directly so React never re-renders per frame. */
-export default function Playhead({ scheduler, length, cellWidth, offset, scrollRef }: Props) {
+// Moves the DOM directly, and only on whole-pixel steps, so React never re-renders per frame.
+export default function Playhead({ clock: getClock, length, cellWidth, offset, scrollRef }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function Playhead({ scheduler, length, cellWidth, offset, scrollR
     let last = NaN;
     const tick = () => {
       frame = requestAnimationFrame(tick);
-      const clock = scheduler();
+      const clock = getClock();
       if (!clock || !ref.current) return;
       const cycles = clock.started ? clock.now() : (clock.lastEnd ?? 0);
       const position = ((cycles % length) + length) % length;
@@ -39,7 +39,7 @@ export default function Playhead({ scheduler, length, cellWidth, offset, scrollR
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [scheduler, length, cellWidth, offset, scrollRef]);
+  }, [getClock, length, cellWidth, offset, scrollRef]);
   return (
     <div ref={ref} className="songmap-playhead" aria-hidden>
       <span ref={label} />

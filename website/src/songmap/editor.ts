@@ -29,7 +29,6 @@ const highlightField = StateField.define<DecorationSet>({
   provide: (field) => EditorView.decorations.from(field),
 });
 
-/** The editor's cursor offset and code, for linking the cursor's block to its lane. */
 export const editorCursor = atom({ head: 0, code: '' });
 
 export const songMapEditorExtension: Extension = [
@@ -42,7 +41,7 @@ export const songMapEditorExtension: Extension = [
 
 let parsed: { code: string; blocks: Block[] } = { code: '', blocks: [] };
 
-/** Blocks of the code as it is now, keeping the last good parse while the code is mid-edit. */
+// Keeps the last good parse while the code is mid-edit.
 export function currentBlocks(code: string) {
   if (code !== parsed.code) {
     const program = parseProgram(code);
@@ -64,6 +63,6 @@ export const layerAtOffset = (code: string, offset: number) => {
 
 export function highlightBlock(view: EditorView, block: Block | null, color = '#ffcc00') {
   const value = block && { from: block.start, to: block.end, color };
-  view.dispatch({ effects: setHighlight.of(value) });
-  if (block) view.dispatch({ effects: EditorView.scrollIntoView(block.start, { y: 'nearest' }) });
+  const scroll = block ? [EditorView.scrollIntoView(block.start, { y: 'nearest' })] : [];
+  view.dispatch({ effects: [setHighlight.of(value), ...scroll] });
 }

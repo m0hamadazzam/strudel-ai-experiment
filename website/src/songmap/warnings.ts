@@ -4,7 +4,6 @@ import type { Layer, Warning } from './types';
 const listCycles = (cycles: number[]) =>
   cycles.length > 4 ? `${cycles.slice(0, 3).join(', ')} and ${cycles.length - 3} more` : cycles.join(', ');
 
-/** Layers that never play, or go silent on cycles their mask says they should play. */
 export function findWarnings(layers: Layer[], length: number, masks: Map<string, boolean[]>): Warning[] {
   const warnings: Warning[] = [];
   for (const layer of layers) {

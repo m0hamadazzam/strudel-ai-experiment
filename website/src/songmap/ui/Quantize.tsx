@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react';
 import { useEffect } from 'react';
 import { landsAt, quantizeCycles } from '../quantize';
-import type { MapEditor } from './scheduler';
+import type { GetEditor } from './types';
 
 const OPTIONS = [
   [0, 'now'],
@@ -9,7 +9,7 @@ const OPTIONS = [
   [8, '8'],
 ] as const;
 
-function Landing({ editor }: { editor: () => MapEditor | undefined }) {
+function Landing({ editor }: { editor: GetEditor }) {
   const at = useStore(landsAt);
   useEffect(() => {
     if (at === null) return;
@@ -22,7 +22,7 @@ function Landing({ editor }: { editor: () => MapEditor | undefined }) {
   return at === null ? null : <span className="songmap-chip songmap-chip-landing">change lands at cycle {at}</span>;
 }
 
-export default function Quantize({ editor }: { editor: () => MapEditor | undefined }) {
+export default function Quantize({ editor }: { editor: GetEditor }) {
   const every = useStore(quantizeCycles);
   return (
     <>

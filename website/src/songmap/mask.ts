@@ -53,7 +53,6 @@ export function alternationLength(source: string): number | null {
   return read ? read.steps.reduce((sum, step) => sum + step.weight, 0) * read.stretch : null;
 }
 
-/** One on/off flag per cycle, or null when the mask is not a plain on/off sequence. */
 export function parseMask(source: string): boolean[] | null {
   const read = readSteps(source);
   if (!read) return null;

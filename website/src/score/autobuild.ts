@@ -13,7 +13,7 @@ const LOW = 300;
 const HIGH = 12000;
 const onCached = cached(isOn);
 
-// 0 when the build-up starts `cycles` before a section, close to 1 right before it.
+// 0 when the build-up starts, `cycles` before a section, rising to almost 1 right before it.
 export function buildProgress(sections: Queryable, time: number, cycles: number) {
   const rise = nextRise(sections, time, cycles, onCached);
   return rise === null ? null : 1 - (rise - time) / cycles;
@@ -34,12 +34,8 @@ export function autobuildWith(cycles: number, sections: Queryable, pat: Pattern)
   });
 }
 
-export const autobuild = register(
-  'autobuild',
-  (sections: Queryable, pat: Pattern) => autobuildWith(4, sections, pat),
-  false,
-);
-export const autobuildBy = register(
+register('autobuild', (sections: Queryable, pat: Pattern) => autobuildWith(4, sections, pat), false);
+register(
   'autobuildBy',
   (cycles: { __pure?: number }, sections: Queryable, pat: Pattern) =>
     autobuildWith(Number(cycles.__pure ?? 4), sections, pat),

@@ -2,8 +2,9 @@ import { useStore } from '@nanostores/react';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { blockForLayer } from '../editor';
 import { maskEdit, readMask } from '../rewrite';
-import type { MapEditor } from './scheduler';
+import type { GetEditor, MapEditor } from './types';
 import { pendingEdit, type PendingEdit } from './store';
+import './popover.css';
 
 const CONTEXT = 28;
 const WORD = /[\w!@]/;
@@ -53,7 +54,7 @@ const Line = ({ sign, parts }: { sign: string; parts: string[] }) => (
   </div>
 );
 
-export default function EditPopover({ editor }: { editor: () => MapEditor | undefined }) {
+export default function EditPopover({ editor }: { editor: GetEditor }) {
   const pending = useStore(pendingEdit);
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {

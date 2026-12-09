@@ -9,17 +9,17 @@ import Empty from './Empty';
 import Header from './Header';
 import HeightHandle from './HeightHandle';
 import { useCursorLane, useToggleShortcut } from './hooks';
-import type { MapEditor } from './scheduler';
+import type { GetEditor, MapEditor } from './types';
 import { selectedLane, songMapHeight, songMapOpen } from './store';
 import Timeline from './Timeline';
-import './songmap.css';
+import './panel.css';
 
 type Props = { context: { editorRef?: { current?: MapEditor } } };
 
 // Clicks in the map must not take focus away from the code editor.
 const keepEditorFocus = (e: MouseEvent) => e.preventDefault();
 
-function Panel({ editor }: { editor: () => MapEditor | undefined }) {
+function Panel({ editor }: { editor: GetEditor }) {
   const state = useStore(songMapState);
   const height = useStore(songMapHeight);
   const selected = useStore(selectedLane);
@@ -32,10 +32,10 @@ function Panel({ editor }: { editor: () => MapEditor | undefined }) {
       const next = selectedLane.get() === id ? null : id;
       selectedLane.set(next);
       if (!mirror) return;
-      const index = songMapState.get().snapshot?.layers.findIndex((layer) => layer.id === id) ?? 0;
-      const name = songMapState.get().snapshot?.layers[index]?.name ?? '';
+      const all = songMapState.get().snapshot?.layers ?? [];
+      const index = all.findIndex((layer) => layer.id === id);
       const block = next ? blockForLayer(mirror.editor.state.doc.toString(), next) : null;
-      highlightBlock(mirror.editor, block, laneColor(name, index));
+      highlightBlock(mirror.editor, block, laneColor(all[index]?.name ?? '', index));
     },
     [editor],
   );

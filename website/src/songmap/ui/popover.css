@@ -1,0 +1,75 @@
+.songmap-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  z-index: 40;
+  width: min(460px, calc(100% - 16px));
+  padding: 10px 12px;
+  border: 1px solid #ffffff1f;
+  border-radius: 8px;
+  background: var(--sm-raised);
+  box-shadow: 0 12px 32px #0009;
+  animation: songmap-rise 120ms ease-out;
+}
+
+.songmap-popover-title {
+  margin-bottom: 8px;
+}
+
+.songmap-diff-line {
+  overflow: hidden;
+  padding: 2px 6px;
+  border-radius: 3px;
+  white-space: pre;
+  text-overflow: ellipsis;
+  color: #d4d4d4;
+}
+
+.songmap-diff-sign {
+  display: inline-block;
+  width: 14px;
+  opacity: 0.6;
+}
+
+.songmap-diff-line mark {
+  color: inherit;
+}
+
+.songmap-diff-old {
+  background: #f0717814;
+}
+
+.songmap-diff-old mark {
+  background: #f0717840;
+  text-decoration: line-through;
+}
+
+.songmap-diff-new {
+  margin-top: 2px;
+  background: #c3e88d14;
+}
+
+.songmap-diff-new mark {
+  background: #c3e88d40;
+}
+
+.songmap-popover-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.songmap-popover-actions button {
+  padding: 3px 10px;
+  border: 1px solid #ffffff1f;
+  border-radius: 4px;
+}
+
+.songmap-popover-actions button:hover {
+  background: #ffffff0f;
+}
+
+.songmap-popover-actions .songmap-apply {
+  border-color: #ffcc0066;
+  color: var(--sm-accent);
+}

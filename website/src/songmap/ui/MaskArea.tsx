@@ -41,7 +41,6 @@ const Handles = ({ range, cellWidth, begin }: { range: [number, number]; cellWid
 const ghostOf = (preview: Array<[number, number]> | null, layer: string, pending: PendingEdit | null) =>
   preview ?? (pending?.layer === layer ? onRanges(pending.bits, pending.bits.length) : null);
 
-/** The lane's canvas plus handles that move where the layer plays by rewriting its `.mask()`. */
 export default function MaskArea({ layer, color, cellWidth, mask, children }: Props) {
   const pending = useStore(pendingEdit);
   const editable = mask && 'mask' in mask ? mask : null;

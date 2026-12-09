@@ -6,7 +6,6 @@ import type { Block, Layer } from '../types';
 
 export type LaneMask = { block: Block; mask: EditableMask } | { reason: string };
 
-/** Each lane's mask as written in the code right now, so edits start from what the user sees. */
 export function useLaneMasks(layers: Layer[], length: number) {
   const { code } = useStore(editorCursor);
   return useMemo(() => {

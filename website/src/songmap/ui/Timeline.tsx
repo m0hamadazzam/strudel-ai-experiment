@@ -6,16 +6,18 @@ import { useElementWidth } from './hooks';
 import Lane from './Lane';
 import Playhead from './Playhead';
 import Ruler from './Ruler';
-import { canSeek, seek, type MapEditor } from './scheduler';
-import { clampZoom, songMapZoom } from './store';
+import { canSeek, seek } from '../clock';
+import type { GetEditor } from './types';
+import { clampZoom, DENSE_LAYERS, songMapZoom } from './store';
 import { useLaneMasks } from './useLaneMasks';
+import './timeline.css';
 
 const NAME_WIDTH = 116;
 const MIN_CELL = 3;
 
 type Props = {
   snapshot: SongMapSnapshot;
-  editor: () => MapEditor | undefined;
+  editor: GetEditor;
   selected: string | null;
   active: string | null;
   onSelect: (id: string) => void;
@@ -27,10 +29,10 @@ export default function Timeline({ snapshot, editor, selected, active, onSelect 
   const width = useElementWidth(scrollRef);
   const { length, layers } = snapshot;
   const cellWidth = Math.max(MIN_CELL, ((width - NAME_WIDTH - 12) / length) * zoom);
-  const laneHeight = layers.length >= 15 ? 26 : 40;
+  const laneHeight = layers.length >= DENSE_LAYERS ? 26 : 40;
   const masks = useLaneMasks(layers, length);
-  const scheduler = useCallback(() => editor()?.repl.scheduler, [editor]);
-  const clock = scheduler();
+  const getClock = useCallback(() => editor()?.repl.scheduler, [editor]);
+  const clock = getClock();
   const onSeek = clock && canSeek(clock) ? (cycle: number) => seek(clock, cycle) : undefined;
 
   const onWheel = (e: WheelEvent<HTMLDivElement>) => {
@@ -58,13 +60,7 @@ export default function Timeline({ snapshot, editor, selected, active, onSelect 
             mask={masks.get(layer.id)}
           />
         ))}
-        <Playhead
-          scheduler={scheduler}
-          length={length}
-          cellWidth={cellWidth}
-          offset={NAME_WIDTH}
-          scrollRef={scrollRef}
-        />
+        <Playhead clock={getClock} length={length} cellWidth={cellWidth} offset={NAME_WIDTH} scrollRef={scrollRef} />
       </div>
     </div>
   );

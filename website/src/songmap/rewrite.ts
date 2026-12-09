@@ -6,7 +6,6 @@ export type MaskEdit = { from: number; to: number; insert: string; line: number;
 
 export type EditableMask = { bits: boolean[]; info: Exclude<MaskInfo, { kind: 'locked' }> };
 
-/** The block's mask over the song, or why it cannot be edited from the map. */
 export function readMask(code: string, block: Block, length: number): EditableMask | { reason: string } {
   const program = parseProgram(code);
   const info = maskInfo(code, block, program);
@@ -30,7 +29,6 @@ function lineAround(code: string, offset: number) {
   return { start, text: code.slice(start, end === -1 ? code.length : end) };
 }
 
-/** The text change that gives the block the new mask, adding `.mask()` when it has none. */
 export function maskEdit(code: string, block: Block, mask: EditableMask, bits: boolean[]): MaskEdit {
   const { info } = mask;
   const edit =

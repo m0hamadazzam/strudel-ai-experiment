@@ -1,7 +1,7 @@
 import { demoSong } from '../demo.mjs';
-import type { MapEditor } from './scheduler';
+import type { GetEditor } from './types';
 
-export default function Empty({ editor }: { editor: () => MapEditor | undefined }) {
+export default function Empty({ editor }: { editor: GetEditor }) {
   const loadDemo = () => {
     const mirror = editor();
     if (!mirror) return;

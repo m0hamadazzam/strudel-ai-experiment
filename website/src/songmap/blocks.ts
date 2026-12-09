@@ -3,7 +3,7 @@ import type { CallExpression, Expression, LabeledStatement, Literal, Node, Progr
 import { alternationLength, parseMask } from './mask';
 import type { Block } from './types';
 
-type Located<T> = T & { start: number; end: number; loc: { start: { line: number }; end: { line: number } } };
+type Located<T> = T & { start: number; end: number; loc: { start: { line: number } } };
 
 const ACORN_OPTIONS = { ecmaVersion: 2022, allowAwaitOutsideFunction: true, locations: true } as const;
 
@@ -22,7 +22,7 @@ export function parseProgram(code: string): Program | null {
   }
 }
 
-const nameOf = (label: string) => label.replace(/^[_S]?\$|_$/g, '').replace(/^_/, '') || 'layer';
+const nameOf = (label: string) => label.replace(/^_|_$/g, '').replace(/^\$/, '') || 'layer';
 
 export function findBlocks(code: string, program = parseProgram(code)): Block[] {
   if (!program) return [];
@@ -41,12 +41,11 @@ export function findBlocks(code: string, program = parseProgram(code)): Block[] 
         exprStart: expr.start,
         exprEnd: expr.end,
         line: node.loc.start.line,
-        endLine: node.loc.end.line,
       };
     });
 }
 
-export function chainOf(expr: Node): Array<Located<CallExpression> & { method: string }> {
+function chainOf(expr: Node): Array<Located<CallExpression> & { method: string }> {
   const calls = [];
   let node = expr as Node;
   while (node.type === 'CallExpression' && node.callee.type === 'MemberExpression') {
@@ -86,7 +85,7 @@ export function maskInfo(code: string, block: Block, program = parseProgram(code
   return { kind: 'editable', bits, argStart: arg.start, argEnd: arg.end, quote: code[arg.start] };
 }
 
-/** Cycles the song seems to span: the longest `<...>` sequence in the code, at least 16, at most 256. */
+// The longest `<...>` sequence in the code, rounded up to 8 and kept within 16..256 cycles.
 export function songLength(code: string, program = parseProgram(code)): number {
   let longest = 0;
   const visit = (node: unknown) => {

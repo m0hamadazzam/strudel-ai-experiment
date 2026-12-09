@@ -1,13 +1,13 @@
-import { analyzeCycles } from './analyze';
+import { analyzeCycles, emptyCell } from './analyze';
 import type { Cell, Layer, LayerSource, SongMapSnapshot, Warning } from './types';
 import { findWarnings } from './warnings';
 
 const CHUNK = 4;
 
-export type Scheduler = (work: (timeLeft: () => number) => void) => void;
+type Schedule = (work: (timeLeft: () => number) => void) => void;
 
-/** Runs work in idle time, in slices short enough to keep the audio clock on time. */
-export const idleScheduler: Scheduler = (work) => {
+// Idle-time slices of at most 6 ms, so mapping never delays Strudel's clock.
+const idleSchedule: Schedule = (work) => {
   if (typeof requestIdleCallback === 'function') {
     requestIdleCallback((deadline) => work(() => Math.min(deadline.timeRemaining(), 6)), { timeout: 200 });
   } else {
@@ -18,7 +18,6 @@ export const idleScheduler: Scheduler = (work) => {
   }
 };
 
-/** Fills in each layer's cells incrementally, reusing the cells of layers whose code did not change. */
 export class SongMapper {
   private cache = new Map<string, Array<Cell | undefined>>();
   private sources: LayerSource[] = [];
@@ -29,7 +28,7 @@ export class SongMapper {
 
   constructor(
     private onChange: (snapshot: SongMapSnapshot) => void,
-    private schedule: Scheduler = idleScheduler,
+    private schedule: Schedule = idleSchedule,
   ) {}
 
   update(sources: LayerSource[], length: number, masks = new Map<string, boolean[]>()) {
@@ -80,8 +79,7 @@ export class SongMapper {
       try {
         analyzeCycles(source.pattern, from, to, source.random).forEach((cell, i) => (cells[from + i] = cell));
       } catch {
-        for (let cycle = from; cycle < to; cycle++)
-          cells[cycle] = { count: 0, low: null, high: null, energy: 0, maybe: true };
+        for (let cycle = from; cycle < to; cycle++) cells[cycle] = emptyCell(true);
       }
       worked = true;
     }

@@ -1,10 +1,8 @@
-/** What one layer does during one cycle. */
 export type Cell = {
   count: number;
   low: number | null;
   high: number | null;
-  energy: number;
-  /** The cycle uses randomness, so what plays may differ from what is drawn. */
+  // The block uses randomness and this cycle differs between seeds, so what plays may differ.
   maybe: boolean;
 };
 
@@ -17,7 +15,6 @@ export type Block = {
   exprStart: number;
   exprEnd: number;
   line: number;
-  endLine: number;
 };
 
 export type Haps = Array<{

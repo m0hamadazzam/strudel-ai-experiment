@@ -7,44 +7,37 @@ import { findBlocks, songLength } from './blocks';
 import { demoSong } from './demo.mjs';
 import { SongMapper } from './mapper';
 import { alternationLength, formatMask, parseMask } from './mask';
-import { layerSources, masksOf } from './session';
+import { captureLabels, songInput, takeCaptured } from './session';
 import type { LayerSource, QueryablePattern, SongMapSnapshot } from './types';
 
-let evaluate: (code: string) => Promise<LayerSource[]>;
+type Input = ReturnType<typeof songInput>;
+let evaluate: (code: string) => Promise<Input>;
 
 beforeAll(async () => {
   await core.evalScope(core, mini, tonal);
-  let calls: Array<{ label: string; pattern: QueryablePattern }> = [];
-  let sources: LayerSource[] = [];
+  let input: Input;
   const repl = core.repl({
     getTime: () => 0,
     transpiler,
-    beforeEval: () => {
-      calls = [];
-      const register = core.Pattern.prototype.p;
-      core.Pattern.prototype.p = function (this: QueryablePattern, label: string) {
-        calls.push({ label, pattern: this });
-        return register.call(this, label);
-      };
-    },
+    beforeEval: captureLabels,
     afterEval: ({ code, pattern }: { code: string; pattern: QueryablePattern }) => {
-      sources = layerSources(code, calls, pattern);
+      input = songInput(code, takeCaptured(), pattern);
     },
   });
   evaluate = async (code) => {
     await repl.evaluate(code, false);
-    return sources;
+    return input;
   };
 });
 
-const mapOf = async (code: string, length = songLength(code)) => {
+const mapOf = async (code: string, length?: number) => {
   let snapshot: SongMapSnapshot | null = null;
   const mapper = new SongMapper(
     (next) => (snapshot = next),
     () => {},
   );
-  const sources = await evaluate(code);
-  mapper.update(sources, length, masksOf(code, sources));
+  const input = await evaluate(code);
+  mapper.update(input.sources, length ?? input.length, input.masks);
   mapper.flush();
   return snapshot! as SongMapSnapshot;
 };
@@ -116,10 +109,10 @@ describe('song map', () => {
       () => {},
       () => {},
     );
-    mapper.update(counted(await evaluate(demoSong)), 32);
+    mapper.update(counted((await evaluate(demoSong)).sources), 32);
     mapper.flush();
     queries.clear();
-    mapper.update(counted(await evaluate(demoSong.replace('gain(.5)', 'gain(.6)'))), 32);
+    mapper.update(counted((await evaluate(demoSong.replace('gain(.5)', 'gain(.6)'))).sources), 32);
     mapper.flush();
     expect([...queries.keys()]).toEqual(['hats']);
   });

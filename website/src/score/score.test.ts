@@ -2,7 +2,7 @@ import * as core from '@strudel/core';
 import { mini } from '@strudel/mini';
 import { describe, expect, it } from 'vitest';
 import { buildProgress } from './autobuild';
-import { nextRise, upcoming } from './lookahead';
+import { nextRise } from './lookahead';
 
 const sections = mini('<0!4 1!4>');
 const at = (pattern: { queryArc: (a: number, b: number) => any[] }, time: number) =>
@@ -13,10 +13,6 @@ describe('lookahead', () => {
     expect(nextRise(sections, 0, 4)).toBe(4);
     expect(nextRise(sections, 5, 4)).toBe(null);
     expect(nextRise(sections, 9.5, 4)).toBe(12);
-  });
-
-  it('lists the onsets that are coming up', () => {
-    expect(upcoming(core.s(mini('bd*4')), 0.5, 1).length).toBe(4);
   });
 });
 

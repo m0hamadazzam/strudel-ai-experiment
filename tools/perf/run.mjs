@@ -90,44 +90,53 @@ async function measureLoad(browser) {
   };
 }
 
-async function measureTrack(browser, name, code) {
-  const { page, context } = await openPage(browser);
-  let late = 0;
-  const errors = [];
-  page.on('console', (msg) => {
-    if (msg.text().includes('too late')) late++;
-    if (msg.type() === 'error') errors.push(msg.text());
-  });
+const underruns = (page) =>
+  page.evaluate(() =>
+    (window.__audioContexts ?? []).reduce((sum, c) => sum + (c.playbackStats?.underrunEvents ?? 0), 0),
+  );
+
+async function play(page, code) {
   await page.locator('.cm-content').click();
-  await page.evaluate(() => {
+  await page.evaluate(async (song) => {
     window.__longTasks = [];
     new PerformanceObserver((list) => window.__longTasks.push(...list.getEntries().map((e) => e.duration))).observe({
       type: 'longtask',
-      buffered: false,
     });
-  });
-  await page.evaluate(async (code) => {
-    window.strudelMirror.setCode(code);
+    window.strudelMirror.setCode(song);
     await window.strudelMirror.evaluate();
   }, code);
   await page.waitForTimeout(6000);
+}
 
+async function sample(page, context) {
   const cdp = await context.newCDPSession(page);
   await cdp.send('Performance.enable');
   const metrics = async () =>
     Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
-  late = 0;
-  const underruns = () =>
-    page.evaluate(() =>
-      (window.__audioContexts ?? []).reduce((sum, c) => sum + (c.playbackStats?.underrunEvents ?? 0), 0),
-    );
-  const underrunsBefore = await underruns();
+  const dropouts = await underruns(page);
   await page.evaluate(() => (window.__longTasks = []));
   const before = await metrics();
   await page.waitForTimeout(Number(args.seconds) * 1000);
   const after = await metrics();
   const wall = after.Timestamp - before.Timestamp;
-  const underrunEvents = (await underruns()) - underrunsBefore;
+  const share = (key) => round((100 * (after[key] - before[key])) / wall, 1);
+  return {
+    cpuPct: share('TaskDuration'),
+    scriptPct: share('ScriptDuration'),
+    underruns: (await underruns(page)) - dropouts,
+  };
+}
+
+async function measureTrack(browser, name, code) {
+  const { page, context } = await openPage(browser);
+  const log = { late: 0, errors: 0 };
+  page.on('console', (msg) => {
+    if (msg.text().includes('too late')) log.late++;
+    if (msg.type() === 'error') log.errors++;
+  });
+  await play(page, code);
+  log.late = 0;
+  const usage = await sample(page, context);
   const result = await page.evaluate(() => ({
     playing: window.strudelMirror.repl.scheduler.started,
     longTasks: window.__longTasks.length,
@@ -136,14 +145,11 @@ async function measureTrack(browser, name, code) {
   await context.close();
   return {
     track: name,
-    playing: result.playing,
-    cpuPct: round((100 * (after.TaskDuration - before.TaskDuration)) / wall, 1),
-    scriptPct: round((100 * (after.ScriptDuration - before.ScriptDuration)) / wall, 1),
-    longTasks: result.longTasks,
+    ...result,
     worstTaskMs: round(result.worstTaskMs),
-    underruns: underrunEvents,
-    lateTicks: late,
-    errors: errors.length,
+    ...usage,
+    lateTicks: log.late,
+    errors: log.errors,
   };
 }
 
